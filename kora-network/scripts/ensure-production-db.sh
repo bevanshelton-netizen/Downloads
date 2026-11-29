@@ -88,8 +88,25 @@ if [[ "$version" == "23" ]]; then
   psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/024_partner_pilot.sql
   version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
 fi
-if [[ "$version" != "24" ]]; then
-  echo "KORA production database is not at schema version 24: ${version:-missing}." >&2
+
+if [[ "$version" == "24" ]]; then
+  echo "Applying incremental schema 25 KORA LIVE social growth migration."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/025_kora_live_social_growth.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+if [[ "$version" == "25" ]]; then
+  echo "Applying incremental schema 26 KORA LIVE marketplace commission migration."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/026_kora_live_marketplace_commission.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+if [[ "$version" == "26" ]]; then
+  echo "Applying incremental schema 27 KORA LIVE partner applications migration."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/027_kora_live_partner_applications.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" != "27" ]]; then
+  echo "KORA production database is not at schema version 27: ${version:-missing}." >&2
   exit 1
 fi
 
@@ -106,4 +123,4 @@ if ! [[ "$channel_count" =~ ^[0-9]+$ ]] || (( channel_count < 1 )); then
 fi
 
 release_name="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select release_name from public.platform_release_state where singleton=true;")"
-echo "KORA database verified: schema=24, release=${release_name:-unknown}, active_channels=$channel_count, public_launch=false."
+echo "KORA database verified: schema=27, release=${release_name:-unknown}, active_channels=$channel_count, public_launch=false."
