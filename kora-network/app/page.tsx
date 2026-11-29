@@ -8,6 +8,8 @@ const menu = [
   ['MOVIES', '/watch', '🎬'],
   ['SERIES', '/watch', '▣'],
   ['MUSIC', '/music', '♫'],
+  ['KORA LIVE', '/kora-live', '◉'],
+  ['ADVERTISE', '/advertise', '↗'],
   ['KIDS', '/kids', '●'],
   ['CHANNELS', '/live', '▤'],
   ['LIVE TV', '/live', '◉'],
@@ -24,6 +26,7 @@ const networkCards = [
   ['04', 'KIDS', 'Safe, intelligent and joyful programming for African children and families.', '/kids'],
   ['05', 'CHANNELS', 'A growing home for African channels, broadcasters and specialist networks.', '/live'],
   ['06', 'LIVE TV', 'Live programming, premieres, events and broadcast experiences.', '/live'],
+  ['07', 'KORA LIVE', 'International concerts, festivals, artists and authorised ticket experiences.', '/kora-live'],
 ];
 
 const countries = ['SOUTH AFRICA', 'NIGERIA', 'GHANA', 'KENYA', 'ZIMBABWE', 'TANZANIA', 'CAMEROON', 'DRC', 'ETHIOPIA', 'SENEGAL', 'AFRICA & DIASPORA'];
@@ -38,7 +41,7 @@ export default function Home() {
         </Link>
 
         <nav className={styles.desktopNav} aria-label="KORA navigation">
-          {menu.slice(0, 8).map(([label, href]) => <Link href={href} key={label}>{label}</Link>)}
+          {menu.slice(0, 10).map(([label, href]) => <Link href={href} key={label}>{label}</Link>)}
         </nav>
 
         <div className={styles.actions}>
@@ -97,7 +100,7 @@ export default function Home() {
       </section>
 
       <section className={styles.creatorSection}>
-        <div><p className={styles.kicker}>CREATORS</p><h2>From creator to channel.</h2><p>KORA gives African creators a path beyond posting: identity, audience, video, music, live experiences, events, commerce and community.</p><Link href="/creators" className={styles.primary}>BUILD YOUR KORA WORLD →</Link></div>
+        <div><p className={styles.kicker}>CREATORS</p><h2>From creator to channel.</h2><p>KORA gives African creators a path beyond posting: identity, audience, video, music, live experiences, events, commerce and community. We are building a creator economy where partner revenue is transparently attributed and rewards are funded only from cleared revenue.</p><Link href="/creators" className={styles.primary}>BUILD YOUR KORA WORLD →</Link></div>
         <div className={styles.creatorList}><div>PROFILE <span>YOUR IDENTITY →</span></div><div>CHANNEL <span>YOUR AUDIENCE →</span></div><div>LIVE <span>YOUR MOMENT →</span></div><div>COMMERCE <span>YOUR BUSINESS →</span></div></div>
       </section>
 
