@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "IZAKHONO Credit Readiness Engine",
+  "service_id": "credit-readiness",
+  "operator": "IZAKHONO AFRICA (PTY) LTD",
+  "status_label": "ALPHA SOURCE-CONTROLLED — NOT PUBLIC",
+  "build_context": "izakhono-credit-readiness",
+  "dockerfile": "izakhono-credit-readiness/Dockerfile",
+  "port": 8791,
+  "health_path": "/healthz",
+  "branch": "main",
+  "infrastructure_policy": "owned-first-externally-reversible",
+  "runtime": "IZAKHONO-owned target; external adapters replaceable",
+  "public_route": "NOT_YET_VERIFIED",
+  "persistence": "in-memory-alpha-only",
+  "external_fallback": "NONE",
+  "privacy": { "tracking": false, "prompt_logging": false, "real_customer_data_allowed": false },
+  "release_gates": [
+    "authentication-and-authorization",
+    "persistent-encrypted-storage",
+    "POPIA-and-NCA-NCR-perimeter-review",
+    "audit-trail-and-retention-policy",
+    "backup-restore-and-rollback-test",
+    "security-and-penetration-review",
+    "financial-model-professional-validation",
+    "public-HTTPS-route-independent-verification"
+  ]
+}

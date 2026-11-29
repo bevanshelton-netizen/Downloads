@@ -1,0 +1,9 @@
+{
+  "name": "@izakhono/credit-readiness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Evidence-led funding readiness profiles and explainable assessments",
+  "scripts": { "start": "node src/server.mjs", "test": "node --test", "verify": "node --test" },
+  "engines": { "node": ">=20" }
+}
