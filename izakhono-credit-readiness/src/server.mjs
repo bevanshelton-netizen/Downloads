@@ -98,7 +98,7 @@ const server = createServer(async (req, res) => {
 
     return send(res, 404, { error: "Not found" });
   } catch (error) {
-    const status = error?.status || 400;
+    const status = error?.status || 500;
     if (status === 413) return send(res, 413, { error: "Request body too large" });
     if (status === 400 && error?.message === "INVALID_JSON") return send(res, 400, { error: "Invalid JSON" });
     if (error?.message === "CREDIT_READINESS_AUDIT_CHAIN_INVALID") {
