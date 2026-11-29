@@ -1,4 +1,4 @@
-FROM node:22.13-alpine
+FROM node:22-alpine
 ENV NODE_ENV=production PORT=8791 HOST=0.0.0.0 IZAKHONO_CREDIT_READINESS_DB=/app/data/credit-readiness.sqlite
 WORKDIR /app
 COPY package.json ./
