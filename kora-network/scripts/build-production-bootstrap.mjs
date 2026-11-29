@@ -7,8 +7,31 @@ const supabaseDir=join(root,'supabase');
 const outputDir=join(root,'artifacts');
 const outputPath=join(outputDir,'kora-production-bootstrap-schema27.sql');
 const sources=[
-"000_fresh_install.sql","006_broadcast_rewards.sql","007_trust_rights.sql","008_creator_economy_family.sql","009_family_pin_privacy.sql","010_creator_revenue_reserve_hardening.sql","011_launch_analytics_ads.sql","012_ppv_entitlements.sql","013_production_activation.sql","014_launch_security_and_recurring.sql","015_live_event_applications.sql","016_ticketing_hub.sql","017_ticket_payment_hardening.sql","018_artist_discovery.sql","019_ticket_settlements.sql","020_allegro_video_handoff.sql","021_tour2screen.sql","022_music_screen_release_gate.sql","023_partner_gateway.sql","024_partner_pilot.sql","025_kora_live_social_growth.sql","026_kora_live_marketplace_commission.sql","027_kora_live_partner_applications.sql","025_kora_live_social_growth.sql","026_kora_live_marketplace_commission.sql"];
-const parts=[`-- KORA NETWORK — ONE-SHOT PRODUCTION DATABASE BOOTSTRAP (SCHEMA 26)
+"000_fresh_install.sql",
+"006_broadcast_rewards.sql",
+"007_trust_rights.sql",
+"008_creator_economy_family.sql",
+"009_family_pin_privacy.sql",
+"010_creator_revenue_reserve_hardening.sql",
+"011_launch_analytics_ads.sql",
+"012_ppv_entitlements.sql",
+"013_production_activation.sql",
+"014_launch_security_and_recurring.sql",
+"015_live_event_applications.sql",
+"016_ticketing_hub.sql",
+"017_ticket_payment_hardening.sql",
+"018_artist_discovery.sql",
+"019_ticket_settlements.sql",
+"020_allegro_video_handoff.sql",
+"021_tour2screen.sql",
+"022_music_screen_release_gate.sql",
+"023_partner_gateway.sql",
+"024_partner_pilot.sql",
+"025_kora_live_social_growth.sql",
+"026_kora_live_marketplace_commission.sql",
+"027_kora_live_partner_applications.sql"
+];
+const parts=[`-- KORA NETWORK — ONE-SHOT PRODUCTION DATABASE BOOTSTRAP (SCHEMA 27)
 -- GENERATED FILE. DO NOT EDIT BY HAND.
 -- Use ONLY on a brand-new, empty dedicated KORA Supabase project.
 DO $$
@@ -19,15 +42,20 @@ BEGIN
 END
 $$;
 `];
-for(const source of sources){const sql=await readFile(join(supabaseDir,source),'utf8');parts.push(`\n-- BEGIN CANONICAL SOURCE: ${source}\n${sql.trim()}\n-- END CANONICAL SOURCE: ${source}\n`);}
+for(const source of sources){
+ const sql=await readFile(join(supabaseDir,source),'utf8');
+ parts.push(`\n-- BEGIN CANONICAL SOURCE: ${source}\n${sql.trim()}\n-- END CANONICAL SOURCE: ${source}\n`);
+}
 parts.push(`\nDO $$
 DECLARE v_schema integer;
 BEGIN
  SELECT schema_version INTO v_schema FROM public.platform_release_state WHERE singleton=true;
- IF COALESCE(v_schema,0) <> 26 THEN RAISE EXCEPTION 'KORA bootstrap incomplete: expected schema version 27, found %',COALESCE(v_schema,0); END IF;
+ IF COALESCE(v_schema,0) <> 27 THEN
+  RAISE EXCEPTION 'KORA bootstrap incomplete: expected schema version 27, found %',COALESCE(v_schema,0);
+ END IF;
 END
 $$;
 `);
 await mkdir(outputDir,{recursive:true});
-await writeFile(outputPath,parts.join('\n'),'utf8');
+await writeFile(outputPath,parts.join('\\n'),'utf8');
 console.log(`Generated ${outputPath}`);
