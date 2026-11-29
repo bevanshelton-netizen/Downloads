@@ -57,5 +57,5 @@ END
 $$;
 `);
 await mkdir(outputDir,{recursive:true});
-await writeFile(outputPath,parts.join('\\n'),'utf8');
+await writeFile(outputPath,parts.join('\n'),'utf8');
 console.log(`Generated ${outputPath}`);
