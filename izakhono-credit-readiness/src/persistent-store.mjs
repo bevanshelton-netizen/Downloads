@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomUUID } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
 import { chmodSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -42,7 +42,7 @@ export function createPersistentStore(dbPath, keyBase64) {
   try { chmodSync(path, 0o600); } catch {}
 
   function encrypt(value) {
-    const iv = cryptoRandom(12);
+    const iv = randomBytes(12);
     const cipher = createCipheriv("aes-256-gcm", key, iv);
     const ciphertext = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
     return { ciphertext: ciphertext.toString("base64"), iv: iv.toString("base64"), tag: cipher.getAuthTag().toString("base64") };
@@ -141,8 +141,4 @@ export function createPersistentStore(dbPath, keyBase64) {
     verifyAuditChain,
     close() { db.close(); }
   };
-}
-
-function cryptoRandom(size) {
-  return globalThis.crypto.getRandomValues(new Uint8Array(size));
 }
