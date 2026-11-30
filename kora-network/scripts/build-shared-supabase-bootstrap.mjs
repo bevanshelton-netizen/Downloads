@@ -24,7 +24,7 @@ const sources = [
   "018_artist_discovery.sql",
   "019_ticket_settlements.sql",
   "020_allegro_video_handoff.sql",
-  "021_music_screen_release_gate.sql",
+  "021_tour2screen.sql",
   "022_music_screen_release_gate.sql",
   "023_partner_gateway.sql",
   "024_partner_pilot.sql",
