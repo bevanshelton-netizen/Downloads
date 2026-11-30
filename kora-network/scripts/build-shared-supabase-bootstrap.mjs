@@ -6,7 +6,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const supabaseDir = join(root, 'supabase');
 const outputDir = join(root, 'artifacts');
-const outputPath = join(outputDir, 'kora-shared-supabase-bootstrap-schema27.sql');
+const outputPath = join(outputDir, 'kora-shared-supabase-bootstrap-schema28.sql');
 const sources = [
   "000_fresh_install.sql",
   "006_broadcast_rewards.sql",
@@ -24,13 +24,14 @@ const sources = [
   "018_artist_discovery.sql",
   "019_ticket_settlements.sql",
   "020_allegro_video_handoff.sql",
-  "021_tour2screen.sql",
+  "021_music_screen_release_gate.sql",
   "022_music_screen_release_gate.sql",
   "023_partner_gateway.sql",
   "024_partner_pilot.sql",
   "025_kora_live_social_growth.sql",
   "026_kora_live_marketplace_commission.sql",
-  "027_kora_live_partner_applications.sql"
+  "027_kora_live_partner_applications.sql",
+  "028_kora_live_verified_partner_publication.sql"
 ];
 
 function isolate(sql) {
@@ -41,7 +42,7 @@ function isolate(sql) {
 }
 
 const parts = [];
-parts.push(`-- KORA NETWORK — SHARED SUPABASE BOOTSTRAP (SCHEMA 27)
+parts.push(`-- KORA NETWORK — SHARED SUPABASE BOOTSTRAP (SCHEMA 28)
 -- Creates KORA objects only inside schema "kora".
 -- Supabase Auth is intentionally shared as the IZAKHONO identity backbone.
 -- The Data API is NOT exposed here; exposure happens only after RLS/security verification.
@@ -73,8 +74,8 @@ DO $$
 DECLARE v_schema integer;
 BEGIN
   SELECT schema_version INTO v_schema FROM kora.platform_release_state WHERE singleton=true;
-  IF COALESCE(v_schema,0) <> 27 THEN
-    RAISE EXCEPTION 'KORA shared bootstrap incomplete: expected schema version 27, found %', COALESCE(v_schema,0);
+  IF COALESCE(v_schema,0) <> 28 THEN
+    RAISE EXCEPTION 'KORA shared bootstrap incomplete: expected schema version 28, found %', COALESCE(v_schema,0);
   END IF;
 END
 $$;
