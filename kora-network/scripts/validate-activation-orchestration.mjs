@@ -46,8 +46,8 @@ check('Existing databases are verified rather than rebuilt', db.includes('profil
 check('Fresh bootstrap retains the destructive-operation guard', db.includes('BOOTSTRAP FRESH KORA DATABASE') && db.includes('bootstrap-production-db.sh'));
 check('Database ensure carries ticket hardening before artist discovery', db.indexOf('017_ticket_payment_hardening.sql') >= 0 && db.indexOf('018_artist_discovery.sql') > db.indexOf('017_ticket_payment_hardening.sql'));
 check('Database ensure carries artist discovery before ticket settlements', db.indexOf('018_artist_discovery.sql') >= 0 && db.indexOf('019_ticket_settlements.sql') > db.indexOf('018_artist_discovery.sql'));
-check('Database ensure carries schemas 20 through 27 in order', ['020_allegro_video_handoff.sql','021_tour2screen.sql','022_music_screen_release_gate.sql','023_partner_gateway.sql','024_partner_pilot.sql','025_kora_live_social_growth.sql','026_kora_live_marketplace_commission.sql','027_kora_live_partner_applications.sql'].every((file,index,files)=>db.indexOf(file)>=0&&(index===0||db.indexOf(file)>db.indexOf(files[index-1]))));
-check('Database ensure requires schema 27', db.includes('schema version 27') && db.includes('version\" != \"27\"'));
+check('Database ensure carries schemas 20 through 28 in order', ['020_allegro_video_handoff.sql','021_tour2screen.sql','022_music_screen_release_gate.sql','023_partner_gateway.sql','024_partner_pilot.sql','025_kora_live_social_growth.sql','026_kora_live_marketplace_commission.sql','027_kora_live_partner_applications.sql','028_kora_live_verified_partner_publication.sql'].every((file,index,files)=>db.indexOf(file)>=0&&(index===0||db.indexOf(file)>db.indexOf(files[index-1]))));
+check('Database ensure requires schema 28', db.includes('schema version 28') && db.includes('version\" != \"28\"'));
 check('Private beta refuses an already-public database', db.includes('public-launch switch is already enabled'));
 check('Database ensure requires at least one active channel', db.includes('active seeded channel') && db.includes('live_channels'));
 
