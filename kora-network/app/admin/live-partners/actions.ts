@@ -17,4 +17,22 @@ export async function approvePartnerApplication(formData:FormData){
  const {data:reviewed,error}=await db.from('live_partner_applications').update({status:'approved',reviewed_by:admin.id,reviewed_at:new Date().toISOString()}).eq('id',id).eq('status','submitted').select('id').maybeSingle();if(error||!reviewed){await db.from('live_partner_agreements').delete().eq('partner_page_id',page.id);await db.from('live_partner_pages').delete().eq('id',page.id);redirect('/admin/live-partners?error='+encodeURIComponent(error?.message??'Application changed during review; refresh and retry'));}
  revalidatePath('/admin/live-partners');revalidatePath('/kora-live/partners');
 }
+export async function verifyAndPublishPartner(formData:FormData){
+ const admin=await requireAdmin();
+ const partnerPageId=String(formData.get('partner_page_id')??'');
+ const agreementId=String(formData.get('agreement_id')??'');
+ const identityEvidenceRef=String(formData.get('identity_evidence_ref')??'').trim();
+ const authorityEvidenceRef=String(formData.get('authority_evidence_ref')??'').trim();
+ if(!partnerPageId||!agreementId||identityEvidenceRef.length<4||authorityEvidenceRef.length<4)redirect('/admin/live-partners?error=Evidence%20references%20and%20the%20signed%20agreement%20are%20required');
+ const db=createAdminClient().schema('public');
+ const {error}=await db.rpc('publish_verified_kora_partner',{
+  p_partner_page_id:partnerPageId,
+  p_agreement_id:agreementId,
+  p_identity_evidence_ref:identityEvidenceRef,
+  p_authority_evidence_ref:authorityEvidenceRef,
+  p_verified_by:admin.id
+ });
+ if(error)redirect('/admin/live-partners?error='+encodeURIComponent(error.message));
+ revalidatePath('/admin/live-partners');revalidatePath('/kora-live/partners');
+}
 export async function declinePartnerApplication(formData:FormData){await requireAdmin();const id=String(formData.get('application_id')??'');const db=createAdminClient().schema('public');const {error}=await db.from('live_partner_applications').update({status:'declined'}).eq('id',id).eq('status','submitted');if(error)redirect('/admin/live-partners?error='+encodeURIComponent(error.message));revalidatePath('/admin/live-partners');}
