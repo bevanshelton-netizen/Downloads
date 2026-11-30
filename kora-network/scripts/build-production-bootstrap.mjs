@@ -5,7 +5,7 @@ const here=dirname(fileURLToPath(import.meta.url));
 const root=join(here,'..');
 const supabaseDir=join(root,'supabase');
 const outputDir=join(root,'artifacts');
-const outputPath=join(outputDir,'kora-production-bootstrap-schema27.sql');
+const outputPath=join(outputDir,'kora-production-bootstrap-schema28.sql');
 const sources=[
 "000_fresh_install.sql",
 "006_broadcast_rewards.sql",
@@ -29,9 +29,10 @@ const sources=[
 "024_partner_pilot.sql",
 "025_kora_live_social_growth.sql",
 "026_kora_live_marketplace_commission.sql",
-"027_kora_live_partner_applications.sql"
+"027_kora_live_partner_applications.sql",
+"028_kora_live_verified_partner_publication.sql"
 ];
-const parts=[`-- KORA NETWORK — ONE-SHOT PRODUCTION DATABASE BOOTSTRAP (SCHEMA 27)
+const parts=[`-- KORA NETWORK — ONE-SHOT PRODUCTION DATABASE BOOTSTRAP (SCHEMA 28)
 -- GENERATED FILE. DO NOT EDIT BY HAND.
 -- Use ONLY on a brand-new, empty dedicated KORA Supabase project.
 DO $$
@@ -50,8 +51,8 @@ parts.push(`\nDO $$
 DECLARE v_schema integer;
 BEGIN
  SELECT schema_version INTO v_schema FROM public.platform_release_state WHERE singleton=true;
- IF COALESCE(v_schema,0) <> 27 THEN
-  RAISE EXCEPTION 'KORA bootstrap incomplete: expected schema version 27, found %',COALESCE(v_schema,0);
+ IF COALESCE(v_schema,0) <> 28 THEN
+  RAISE EXCEPTION 'KORA bootstrap incomplete: expected schema version 28, found %',COALESCE(v_schema,0);
  END IF;
 END
 $$;
