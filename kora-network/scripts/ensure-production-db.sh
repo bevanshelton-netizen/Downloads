@@ -105,8 +105,14 @@ if [[ "$version" == "26" ]]; then
   version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
 fi
 
-if [[ "$version" != "27" ]]; then
-  echo "KORA production database is not at schema version 27: ${version:-missing}." >&2
+if [[ "$version" == "27" ]]; then
+  echo "Applying incremental schema 28 evidence-backed partner publication gate."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/028_kora_live_verified_partner_publication.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" != "28" ]]; then
+  echo "KORA production database is not at schema version 28: ${version:-missing}." >&2
   exit 1
 fi
 
@@ -123,4 +129,4 @@ if ! [[ "$channel_count" =~ ^[0-9]+$ ]] || (( channel_count < 1 )); then
 fi
 
 release_name="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select release_name from public.platform_release_state where singleton=true;")"
-echo "KORA database verified: schema=27, release=${release_name:-unknown}, active_channels=$channel_count, public_launch=false."
+echo "KORA database verified: schema=28, release=${release_name:-unknown}, active_channels=$channel_count, public_launch=false."
