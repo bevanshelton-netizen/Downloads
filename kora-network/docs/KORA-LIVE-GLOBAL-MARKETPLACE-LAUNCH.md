@@ -83,3 +83,9 @@ The current development branch includes schema 29 for partner verification audit
 The workflow requires an administrator to attest that the referenced records were inspected in the approved private evidence store. This is an accountable review record, not independent cryptographic or legal authentication of the underlying documents. Evidence storage, retention, access controls and document authenticity checks must be confirmed before live partner onboarding.
 
 Schema 29 is committed to the draft development branch only. It has not been applied to a production database. This launch plan and the outreach/social copy above are drafts; no partner outreach or social publication is authorised by their presence in this document.
+
+## Ticket payment and settlement integration
+
+Schema 30 adds a direct iKhokha ticket checkout path. When iKhokha credentials are configured, live KORA ticket checkout selects iKhokha first and requires both the general KORA ticket-live approval and a separate iKhokha-ticket approval flag. The signed callback is matched to the order and payment-link reference; successful callbacks trigger a server-side iKhokha status lookup and amount check before the database issues tickets, records cleared revenue and creates the existing event-hold settlement snapshot.
+
+The iKhokha ticket completion RPC is provider-scoped and idempotent. PayFast remains an existing fallback, and IZAKHONO PAY can continue to orchestrate the PayFast contract. Staff sandbox mode does not initiate a direct live iKhokha link. No live ticket payments, public ticket sales, settlement releases or production migrations are enabled by this code change.
