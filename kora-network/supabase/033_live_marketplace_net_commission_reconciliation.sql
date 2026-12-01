@@ -50,6 +50,10 @@ alter table public.live_marketplace_sales
         and reconciliation_reference is null and revenue_event_id is null)
     );
 
+update public.live_marketplace_sales
+set settlement_status='held'
+where financials_reconciled=false and settlement_status in ('due','processing');
+
 create unique index if not exists live_marketplace_sales_revenue_event_unique
   on public.live_marketplace_sales(revenue_event_id) where revenue_event_id is not null;
 
@@ -100,6 +104,11 @@ set search_path=''
 as $$
 begin
   if tg_op='INSERT' then
+    new.taxes:=0;
+    new.refunds:=0;
+    new.chargebacks:=0;
+    new.processing_cost:=0;
+    new.settlement_status:='not_due';
     new.financials_reconciled:=false;
     new.reconciled_by:=null;
     new.reconciled_at:=null;
@@ -216,7 +225,7 @@ begin
   if v_agreement.id is null then raise exception 'A valid signed standard marketplace agreement at sale time is required'; end if;
 
   select * into v_page from public.live_partner_pages
-  where id=v_sale.partner_page_id and published_at is not null
+  where id=v_sale.partner_page_id and status='published' and published_at is not null
     and published_at<=v_sale.occurred_at;
   if v_page.id is null then raise exception 'Partner page must have been published when the sale occurred'; end if;
 
