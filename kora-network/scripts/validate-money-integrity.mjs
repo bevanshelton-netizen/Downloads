@@ -3,6 +3,7 @@ import path from 'node:path';
 const root=process.cwd(),failures=[];let passed=0;
 function read(relative){return fs.readFileSync(path.join(root,relative),'utf8');}
 function check(name,condition,detail){if(condition){passed+=1;console.log(`PASS  ${name}`);}else{failures.push(`${name}${detail?` — ${detail}`:''}`);console.error(`FAIL  ${name}${detail?` — ${detail}`:''}`);}}
+const ikhokha=read('lib/ikhokha.ts'),ikhokhaWebhook=read('app/api/ikhokha/webhook/route.ts'),ikhokhaTicket=read('lib/ikhokha-ticket.ts'),ikhokhaTicketRoute=read('app/api/payfast/ticket/route.ts'),ikhokhaTicketMigration=read('supabase/030_ikhokha_ticket_checkout_and_settlement.sql');
 const payfast=read('lib/payfast.ts'),notify=read('app/api/payfast/notify/route.ts'),paymentHardening=read('supabase/003_payment_hardening.sql'),rewards=read('supabase/006_broadcast_rewards.sql'),creatorReserve=read('supabase/010_creator_revenue_reserve_hardening.sql'),ppv=read('supabase/012_ppv_entitlements.sql'),recurring=read('supabase/014_launch_security_and_recurring.sql'),ticketing=read('supabase/017_ticket_payment_hardening.sql'),settlements=read('supabase/019_ticket_settlements.sql');
 check('PayFast ITN verifies signature before trust',payfast.includes('payFastSignature(unsigned, process.env.PAYFAST_PASSPHRASE) !== receivedSignature'));
 check('PayFast ITN verifies merchant identity',payfast.includes("fields.merchant_id !== process.env.PAYFAST_MERCHANT_ID"));
@@ -48,6 +49,14 @@ check('Confirmed refund cannot reverse checked-in tickets',settlements.includes(
 check('Confirmed refund marks order and tickets refunded',settlements.includes("update public.event_tickets set status='refunded'")&&settlements.includes("update public.ticket_orders set status='refunded'"));
 check('Confirmed refund function is service-role only',settlements.includes('grant execute on function public.record_confirmed_ticket_refund(uuid) to service_role'));
 check('Ticket completion RPC remains service-role only',settlements.includes('grant execute on function public.complete_payfast_ticket_order(uuid,text,numeric) to service_role'));
+check('Live ticket checkout prefers iKhokha when credentials are configured',ikhokhaTicketRoute.includes("const directIkhokha = mode === 'live' && useIkhokha()")&&ikhokhaTicketRoute.includes("p_provider: paymentProvider"));
+check('Live iKhokha ticket checkout requires explicit approvals',ikhokhaTicketRoute.includes("KORA_IKHOKHA_TICKET_LIVE_APPROVED !== 'true'")&&ikhokhaTicketRoute.includes("KORA_TICKET_LIVE_APPROVED !== 'true'"));
+check('iKhokha callback verifies signature before ticket reconciliation',ikhokhaWebhook.indexOf('verifyIkhokhaWebhook')<ikhokhaWebhook.indexOf("if (kind === 'ticket')")&&ikhokhaWebhook.includes("payload.externalTransactionID !== orderId"));
+check('iKhokha ticket reconciliation checks provider PAID status and amount',ikhokhaTicket.includes('status.status !== \'PAID\'')&&ikhokhaTicket.includes('Number(status.amount) !== expectedCents'));
+check('iKhokha ticket completion is idempotent and provider-scoped',ikhokhaTicketMigration.includes("where id=p_order_id and provider='ikhokha'")&&ikhokhaTicketMigration.includes("if v_order.status='complete'")&&ikhokhaTicketMigration.includes('complete_ikhokha_ticket_order'));
+check('iKhokha ticket completion records cleared revenue and accrues settlement',ikhokhaTicketMigration.includes("values('ikhokha_ticket'")&&ikhokhaTicketMigration.includes('insert into public.ticket_settlements'));
+check('iKhokha ticket completion RPC is service-role only',ikhokhaTicketMigration.includes('grant execute on function public.complete_ikhokha_ticket_order(uuid,text,numeric) to service_role'));
+check('iKhokha payment-link callback is typed as a ticket flow',ikhokha.includes("kind?: 'purchase' | 'ticket'")&&ikhokha.includes("input.kind ?? 'purchase'"));
 check('PayFast recurring token is unique',recurring.includes('create unique index if not exists subscriptions_payfast_token_unique'));
 check('Users cannot self-elevate role or KYC',recurring.includes('revoke update on table public.profiles from authenticated'));
 check('Users cannot directly insert payout requests',recurring.includes('revoke insert, update, delete on table public.payout_requests from authenticated'));
