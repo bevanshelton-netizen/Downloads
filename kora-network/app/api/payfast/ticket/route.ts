@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const body = await request.json().catch(() => null) as { tierId?: string; quantity?: number } | null;
+  const body = await request.json().catch(() => null) as { tierId?: string; quantity?: number; attributionCode?: string } | null;
   const quantity = Number(body?.quantity || 1);
   if (!body?.tierId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
     return NextResponse.json({ error: 'Invalid ticket selection' }, { status: 400 });
@@ -36,6 +36,22 @@ export async function POST(request: Request) {
   if (!preflightEvent) return NextResponse.json({ error: 'Ticket event unavailable' }, { status: 404 });
   if (String(preflightEvent.currency ?? '').trim().toUpperCase() !== 'ZAR') {
     return NextResponse.json({ error: 'Ticket checkout currently supports ZAR only' }, { status: 409 });
+  }
+
+  const admin = createAdminClient();
+  let attribution: { postId: string; trackingCode: string } | null = null;
+  const trackingCode = typeof body.attributionCode === 'string' && /^[a-f0-9]{18}$/.test(body.attributionCode)
+    ? body.attributionCode
+    : null;
+  if (trackingCode) {
+    const { data: post } = await admin.from('social_posts')
+      .select('id,campaign_id').eq('tracking_code', trackingCode).eq('status', 'published').maybeSingle();
+    if (post) {
+      const { data: campaign } = await admin.from('social_campaigns')
+        .select('event_id,status').eq('id', post.campaign_id).eq('status', 'active')
+        .eq('event_id', tierReference.event_id).maybeSingle();
+      if (campaign) attribution = { postId: post.id, trackingCode };
+    }
   }
 
   const directIkhokha = mode === 'live' && useIkhokha();
@@ -59,12 +75,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: reserved.error?.message || 'Reservation failed' }, { status: 409 });
   }
 
-  const admin = createAdminClient();
   const { data: order } = await admin.from('ticket_orders')
     .select('id,total_amount,event_id,tier_id')
     .eq('id', reserved.data)
     .single();
   if (!order) return NextResponse.json({ error: 'Order unavailable' }, { status: 500 });
+  if (attribution) {
+    const { data: attributed, error: attributionError } = await admin.from('ticket_orders')
+      .update({ social_post_id: attribution.postId, attribution_tracking_code: attribution.trackingCode, attribution_captured_at: new Date().toISOString() })
+      .eq('id', order.id).eq('status', 'pending').select('id').maybeSingle();
+    if (attributionError || !attributed) {
+      await admin.rpc('release_ticket_order', { p_order_id: order.id, p_status: 'cancelled' });
+      return NextResponse.json({ error: 'Could not record the KORA referral attribution' }, { status: 500 });
+    }
+  }
 
   const [{ data: event }, { data: tier }] = await Promise.all([
     admin.from('ticket_events').select('title,slug').eq('id', order.event_id).single(),
