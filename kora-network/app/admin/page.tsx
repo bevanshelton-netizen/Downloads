@@ -24,6 +24,7 @@ export default async function AdminHub() {
           <article className="panel"><h3>Launch control</h3><p>Run the final production preflight and control public release switches.</p><Link className="primary" href="/admin/launch">Open launch control</Link></article>
           <article className="panel"><h3>Commercial operations</h3><p>Confirm cleared advertiser money and create funded reward pools.</p><Link className="primary" href="/admin/campaigns">Open campaigns</Link></article>
           <article className="panel"><h3>Creator revenue</h3><p>Allocate reconciled eligible revenue using each creator's accepted deal.</p><Link className="primary" href="/admin/revenue">Open revenue control</Link></article>
+          <article className="panel"><h3>Ticket settlement reconciliation</h3><p>Verify provider statements, taxes, refunds and processing costs before calculating net artist shares.</p><Link className="primary" href="/admin/ticket-settlements">Open settlement reconciliation</Link></article>
           <article className="panel"><h3>Payout operations</h3><p>Verify payout onboarding and resolve held payout requests.</p><Link className="primary" href="/admin/payouts">Open payouts</Link></article>
         </> : null}
       </section>
