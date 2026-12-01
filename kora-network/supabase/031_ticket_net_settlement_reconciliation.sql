@@ -210,7 +210,7 @@ begin
     raise exception 'Reconciled deductions exceed the gross receipt';
   end if;
 
-  v_net:=v_settlement.gross_collected_amount-p_tax_amount-p_refund_amount-p_processing_cost;
+  v_net:=greatest(round(v_settlement.gross_collected_amount-p_tax_amount-p_refund_amount-p_processing_cost,2),0);
   v_beneficiary:=round(v_net*v_settlement.beneficiary_share_bps/10000.0,2);
   v_platform:=v_net-v_beneficiary;
   if v_beneficiary>0 and (v_settlement.owner_id is null or v_settlement.wallet_id is null) then
