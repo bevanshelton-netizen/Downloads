@@ -66,7 +66,7 @@ create or replace function public.complete_ikhokha_ticket_order(
 ) returns void
 language plpgsql
 security definer
-set search_path=public
+set search_path=''
 as $$
 declare
   v_order public.ticket_orders%rowtype;
