@@ -4,6 +4,7 @@ alter table public.ticket_settlements
   add column if not exists gross_collected_amount numeric(14,2) not null default 0 check(gross_collected_amount>=0),
   add column if not exists tax_amount numeric(14,2) not null default 0 check(tax_amount>=0),
   add column if not exists refund_amount numeric(14,2) not null default 0 check(refund_amount>=0),
+  add column if not exists chargeback_amount numeric(14,2) not null default 0 check(chargeback_amount>=0),
   add column if not exists processing_cost numeric(14,2) not null default 0 check(processing_cost>=0),
   add column if not exists financials_reconciled boolean not null default false,
   add column if not exists reconciled_by uuid references public.profiles(id) on delete restrict,
@@ -39,7 +40,7 @@ alter table public.ticket_settlements
 
 alter table public.ticket_settlements
   add constraint ticket_settlements_reconciled_gross_check
-  check(not financials_reconciled or abs(gross_collected_amount-(gross_amount+tax_amount+refund_amount+processing_cost))<=0.01),
+  check(not financials_reconciled or abs(gross_collected_amount-(gross_amount+tax_amount+refund_amount+chargeback_amount+processing_cost))<=0.01),
   add constraint ticket_settlements_reconciled_beneficiary_check
   check(not financials_reconciled or (beneficiary_amount=0 and owner_id is null and wallet_id is null) or (beneficiary_amount>0 and owner_id is not null and wallet_id is not null)),
   add constraint ticket_settlements_reconciliation_attestation_check
@@ -58,6 +59,7 @@ create table if not exists public.ticket_settlement_reconciliation_audit (
   gross_collected_amount numeric(14,2) not null check(gross_collected_amount>=0),
   tax_amount numeric(14,2) not null check(tax_amount>=0),
   refund_amount numeric(14,2) not null check(refund_amount>=0),
+  chargeback_amount numeric(14,2) not null check(chargeback_amount>=0),
   processing_cost numeric(14,2) not null check(processing_cost>=0),
   commissionable_net numeric(14,2) not null check(commissionable_net>=0),
   beneficiary_share_bps integer not null check(beneficiary_share_bps between 0 and 9000),
@@ -66,7 +68,7 @@ create table if not exists public.ticket_settlement_reconciliation_audit (
   reconciliation_reference text not null check(pg_catalog.char_length(pg_catalog.btrim(reconciliation_reference)) between 4 and 512),
   evidence_review_attested boolean not null check(evidence_review_attested=true),
   recorded_at timestamptz not null default now(),
-  check(abs(gross_collected_amount-(tax_amount+refund_amount+processing_cost+commissionable_net))<=0.01),
+  check(abs(gross_collected_amount-(tax_amount+refund_amount+chargeback_amount+processing_cost+commissionable_net))<=0.01),
   check(abs(commissionable_net-(beneficiary_amount+platform_amount))<=0.01)
 );
 alter table public.ticket_settlement_reconciliation_audit enable row level security;
@@ -101,6 +103,7 @@ begin
     if new.gross_collected_amount=0 then new.gross_collected_amount:=new.gross_amount; end if;
     new.tax_amount:=0;
     new.refund_amount:=0;
+    new.chargeback_amount:=0;
     new.processing_cost:=0;
     new.gross_amount:=0;
     new.beneficiary_amount:=0;
@@ -122,6 +125,7 @@ begin
       or new.gross_amount is distinct from old.gross_amount
       or new.tax_amount is distinct from old.tax_amount
       or new.refund_amount is distinct from old.refund_amount
+      or new.chargeback_amount is distinct from old.chargeback_amount
       or new.processing_cost is distinct from old.processing_cost
       or new.beneficiary_amount is distinct from old.beneficiary_amount
       or new.platform_amount is distinct from old.platform_amount
@@ -156,6 +160,7 @@ create or replace function public.reconcile_ticket_settlement_financials(
   p_settlement_id uuid,
   p_tax_amount numeric,
   p_refund_amount numeric,
+  p_chargeback_amount numeric,
   p_processing_cost numeric,
   p_reconciliation_reference text,
   p_reconciled_by uuid,
@@ -172,8 +177,8 @@ declare
   v_beneficiary numeric(14,2);
   v_platform numeric(14,2);
 begin
-  if p_tax_amount is null or p_refund_amount is null or p_processing_cost is null
-     or p_tax_amount<0 or p_refund_amount<0 or p_processing_cost<0 then
+  if p_tax_amount is null or p_refund_amount is null or p_chargeback_amount is null or p_processing_cost is null
+     or p_tax_amount<0 or p_refund_amount<0 or p_chargeback_amount<0 or p_processing_cost<0 then
     raise exception 'Tax, refund and processing-cost values must be non-negative';
   end if;
   if p_reconciliation_reference is null
@@ -196,6 +201,7 @@ begin
   if v_settlement.financials_reconciled then
     if v_settlement.tax_amount=p_tax_amount
        and v_settlement.refund_amount=p_refund_amount
+       and v_settlement.chargeback_amount=p_chargeback_amount
        and v_settlement.processing_cost=p_processing_cost
        and v_settlement.reconciliation_reference=pg_catalog.btrim(p_reconciliation_reference) then
       return v_settlement.id;
@@ -211,11 +217,11 @@ begin
      or v_revenue.currency<>v_settlement.currency then
     raise exception 'Provider revenue event does not match the settlement receipt';
   end if;
-  if p_tax_amount+p_refund_amount+p_processing_cost>v_settlement.gross_collected_amount+0.01 then
+  if p_tax_amount+p_refund_amount+p_chargeback_amount+p_processing_cost>v_settlement.gross_collected_amount+0.01 then
     raise exception 'Reconciled deductions exceed the gross receipt';
   end if;
 
-  v_net:=greatest(round(v_settlement.gross_collected_amount-p_tax_amount-p_refund_amount-p_processing_cost,2),0);
+  v_net:=greatest(round(v_settlement.gross_collected_amount-p_tax_amount-p_refund_amount-p_chargeback_amount-p_processing_cost,2),0);
   v_beneficiary:=round(v_net*v_settlement.beneficiary_share_bps/10000.0,2);
   v_platform:=v_net-v_beneficiary;
   if v_beneficiary>0 and (v_settlement.owner_id is null or v_settlement.wallet_id is null) then
@@ -227,6 +233,7 @@ begin
   set gross_amount=v_net,
       tax_amount=p_tax_amount,
       refund_amount=p_refund_amount,
+      chargeback_amount=p_chargeback_amount,
       processing_cost=p_processing_cost,
       beneficiary_amount=v_beneficiary,
       platform_amount=v_platform,
@@ -240,19 +247,19 @@ begin
 
   insert into public.ticket_settlement_reconciliation_audit(
     settlement_id,revenue_event_id,reconciled_by,gross_collected_amount,
-    tax_amount,refund_amount,processing_cost,commissionable_net,
+    tax_amount,refund_amount,chargeback_amount,processing_cost,commissionable_net,
     beneficiary_share_bps,beneficiary_amount,platform_amount,
     reconciliation_reference,evidence_review_attested
   ) values (
     v_settlement.id,v_settlement.revenue_event_id,p_reconciled_by,
-    v_settlement.gross_collected_amount,p_tax_amount,p_refund_amount,p_processing_cost,
+    v_settlement.gross_collected_amount,p_tax_amount,p_refund_amount,p_chargeback_amount,p_processing_cost,
     v_net,v_settlement.beneficiary_share_bps,v_beneficiary,v_platform,
     pg_catalog.btrim(p_reconciliation_reference),true
   );
   return v_settlement.id;
 end;
 $$;
-revoke all on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,text,uuid,boolean) from public,anon,authenticated;
+revoke all on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,numeric,text,uuid,boolean) from public,anon,authenticated;
 grant execute on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,text,uuid,boolean) to service_role;
 
 update public.platform_release_state
