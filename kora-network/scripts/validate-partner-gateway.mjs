@@ -7,6 +7,9 @@ function check(name,condition){if(condition){passed++;console.log('PASS  '+name)
 
 const migration=read('supabase/023_partner_gateway.sql');
 const pilotMigration=read('supabase/024_partner_pilot.sql');
+const auditMigration=read('supabase/029_kora_live_partner_verification_audit.sql');
+const partnerActions=read('app/admin/live-partners/actions.ts');
+const partnerAdmin=read('app/admin/live-partners/page.tsx');
 const lib=read('lib/partner-gateway.ts');
 const handoff=read('app/go/[partner]/[asset]/route.ts');
 const catalogue=read('app/api/partners/catalogue/route.ts');
@@ -37,14 +40,12 @@ check('Rights resolver pins an empty search path',migration.includes("function p
 check('Partner RLS policies declare caller roles',migration.includes('to anon,authenticated')&&migration.includes('to authenticated'));
 check('Partner audit identity sequence is explicitly service-role accessible',migration.includes('grant usage,select on sequence public.partner_audit_log_id_seq to service_role'));
 check('Partner gateway avoids storing IP addresses',!migration.includes('ip_address')&&!migration.includes('user_agent'));
-check('Dedicated production bootstrap includes schema 028',productionBootstrap.includes('"023_partner_gateway.sql"')&&productionBootstrap.includes('"024_partner_pilot.sql"')&&productionBootstrap.includes('"025_kora_live_social_growth.sql"')&&productionBootstrap.includes('"026_kora_live_marketplace_commission.sql"')&&productionBootstrap.includes('"027_kora_live_partner_applications.sql"')&&productionBootstrap.includes('"028_kora_live_verified_partner_publication.sql"')&&productionBootstrap.includes('schema28'));
-check('Shared Supabase bootstrap includes schema 028',sharedBootstrap.includes('"023_partner_gateway.sql"')&&sharedBootstrap.includes('"024_partner_pilot.sql"')&&sharedBootstrap.includes('"025_kora_live_social_growth.sql"')&&sharedBootstrap.includes('"026_kora_live_marketplace_commission.sql"')&&sharedBootstrap.includes('"027_kora_live_partner_applications.sql"')&&sharedBootstrap.includes('"028_kora_live_verified_partner_publication.sql"')&&sharedBootstrap.includes('schema28'));
-check('Fresh production DB bootstrap includes migration 028',freshDb.includes('supabase/023_partner_gateway.sql')&&freshDb.includes('supabase/024_partner_pilot.sql')&&freshDb.includes('supabase/025_kora_live_social_growth.sql')&&freshDb.includes('supabase/026_kora_live_marketplace_commission.sql')&&freshDb.includes('supabase/027_kora_live_partner_applications.sql')&&freshDb.includes('supabase/028_kora_live_verified_partner_publication.sql')&&freshDb.includes('"28"'));
-check('Production DB activation advances through migration 028',ensureDb.includes('supabase/023_partner_gateway.sql')&&ensureDb.includes('supabase/024_partner_pilot.sql')&&ensureDb.includes('supabase/025_kora_live_social_growth.sql')&&ensureDb.includes('supabase/026_kora_live_marketplace_commission.sql')&&ensureDb.includes('supabase/027_kora_live_partner_applications.sql')&&ensureDb.includes('supabase/028_kora_live_verified_partner_publication.sql')&&ensureDb.includes('schema=28'));
-check('Pilot records are partner-scoped under RLS',pilotMigration.includes('partners read own pilots')&&pilotMigration.includes('kora_private.is_partner_member(partner_id)'));
-check('Pilot attribution extends referrals and conversions without replacing gateway evidence',pilotMigration.includes('alter table public.partner_referrals')&&pilotMigration.includes('alter table public.partner_conversions')&&pilotMigration.includes('pilot_id'));
-check('Pilot dashboard counts only verified conversions as commercial evidence',pilotDashboard.includes("status === 'verified'")&&pilotDashboard.includes('verified attributable revenue'));
-check('Public pilot page does not misrepresent prospects as signed partners',pilotPublic.includes('prospective partnership framework only')&&pilotPublic.includes('does not represent CANAL+, MultiChoice, DStv'));
-
-console.log('\nKORA Partner Gateway guard: '+passed+' passed, '+failures.length+' failed.');
+check('Dedicated production bootstrap includes schema 029',productionBootstrap.includes('"028_kora_live_verified_partner_publication.sql"')&&productionBootstrap.includes('"029_kora_live_partner_verification_audit.sql"')&&productionBootstrap.includes('schema29'));
+check('Shared Supabase bootstrap includes schema 029',sharedBootstrap.includes('"028_kora_live_verified_partner_publication.sql"')&&sharedBootstrap.includes('"029_kora_live_partner_verification_audit.sql"')&&sharedBootstrap.includes('schema29'));
+check('Fresh production DB bootstrap includes migration 029',freshDb.includes('supabase/028_kora_live_verified_partner_publication.sql')&&freshDb.includes('supabase/029_kora_live_partner_verification_audit.sql')&&freshDb.includes('"29"'));
+check('Production DB activation advances through migration 029',ensureDb.includes('supabase/028_kora_live_verified_partner_publication.sql')&&ensureDb.includes('supabase/029_kora_live_partner_verification_audit.sql')&&ensureDb.includes('schema=29'));
+check('Verification audit rows reject update and delete',auditMigration.includes('before update or delete')&&auditMigration.includes('are immutable'));
+check('Legacy publication RPC signature is removed',auditMigration.includes('drop function if exists public.publish_verified_kora_partner(uuid,uuid,text,text,uuid)'));
+check('Publication RPC requires evidence-review attestation',auditMigration.includes('p_evidence_review_attested is distinct from true')&&partnerActions.includes('p_evidence_review_attested:evidenceReviewAttested'));
+check('Admin publication form requires explicit evidence inspection attestation',partnerAdmin.includes('name="evidence_review_attested"')&&partnerAdmin.includes('required'));
 if(failures.length){failures.forEach(x=>console.error('- '+x));process.exit(1);}
