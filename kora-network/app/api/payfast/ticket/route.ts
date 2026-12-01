@@ -79,7 +79,10 @@ export async function POST(request: Request) {
     .select('id,total_amount,event_id,tier_id')
     .eq('id', reserved.data)
     .single();
-  if (!order) return NextResponse.json({ error: 'Order unavailable' }, { status: 500 });
+  if (!order) {
+    await admin.rpc('release_ticket_order', { p_order_id: reserved.data, p_status: 'cancelled' });
+    return NextResponse.json({ error: 'Order unavailable' }, { status: 500 });
+  }
   if (attribution) {
     const { data: attributed, error: attributionError } = await admin.from('ticket_orders')
       .update({ social_post_id: attribution.postId, attribution_tracking_code: attribution.trackingCode, attribution_captured_at: new Date().toISOString() })
@@ -94,7 +97,10 @@ export async function POST(request: Request) {
     admin.from('ticket_events').select('title,slug').eq('id', order.event_id).single(),
     admin.from('ticket_tiers').select('name').eq('id', order.tier_id).single(),
   ]);
-  if (!event || !tier) return NextResponse.json({ error: 'Event unavailable' }, { status: 409 });
+  if (!event || !tier) {
+    await admin.rpc('release_ticket_order', { p_order_id: order.id, p_status: 'cancelled' });
+    return NextResponse.json({ error: 'Event unavailable' }, { status: 409 });
+  }
 
   try {
     const title = `${event.title} — ${tier.name}`;
