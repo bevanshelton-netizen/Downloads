@@ -63,7 +63,7 @@ check('Ticket net share deducts taxes, refunds, chargebacks and provider costs',
 check('Ticket reconciliation verifies cleared gross revenue and currency',ticketNetMigration.includes('v_revenue.cleared is not true')&&ticketNetMigration.includes('v_revenue.currency<>v_settlement.currency'));
 check('Ticket reconciliation requires admin evidence attestation',ticketNetMigration.includes('p_evidence_review_attested is distinct from true')&&ticketSettlementActions.includes("formData.get('evidence_review_attested') ?? '') === 'yes'")&&ticketSettlementAdmin.includes('name="evidence_review_attested"'));
 check('Ticket reconciliation audit records are immutable',ticketNetMigration.includes('ticket_settlement_reconciliation_audit_immutable')&&ticketNetMigration.includes('Ticket settlement reconciliation audit records are immutable'));
-check('Ticket settlement reconciliation RPC is service-role only',ticketNetMigration.includes('grant execute on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,text,uuid,boolean) to service_role'));
+check('Ticket settlement reconciliation RPC is service-role only',ticketNetMigration.includes('grant execute on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,numeric,text,uuid,boolean) to service_role'));
 check('PayFast recurring token is unique',recurring.includes('create unique index if not exists subscriptions_payfast_token_unique'));
 check('Users cannot self-elevate role or KYC',recurring.includes('revoke update on table public.profiles from authenticated'));
 check('Users cannot directly insert payout requests',recurring.includes('revoke insert, update, delete on table public.payout_requests from authenticated'));
