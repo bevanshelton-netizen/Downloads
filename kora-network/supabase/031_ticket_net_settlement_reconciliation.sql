@@ -260,7 +260,7 @@ begin
 end;
 $$;
 revoke all on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,numeric,text,uuid,boolean) from public,anon,authenticated;
-grant execute on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,text,uuid,boolean) to service_role;
+grant execute on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,numeric,text,uuid,boolean) to service_role;
 
 update public.platform_release_state
 set schema_version=greatest(schema_version,31),updated_at=now()
