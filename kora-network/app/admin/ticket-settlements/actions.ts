@@ -20,12 +20,17 @@ export async function reconcileTicketSettlement(formData: FormData) {
   const settlementId = String(formData.get('settlement_id') ?? '');
   const reference = String(formData.get('reconciliation_reference') ?? '').trim();
   const attested = String(formData.get('evidence_review_attested') ?? '') === 'yes';
-  const taxAmount = Number(formData.get('tax_amount'));
-  const refundAmount = Number(formData.get('refund_amount'));
-  const chargebackAmount = Number(formData.get('chargeback_amount'));
-  const processingCost = Number(formData.get('processing_cost'));
+  const taxRaw = String(formData.get('tax_amount') ?? '');
+  const refundRaw = String(formData.get('refund_amount') ?? '');
+  const chargebackRaw = String(formData.get('chargeback_amount') ?? '');
+  const processingRaw = String(formData.get('processing_cost') ?? '');
+  const taxAmount = Number(taxRaw);
+  const refundAmount = Number(refundRaw);
+  const chargebackAmount = Number(chargebackRaw);
+  const processingCost = Number(processingRaw);
 
   if (!settlementId || reference.length < 4 || reference.length > 512 || !attested ||
+      !taxRaw.trim() || !refundRaw.trim() || !chargebackRaw.trim() || !processingRaw.trim() ||
       !Number.isFinite(taxAmount) || taxAmount < 0 ||
       !Number.isFinite(refundAmount) || refundAmount < 0 ||
       !Number.isFinite(chargebackAmount) || chargebackAmount < 0 ||
