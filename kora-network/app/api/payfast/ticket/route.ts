@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { buildTicketCheckout } from '@/lib/payfast';
 import { buildIzakhonoPayCheckout, useIzakhonoPay } from '@/lib/izakhono-pay';
+import { createIkhokhaPaymentLink, useIkhokha } from '@/lib/ikhokha';
 
 export async function POST(request: Request) {
   const mode = process.env.KORA_TICKET_CHECKOUT_MODE || 'off';
@@ -21,8 +22,13 @@ export async function POST(request: Request) {
     }
   }
 
+  const directIkhokha = mode === 'live' && useIkhokha();
   if (mode === 'live') {
-    if (useIzakhonoPay()) {
+    if (directIkhokha) {
+      if (process.env.KORA_TICKET_LIVE_APPROVED !== 'true' || process.env.KORA_IKHOKHA_TICKET_LIVE_APPROVED !== 'true') {
+        return NextResponse.json({ error: 'Live iKhokha ticket payments are not approved' }, { status: 503 });
+      }
+    } else if (useIzakhonoPay()) {
       if (process.env.KORA_IZAKHONO_PAY_LIVE_APPROVED !== 'true') {
         return NextResponse.json({ error: 'IZAKHONO PAY live ticket payments are not approved' }, { status: 503 });
       }
@@ -37,7 +43,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid ticket selection' }, { status: 400 });
   }
 
-  const reserved = await supabase.rpc('reserve_ticket_order', { p_tier_id: body.tierId, p_quantity: quantity });
+  const paymentProvider = directIkhokha ? 'ikhokha' : 'payfast';
+  const reserved = await supabase.rpc('reserve_ticket_order', { p_tier_id: body.tierId, p_quantity: quantity, p_provider: paymentProvider });
   if (reserved.error || !reserved.data) {
     return NextResponse.json({ error: reserved.error?.message || 'Reservation failed' }, { status: 409 });
   }
@@ -57,6 +64,27 @@ export async function POST(request: Request) {
 
   try {
     const title = `${event.title} — ${tier.name}`;
+    if (directIkhokha) {
+      const safeSlug = encodeURIComponent(event.slug);
+      const checkout = await createIkhokhaPaymentLink({
+        orderId: order.id,
+        amount: Number(order.total_amount),
+        description: `KORA Ticket: ${title}`,
+        successPath: `/tickets/${safeSlug}?payment=success`,
+        failurePath: `/tickets/${safeSlug}?payment=failed`,
+        cancelPath: `/tickets/${safeSlug}?payment=cancelled`,
+        kind: 'ticket',
+      });
+      const { data: linked, error: linkError } = await admin.from('ticket_orders')
+        .update({ provider_payment_id: checkout.paylinkId })
+        .eq('id', order.id)
+        .eq('provider', 'ikhokha')
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle();
+      if (linkError || !linked) throw new Error('Could not bind the iKhokha payment link to this ticket order');
+      return NextResponse.json(checkout);
+    }
     if (useIzakhonoPay()) {
       const safeSlug = encodeURIComponent(event.slug);
       return NextResponse.json(await buildIzakhonoPayCheckout({
