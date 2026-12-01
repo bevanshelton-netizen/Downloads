@@ -10,5 +10,7 @@ export async function GET(request:NextRequest,{params}:{params:Promise<{code:str
  const {data,error}=await db.rpc('record_kora_social_click',{p_tracking_code:code,p_referrer_host:host});
  const destination=data?.[0]?.destination_path;
  if(error||!destination||!(destination.startsWith('/tickets/')||destination.startsWith('/events/')||destination.startsWith('/artists/'))) return NextResponse.redirect(new URL('/tickets',request.url),302);
- const target=new URL(destination,request.url);\n if(destination.startsWith('/tickets/')) target.searchParams.set('kora_ref',code);\n return NextResponse.redirect(target,302);
+ const target=new URL(destination,request.url);
+ if(destination.startsWith('/tickets/')) target.searchParams.set('kora_ref',code);
+ return NextResponse.redirect(target,302);
 }
