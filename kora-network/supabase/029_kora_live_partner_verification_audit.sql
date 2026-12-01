@@ -7,8 +7,8 @@ create table if not exists public.live_partner_verification_audit (
   partner_page_id uuid not null references public.live_partner_pages(id) on delete restrict,
   agreement_id uuid not null references public.live_partner_agreements(id) on delete restrict,
   verified_by uuid not null references public.profiles(id) on delete restrict,
-  identity_evidence_ref text not null check(char_length(btrim(identity_evidence_ref)) >= 4),
-  authority_evidence_ref text not null check(char_length(btrim(authority_evidence_ref)) >= 4),
+  identity_evidence_ref text not null check(char_length(btrim(identity_evidence_ref)) between 4 and 512),
+  authority_evidence_ref text not null check(char_length(btrim(authority_evidence_ref)) between 4 and 512),
   evidence_review_attested boolean not null check(evidence_review_attested=true),
   outcome text not null check(outcome='published'),
   recorded_at timestamptz not null default now(),
@@ -52,8 +52,8 @@ security definer
 set search_path=''
 as $$
 begin
-  if p_identity_evidence_ref is null or pg_catalog.length(pg_catalog.btrim(p_identity_evidence_ref)) < 4
-     or p_authority_evidence_ref is null or pg_catalog.length(pg_catalog.btrim(p_authority_evidence_ref)) < 4 then
+  if p_identity_evidence_ref is null or pg_catalog.length(pg_catalog.btrim(p_identity_evidence_ref)) not between 4 and 512
+     or p_authority_evidence_ref is null or pg_catalog.length(pg_catalog.btrim(p_authority_evidence_ref)) not between 4 and 512 then
     raise exception 'Identity and representation-authority evidence references are required';
   end if;
   if p_evidence_review_attested is distinct from true then
