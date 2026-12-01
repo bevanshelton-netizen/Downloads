@@ -75,3 +75,11 @@ Promoters and festivals: bring your events to KORA LIVE. List verified events, r
 - No paid advertising without an approved budget.
 - No external partner outreach sent until contact details and recipient authority are verified.
 - No 10% commission charged on unrelated revenue outside the signed attribution and scope terms.
+
+## Implementation and verification status
+
+The current development branch includes schema 29 for partner verification audit. On publication, the database records the partner page, selected signed agreement, identity and representation-authority evidence references, administrator identity, review attestation and timestamp. Audit entries reject update and delete operations.
+
+The workflow requires an administrator to attest that the referenced records were inspected in the approved private evidence store. This is an accountable review record, not independent cryptographic or legal authentication of the underlying documents. Evidence storage, retention, access controls and document authenticity checks must be confirmed before live partner onboarding.
+
+Schema 29 is committed to the draft development branch only. It has not been applied to a production database. This launch plan and the outreach/social copy above are drafts; no partner outreach or social publication is authorised by their presence in this document.
