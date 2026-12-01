@@ -3,6 +3,7 @@ import path from 'node:path';
 const root=process.cwd(),failures=[];let passed=0;
 function read(relative){return fs.readFileSync(path.join(root,relative),'utf8');}
 function check(name,condition,detail){if(condition){passed+=1;console.log(`PASS  ${name}`);}else{failures.push(`${name}${detail?` — ${detail}`:''}`);console.error(`FAIL  ${name}${detail?` — ${detail}`:''}`);}}
+const ticketNetMigration=read('supabase/031_ticket_net_settlement_reconciliation.sql'),ticketSettlementActions=read('app/admin/ticket-settlements/actions.ts'),ticketSettlementAdmin=read('app/admin/ticket-settlements/page.tsx');
 const ikhokha=read('lib/ikhokha.ts'),ikhokhaWebhook=read('app/api/ikhokha/webhook/route.ts'),ikhokhaTicket=read('lib/ikhokha-ticket.ts'),ikhokhaTicketRoute=read('app/api/payfast/ticket/route.ts'),ikhokhaTicketMigration=read('supabase/030_ikhokha_ticket_checkout_and_settlement.sql');
 const payfast=read('lib/payfast.ts'),notify=read('app/api/payfast/notify/route.ts'),paymentHardening=read('supabase/003_payment_hardening.sql'),rewards=read('supabase/006_broadcast_rewards.sql'),creatorReserve=read('supabase/010_creator_revenue_reserve_hardening.sql'),ppv=read('supabase/012_ppv_entitlements.sql'),recurring=read('supabase/014_launch_security_and_recurring.sql'),ticketing=read('supabase/017_ticket_payment_hardening.sql'),settlements=read('supabase/019_ticket_settlements.sql');
 check('PayFast ITN verifies signature before trust',payfast.includes('payFastSignature(unsigned, process.env.PAYFAST_PASSPHRASE) !== receivedSignature'));
@@ -57,6 +58,12 @@ check('iKhokha ticket completion is idempotent and provider-scoped',ikhokhaTicke
 check('iKhokha ticket completion records cleared revenue and accrues settlement',ikhokhaTicketMigration.includes("values('ikhokha_ticket'")&&ikhokhaTicketMigration.includes('insert into public.ticket_settlements'));
 check('iKhokha ticket completion RPC is service-role only',ikhokhaTicketMigration.includes('grant execute on function public.complete_ikhokha_ticket_order(uuid,text,numeric) to service_role'));
 check('iKhokha payment-link callback is typed as a ticket flow',ikhokha.includes("kind?: 'purchase' | 'ticket'")&&ikhokha.includes("input.kind ?? 'purchase'"));
+check('Ticket settlements hold funds until net financials are reconciled',ticketNetMigration.includes("new.status='released' and old.status='pending' and old.financials_reconciled is not true")&&ticketNetMigration.includes('financials_reconciled=true'));
+check('Ticket net share deducts taxes, refunds and provider costs',ticketNetMigration.includes('gross_collected_amount-p_tax_amount-p_refund_amount-p_processing_cost')&&ticketNetMigration.includes('v_beneficiary:=round(v_net*v_settlement.beneficiary_share_bps/10000.0,2)'));
+check('Ticket reconciliation verifies cleared gross revenue and currency',ticketNetMigration.includes('v_revenue.cleared is not true')&&ticketNetMigration.includes('v_revenue.currency<>v_settlement.currency'));
+check('Ticket reconciliation requires admin evidence attestation',ticketNetMigration.includes('p_evidence_review_attested is distinct from true')&&ticketSettlementActions.includes("evidence_review_attested')??'')==='yes'")&&ticketSettlementAdmin.includes('name="evidence_review_attested"'));
+check('Ticket reconciliation audit records are immutable',ticketNetMigration.includes('ticket_settlement_reconciliation_audit_immutable')&&ticketNetMigration.includes('Ticket settlement reconciliation audit records are immutable'));
+check('Ticket settlement reconciliation RPC is service-role only',ticketNetMigration.includes('grant execute on function public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,text,uuid,boolean) to service_role'));
 check('PayFast recurring token is unique',recurring.includes('create unique index if not exists subscriptions_payfast_token_unique'));
 check('Users cannot self-elevate role or KYC',recurring.includes('revoke update on table public.profiles from authenticated'));
 check('Users cannot directly insert payout requests',recurring.includes('revoke insert, update, delete on table public.payout_requests from authenticated'));
