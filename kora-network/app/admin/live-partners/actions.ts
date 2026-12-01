@@ -24,7 +24,7 @@ export async function verifyAndPublishPartner(formData:FormData){
  const identityEvidenceRef=String(formData.get('identity_evidence_ref')??'').trim();
  const authorityEvidenceRef=String(formData.get('authority_evidence_ref')??'').trim();
  const evidenceReviewAttested=String(formData.get('evidence_review_attested')??'')==='yes';
- if(!partnerPageId||!agreementId||identityEvidenceRef.length<4||authorityEvidenceRef.length<4||!evidenceReviewAttested)redirect('/admin/live-partners?error=Evidence%20references,%20review%20attestation%20and%20signed%20agreement%20are%20required');
+ if(!partnerPageId||!agreementId||identityEvidenceRef.length<4||identityEvidenceRef.length>512||authorityEvidenceRef.length<4||authorityEvidenceRef.length>512||!evidenceReviewAttested)redirect('/admin/live-partners?error=Evidence%20references,%20review%20attestation%20and%20signed%20agreement%20are%20required');
  const db=createAdminClient().schema('public');
  const {error}=await db.rpc('publish_verified_kora_partner',{
   p_partner_page_id:partnerPageId,
