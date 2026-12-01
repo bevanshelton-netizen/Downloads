@@ -156,6 +156,8 @@ create trigger ticket_settlement_reconciliation_guard
 before insert or update on public.ticket_settlements
 for each row execute function public.guard_ticket_settlement_reconciliation();
 
+drop function if exists public.reconcile_ticket_settlement_financials(uuid,numeric,numeric,numeric,text,uuid,boolean);
+
 create or replace function public.reconcile_ticket_settlement_financials(
   p_settlement_id uuid,
   p_tax_amount numeric,
