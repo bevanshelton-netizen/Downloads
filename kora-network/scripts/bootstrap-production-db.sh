@@ -62,6 +62,7 @@ files=(
   "supabase/028_kora_live_verified_partner_publication.sql"
   "supabase/029_kora_live_partner_verification_audit.sql"
   "supabase/030_ikhokha_ticket_checkout_and_settlement.sql"
+  "supabase/031_ticket_net_settlement_reconciliation.sql"
 )
 
 for file in "${files[@]}"; do
@@ -82,9 +83,9 @@ done
 
 echo "Verifying KORA schema version..."
 version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
-if [[ "$version" != "30" ]]; then
+if [[ "$version" != "31" ]]; then
   echo "Unexpected schema version: ${version:-missing}" >&2
   exit 1
 fi
 
-echo "KORA fresh production database bootstrap completed at schema version 30."
+echo "KORA fresh production database bootstrap completed at schema version 31."
