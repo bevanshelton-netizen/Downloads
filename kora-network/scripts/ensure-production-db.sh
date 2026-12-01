@@ -129,8 +129,14 @@ if [[ "$version" == "30" ]]; then
   version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
 fi
 
-if [[ "$version" != "31" ]]; then
-  echo "KORA production database is not at schema version 31: ${version:-missing}." >&2
+if [[ "$version" == "31" ]]; then
+  echo "Applying incremental schema 32 KORA ticket social attribution."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/032_kora_ticket_social_attribution.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" != "32" ]]; then
+  echo "KORA production database is not at schema version 32: ${version:-missing}." >&2
   exit 1
 fi
 
@@ -147,4 +153,4 @@ if ! [[ "$channel_count" =~ ^[0-9]+$ ]] || (( channel_count < 1 )); then
 fi
 
 release_name="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select release_name from public.platform_release_state where singleton=true;")"
-echo "KORA database verified: schema=31, release=${release_name:-unknown}, active_channels=$channel_count, public_launch=false."
+echo "KORA database verified: schema=32, release=${release_name:-unknown}, active_channels=$channel_count, public_launch=false."
