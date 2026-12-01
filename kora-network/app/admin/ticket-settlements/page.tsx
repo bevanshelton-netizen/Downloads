@@ -26,7 +26,7 @@ export default async function TicketSettlementAdmin({
     <section className="subHero">
       <div className="eyebrow">KORA TICKETS • FINANCIAL CONTROL</div>
       <h1>Reconcile ticket settlements.</h1>
-      <p>Ticket proceeds remain held until taxes, confirmed refunds and provider processing costs are reconciled against a private provider settlement statement. Reconciliation calculates the beneficiary share from net receipts; event-hold release remains a separate control.</p>
+      <p>Ticket proceeds remain held until taxes, confirmed refunds, chargebacks and provider processing costs are reconciled against a private provider settlement statement. Reconciliation calculates the beneficiary share from net receipts; event-hold release remains a separate control.</p>
     </section>
     <section className="dashMain">
       {params.error ? <div className="panel" role="alert">{params.error}</div> : null}
