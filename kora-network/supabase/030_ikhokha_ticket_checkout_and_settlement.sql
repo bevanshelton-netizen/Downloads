@@ -10,8 +10,8 @@ create or replace function public.reserve_ticket_order(
 ) returns uuid
 language plpgsql
 security definer
-set search_path=public
-as $$
+set search_path=''
+as $
 declare
   v_user uuid:=auth.uid();
   v_tier public.ticket_tiers%rowtype;
