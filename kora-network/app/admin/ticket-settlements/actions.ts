@@ -22,11 +22,13 @@ export async function reconcileTicketSettlement(formData: FormData) {
   const attested = String(formData.get('evidence_review_attested') ?? '') === 'yes';
   const taxAmount = Number(formData.get('tax_amount'));
   const refundAmount = Number(formData.get('refund_amount'));
+  const chargebackAmount = Number(formData.get('chargeback_amount'));
   const processingCost = Number(formData.get('processing_cost'));
 
   if (!settlementId || reference.length < 4 || reference.length > 512 || !attested ||
       !Number.isFinite(taxAmount) || taxAmount < 0 ||
       !Number.isFinite(refundAmount) || refundAmount < 0 ||
+      !Number.isFinite(chargebackAmount) || chargebackAmount < 0 ||
       !Number.isFinite(processingCost) || processingCost < 0) {
     redirect('/admin/ticket-settlements?error=Enter%20valid%20deductions,%20evidence%20reference%20and%20review%20attestation');
   }
@@ -36,6 +38,7 @@ export async function reconcileTicketSettlement(formData: FormData) {
     p_settlement_id: settlementId,
     p_tax_amount: taxAmount,
     p_refund_amount: refundAmount,
+    p_chargeback_amount: chargebackAmount,
     p_processing_cost: processingCost,
     p_reconciliation_reference: reference,
     p_reconciled_by: admin.id,
