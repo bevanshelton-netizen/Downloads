@@ -49,11 +49,13 @@ export default async function TicketSettlementAdmin({
             <input id={'tax-'+settlement.id} name="tax_amount" type="number" min="0" step="0.01" defaultValue="0" required/>
             <label htmlFor={'refund-'+settlement.id}>Confirmed refunds (currency units)</label>
             <input id={'refund-'+settlement.id} name="refund_amount" type="number" min="0" step="0.01" defaultValue="0" required/>
+            <label htmlFor={'chargebacks-'+settlement.id}>Confirmed chargebacks (currency units)</label>
+            <input id={'chargebacks-'+settlement.id} name="chargeback_amount" type="number" min="0" step="0.01" defaultValue="0" required/>
             <label htmlFor={'fees-'+settlement.id}>Provider processing costs (currency units)</label>
             <input id={'fees-'+settlement.id} name="processing_cost" type="number" min="0" step="0.01" defaultValue="0" required/>
             <label htmlFor={'reference-'+settlement.id}>Private provider statement / evidence reference</label>
             <input id={'reference-'+settlement.id} name="reconciliation_reference" minLength={4} maxLength={512} required placeholder="Approved private evidence-store reference"/>
-            <label><input type="checkbox" name="evidence_review_attested" value="yes" required/> I inspected the provider settlement evidence and confirm the tax, refund and processing-cost figures entered above.</label>
+            <label><input type="checkbox" name="evidence_review_attested" value="yes" required/> I inspected the provider settlement evidence and confirm the tax, refund, chargeback and processing-cost figures entered above.</label>
             <button className="primary" type="submit">Record verified net reconciliation</button>
           </form>
         </article>) : <p>No ticket settlements are awaiting financial reconciliation.</p>}
