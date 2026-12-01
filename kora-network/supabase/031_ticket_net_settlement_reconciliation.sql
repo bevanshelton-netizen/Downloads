@@ -33,6 +33,11 @@ end
 $$;
 
 alter table public.ticket_settlements
+  drop constraint if exists ticket_settlements_reconciled_gross_check,
+  drop constraint if exists ticket_settlements_reconciled_beneficiary_check,
+  drop constraint if exists ticket_settlements_reconciliation_attestation_check;
+
+alter table public.ticket_settlements
   add constraint ticket_settlements_reconciled_gross_check
   check(not financials_reconciled or abs(gross_collected_amount-(gross_amount+tax_amount+refund_amount+processing_cost))<=0.01),
   add constraint ticket_settlements_reconciled_beneficiary_check
