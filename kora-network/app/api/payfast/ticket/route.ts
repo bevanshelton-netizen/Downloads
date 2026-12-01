@@ -22,6 +22,22 @@ export async function POST(request: Request) {
     }
   }
 
+  const body = await request.json().catch(() => null) as { tierId?: string; quantity?: number } | null;
+  const quantity = Number(body?.quantity || 1);
+  if (!body?.tierId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+    return NextResponse.json({ error: 'Invalid ticket selection' }, { status: 400 });
+  }
+
+  const { data: tierReference } = await supabase.from('ticket_tiers')
+    .select('event_id').eq('id', body.tierId).maybeSingle();
+  if (!tierReference) return NextResponse.json({ error: 'Ticket tier unavailable' }, { status: 404 });
+  const { data: preflightEvent } = await supabase.from('ticket_events')
+    .select('currency').eq('id', tierReference.event_id).maybeSingle();
+  if (!preflightEvent) return NextResponse.json({ error: 'Ticket event unavailable' }, { status: 404 });
+  if (String(preflightEvent.currency ?? '').trim().toUpperCase() !== 'ZAR') {
+    return NextResponse.json({ error: 'Ticket checkout currently supports ZAR only' }, { status: 409 });
+  }
+
   const directIkhokha = mode === 'live' && useIkhokha();
   if (mode === 'live') {
     if (directIkhokha) {
@@ -35,12 +51,6 @@ export async function POST(request: Request) {
     } else if (process.env.PAYFAST_SANDBOX !== 'false' || process.env.KORA_TICKET_LIVE_APPROVED !== 'true') {
       return NextResponse.json({ error: 'Live ticket payments are not approved' }, { status: 503 });
     }
-  }
-
-  const body = await request.json().catch(() => null) as { tierId?: string; quantity?: number } | null;
-  const quantity = Number(body?.quantity || 1);
-  if (!body?.tierId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
-    return NextResponse.json({ error: 'Invalid ticket selection' }, { status: 400 });
   }
 
   const paymentProvider = directIkhokha ? 'ikhokha' : 'payfast';
