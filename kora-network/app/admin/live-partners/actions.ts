@@ -23,14 +23,16 @@ export async function verifyAndPublishPartner(formData:FormData){
  const agreementId=String(formData.get('agreement_id')??'');
  const identityEvidenceRef=String(formData.get('identity_evidence_ref')??'').trim();
  const authorityEvidenceRef=String(formData.get('authority_evidence_ref')??'').trim();
- if(!partnerPageId||!agreementId||identityEvidenceRef.length<4||authorityEvidenceRef.length<4)redirect('/admin/live-partners?error=Evidence%20references%20and%20the%20signed%20agreement%20are%20required');
+ const evidenceReviewAttested=String(formData.get('evidence_review_attested')??'')==='yes';
+ if(!partnerPageId||!agreementId||identityEvidenceRef.length<4||authorityEvidenceRef.length<4||!evidenceReviewAttested)redirect('/admin/live-partners?error=Evidence%20references,%20review%20attestation%20and%20signed%20agreement%20are%20required');
  const db=createAdminClient().schema('public');
  const {error}=await db.rpc('publish_verified_kora_partner',{
   p_partner_page_id:partnerPageId,
   p_agreement_id:agreementId,
   p_identity_evidence_ref:identityEvidenceRef,
   p_authority_evidence_ref:authorityEvidenceRef,
-  p_verified_by:admin.id
+  p_verified_by:admin.id,
+  p_evidence_review_attested:evidenceReviewAttested
  });
  if(error)redirect('/admin/live-partners?error='+encodeURIComponent(error.message));
  revalidatePath('/admin/live-partners');revalidatePath('/kora-live/partners');
