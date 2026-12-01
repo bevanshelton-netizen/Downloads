@@ -93,7 +93,7 @@ begin
     -- Existing payment-completion functions supply provisional gross splits.
     -- Convert those into held gross receipts; only the reconciliation RPC may
     -- calculate the partner/platform split from verified net receipts.
-    new.gross_collected_amount:=coalesce(new.gross_collected_amount,new.gross_amount);
+    if new.gross_collected_amount=0 then new.gross_collected_amount:=new.gross_amount; end if;
     new.tax_amount:=0;
     new.refund_amount:=0;
     new.processing_cost:=0;
@@ -109,6 +109,9 @@ begin
        and pg_catalog.current_setting('kora.allow_ticket_settlement_reconcile',true) is distinct from 'true' then
       raise exception 'Use the controlled ticket settlement reconciliation RPC';
     end if;
+    if old.financials_reconciled=true and new.financials_reconciled is distinct from true then
+      raise exception 'Reconciled ticket settlement cannot be reopened';
+    end if;
     if old.financials_reconciled=true and (
       new.gross_collected_amount is distinct from old.gross_collected_amount
       or new.gross_amount is distinct from old.gross_amount
@@ -120,6 +123,14 @@ begin
       or new.reconciled_by is distinct from old.reconciled_by
       or new.reconciled_at is distinct from old.reconciled_at
       or new.reconciliation_reference is distinct from old.reconciliation_reference
+      or new.owner_id is distinct from old.owner_id
+      or new.wallet_id is distinct from old.wallet_id
+      or new.beneficiary_share_bps is distinct from old.beneficiary_share_bps
+      or new.beneficiary_name is distinct from old.beneficiary_name
+      or new.revenue_event_id is distinct from old.revenue_event_id
+      or new.event_id is distinct from old.event_id
+      or new.order_id is distinct from old.order_id
+      or new.currency is distinct from old.currency
     ) then
       raise exception 'Reconciled ticket settlement financials are immutable';
     end if;
