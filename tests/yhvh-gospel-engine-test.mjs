@@ -64,6 +64,19 @@ try{
   const submissions=await (await fetch(base+"/v1/submissions?limit=5",{headers:{authorization:"Bearer "+token}})).json();
   if(submissions.records?.[0]?.name!=="CI Producer")throw new Error("submission owner queue failed");
 
+  const member=await (await fetch(base+"/v1/submissions",{
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({category:"member",name:"CI Member",contact:"member@example.invalid",email:"member@example.invalid",consent:true,message:"Membership registration",details:{interest:"worship"}})
+  })).json();
+  if(!member.ok||member.record?.category!=="member")throw new Error("member registration failed");
+  const memberQueue=await (await fetch(base+"/v1/submissions?limit=5",{headers:{authorization:"Bearer "+token}})).json();
+  if(memberQueue.records?.[0]?.email!=="member@example.invalid"||memberQueue.records?.[0]?.consent!==true)throw new Error("member consent record missing");
+  const invalidMember=await fetch(base+"/v1/submissions",{
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({category:"member",name:"No Consent",contact:"no@example.invalid",email:"no@example.invalid",consent:false})
+  });
+  if(invalidMember.status!==400)throw new Error("member without consent was accepted");
+
   const live=await (await fetch(base+"/v1/live",{method:"POST",headers:auth,body:JSON.stringify({active:true,label:"CI Revival Live",source:"studio-a"})})).json();
   if(live.mode!=="live-override")throw new Error("live override failed");
 
