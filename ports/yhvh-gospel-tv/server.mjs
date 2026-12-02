@@ -296,7 +296,7 @@ createServer(async (req,res)=>{
         policy:"owned-primary-external-distribution",
         primary:{provider:"IZAKHONO",role:"origin-control-plane",url:"https://gospel.domains.izakhonoafrica.co.za",authoritative:true},
         external:[
-          {provider:"Vercel",role:"distribution-discovery",url:"https://kora-network.vercel.app/gospel",authoritative:false},
+          
           {provider:"GitHub Pages",role:"public-fallback",url:"https://bevanshelton-netizen.github.io/Downloads/yhvh-gospel-tv/",authoritative:false}
         ]
       }
@@ -343,7 +343,7 @@ createServer(async (req,res)=>{
       if(!["content","partner","prayer","member"].includes(category)) return json(res,400,{error:"Invalid submission category."},cors);
       if(category!=="prayer" && (!clean(data.name,120)||!clean(data.contact,160))) return json(res,400,{error:"Name and contact details are required."},cors);
       if(category==="member" && (!clean(data.email,160)||!String(data.email).includes("@")||data.consent!==true)) return json(res,400,{error:"A valid email address and membership consent are required."},cors);
-      if(!clean(data.message,1600)) return json(res,400,{error:"Please add a message."},cors);
+      if(category!=="member" && !clean(data.message,1600)) return json(res,400,{error:"Please add a message."},cors);
       const saved=await saveSubmission(data,req);
       return json(res,201,{
         ok:true,
