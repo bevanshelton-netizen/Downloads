@@ -217,7 +217,7 @@ footer .brand img{width:64px;height:64px}
   <div class="wrap navrow">
     <a class="brand" href="#top"><img src="https://raw.githubusercontent.com/bevanshelton-netizen/Downloads/main/kora-network/public/images/yhvh-gospel-tv-logo-dove.png" alt="" aria-hidden="true"><span>YHVH GOSPEL TV<small>FAITH • WORSHIP • WORD</small></span></a>
     <div class="links"><a href="#watch">Watch Live</a><a href="#shows">Shows</a><a href="#guide">TV Guide</a><a href="#join">Join YHVH</a><a href="#submit">Partner</a></div>
-    <div class="actions"><button class="btn" onclick="document.querySelector('#submit').scrollIntoView()">Partner</button><button class="btn live" onclick="document.querySelector('#watch').scrollIntoView()">● WATCH LIVE</button></div>
+    <div class="actions"><button class="btn gold joinNav" onclick="document.querySelector('#join').scrollIntoView()">JOIN YHVH</button><button class="btn live" onclick="document.querySelector('#watch').scrollIntoView()">● WATCH LIVE</button></div>
   </div>
 </nav>
 
@@ -306,7 +306,7 @@ footer .brand img{width:64px;height:64px}
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=YHVH%20GOSPEL%20TV%20is%20live.%20Faith.%20Worship.%20Word.%20Africa%20to%20the%20World.%20Watch%20and%20share:%20https%3A%2F%2Fbevanshelton-netizen.github.io%2FDownloads%2Fyhvh-gospel-tv%2F">Share on WhatsApp</a>
-    <a class="btn" href="mailto:?subject=YHVH%20GOSPEL%20TV%20is%20live&body=Faith.%20Worship.%20Word.%20Africa%20to%20the%20World.%0A%0AWatch:%20https%3A%2F%2Fbevanshelton-netizen.github.io%2FDownloads%2Fyhvh-gospel-tv%2F%0ACommercial%20partnerships:%20https%3A%2F%2Fkora-network.vercel.app%2Fgospel%2Fcommercial">Share by email</a>
+    <a class="btn" href="mailto:?subject=Join%20YHVH%20Gospel%20TV&body=Don%E2%80%99t%20just%20watch.%20Belong.%20Join%20the%20YHVH%20Gospel%20TV%20family.">Share by email</a>
   </div>
 </div>
 </div>
@@ -493,7 +493,7 @@ async function wireForm(id,statusId,category){
  const form=document.querySelector(id),status=document.querySelector(statusId);
  form.addEventListener("submit",async e=>{
    e.preventDefault();status.textContent="Sending…";
-   const data=Object.fromEntries(new FormData(form).entries());data.category=category;data.onAir=data.onAir==="on";data.consent=data.consent==="on";if(category==="member"){data.contact=data.email;data.details={interest:data.interest||"all"};}
+   const data=Object.fromEntries(new FormData(form).entries());data.category=category;data.onAir=data.onAir==="on";data.consent=data.consent==="on";if(category==="member"){data.contact=data.email;data.message="YHVH Gospel TV membership registration; selected updates: "+(data.interest||"all");data.details={interest:data.interest||"all"};}
    try{
      const j=await submitHybrid(data);
      status.textContent=(j.route==="external-buffer"?"Received via resilience route. Reference: ":"Received. Reference: ")+j.reference;form.reset();
