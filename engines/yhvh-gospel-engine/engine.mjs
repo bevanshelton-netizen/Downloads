@@ -154,7 +154,8 @@ async function saveSubmission(data){
   const category=clean(data.category,30);
   if(!["content","partner","prayer","member"].includes(category)) throw new Error("invalid_category");
   if(category!=="prayer"&&(!clean(data.name,120)||!clean(data.contact,160))) throw new Error("name_contact_required");
-  if(!clean(data.message,1600)) throw new Error("message_required");
+  if(category!=="member"&&!clean(data.message,1600)) throw new Error("message_required");
+  if(category==="member"&&(!clean(data.email,160)||!String(data.email).includes("@")||data.consent!==true)) throw new Error("member_consent_required");
   const reference="YHVH-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomBytes(4).toString("hex").toUpperCase();
   const record={
     schema:"yhvh.gospel.engine.submission/v1",
