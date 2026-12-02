@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08101f">
+<meta name="theme-color" content="#5424a8">
 <meta name="description" content="YHVH GOSPEL TV — a premium Gospel-only television network for worship, the Word, Gospel music, testimony, families, churches and Christian stories from Africa to the world.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<title>YHVH GOSPEL TV — Faith. Worship. Word.</title>
+<title>YHVH GOSPEL TV — Don’t Just Watch. Belong.</title>
 <style>
 :root{
   --ink:#07111f;--ink2:#0c1930;--panel:#101f38;--gold:#f5c451;--gold2:#ffe29a;
@@ -211,12 +211,12 @@ footer .brand img{width:64px;height:64px}
 <link rel="stylesheet" href="./premium-v1.css">
 </head>
 <body data-quality-profile="izakhono-premium-v1">
-<div class="launchRibbon"><b>YHVH GOSPEL TV</b> • LIVE DIGITAL CHANNEL • AFRICA TO THE WORLD • PARTNERSHIPS OPEN</div>
+<div class="launchRibbon"><b>YHVH GOSPEL TV</b> • YOUR GOSPEL FAMILY • JOIN THE MOVEMENT • AFRICA TO THE WORLD</div>
 <div class="topbar"><div class="wrap"><span><strong>GOSPEL ONLY.</strong> 24 hours a day • 7 days a week • Africa to the world</span><span>Churches • Artists • Choirs • Families • Ministries</span></div></div>
 <nav>
   <div class="wrap navrow">
     <a class="brand" href="#top"><img src="https://raw.githubusercontent.com/bevanshelton-netizen/Downloads/main/kora-network/public/images/yhvh-gospel-tv-logo-dove.png" alt="" aria-hidden="true"><span>YHVH GOSPEL TV<small>FAITH • WORSHIP • WORD</small></span></a>
-    <div class="links"><a href="#watch">Watch Live</a><a href="#shows">Shows</a><a href="#guide">TV Guide</a><a href="#submit">Submit</a><a href="#prayer">Prayer</a></div>
+    <div class="links"><a href="#watch">Watch Live</a><a href="#shows">Shows</a><a href="#guide">TV Guide</a><a href="#join">Join YHVH</a><a href="#submit">Partner</a></div>
     <div class="actions"><button class="btn" onclick="document.querySelector('#submit').scrollIntoView()">Partner</button><button class="btn live" onclick="document.querySelector('#watch').scrollIntoView()">● WATCH LIVE</button></div>
   </div>
 </nav>
@@ -236,7 +236,7 @@ footer .brand img{width:64px;height:64px}
       <p>A premium Gospel-only television destination for worship, preaching, Gospel music, testimony, family programming and live Christian events — carrying African faith and global Gospel voices across nations.</p>
       <div class="stageActions">
         <button class="btn gold" id="watchButton">▶ Start Watching</button>
-        <a class="btn" href="https://kora-network.vercel.app/gospel/commercial?utm_source=yhvh_pages&utm_medium=cta&utm_campaign=revenue_sprint">Sponsor / Advertise</a>
+        <a class="btn" href="#submit">Sponsor / Advertise</a>
         <button class="btn" onclick="document.querySelector('#guide').scrollIntoView()">View TV Guide</button>
         <button class="btn" onclick="shareChannel()">↗ Share Channel</button>
       </div>
@@ -263,7 +263,15 @@ footer .brand img{width:64px;height:64px}
 </div>
 </section>
 
-<section class="section" id="stories">
+<section class="section joinSection" id="join"><div class="wrap"><div class="joinPanel">
+<div class="joinCopy"><div class="eyebrow">You belong here • Membership is free</div><h2>DON’T JUST WATCH.<br><em>BELONG!</em></h2><p class="sectionIntro">Join the YHVH Gospel TV family. Be first to hear about live worship, Gospel premieres, inspiring programmes, ministry events and community moments from Africa to the world.</p><div class="joinPerks"><span>✦ Gospel programme updates</span><span>✦ Live worship & event alerts</span><span>✦ A place in our growing community</span></div><div class="joinTrust">Free to join. No payment details required. You choose what updates you receive.</div></div>
+<form class="joinForm" id="memberForm"><h3>Become a YHVH member</h3><p>It takes less than a minute to join.</p>
+<div class="field"><label for="memberName">Your name</label><input id="memberName" name="name" autocomplete="name" maxlength="120" required placeholder="Your full name"></div>
+<div class="field"><label for="memberEmail">Email address</label><input id="memberEmail" name="email" type="email" autocomplete="email" maxlength="160" required placeholder="you@example.com"></div>
+<div class="field"><label for="memberCountry">Country</label><input id="memberCountry" name="territory" autocomplete="country-name" maxlength="80" required placeholder="Where are you joining from?"></div>
+<div class="field"><label for="memberInterest">What would you love to hear about?</label><select id="memberInterest" name="interest"><option value="all">All YHVH updates</option><option value="worship">Worship & Gospel music</option><option value="word">The Word, sermons & teaching</option><option value="events">Churches & live events</option><option value="family">Family & Gospel Kids</option></select></div>
+<label class="consentLine"><input type="checkbox" name="consent" required> I agree to the YHVH membership privacy notice and want to receive the updates I select. I can unsubscribe at any time.</label>
+<button class="btn joinSubmit" type="submit">JOIN THE YHVH FAMILY <span>→</span></button><div class="status" id="memberStatus" role="status" aria-live="polite"></div><small>Your details are for YHVH Gospel TV membership only. They are not a KORA account and will not be shared with KORA.</small></form></div></div></section><section class="section" id="stories">
 <div class="wrap">
   <div class="eyebrow">See the Gospel. Feel the moment.</div>
   <h2>Worship, the Word and Gospel voices — visually alive.</h2>
@@ -292,9 +300,9 @@ footer .brand img{width:64px;height:64px}
   <h2>Help build the channel — and reach a Gospel audience.</h2>
   <p class="sectionIntro">YHVH GOSPEL TV is live and open for commercial partnerships. We welcome founding sponsors, Gospel event broadcasters and faith-aligned advertisers who want to grow with a distinctive global Gospel media brand.</p>
   <div class="channelBands">
-    <div class="band"><div class="offerIcon">✦</div><strong>Founding Sponsor</strong><p>Become an early commercial partner around launch visibility, agreed brand inventory and growth campaigns. Editorial control is never for sale.</p><a class="btn gold" href="https://kora-network.vercel.app/gospel/commercial?utm_source=yhvh_pages&utm_medium=founding_sponsor&utm_campaign=revenue_sprint">Request proposal →</a></div>
-    <div class="band"><div class="offerIcon">◉</div><strong>Broadcast Your Gospel Event</strong><p>Church services, Gospel concerts, conferences, revivals and worship events can enquire about broadcast, simulcast and production support.</p><a class="btn gold" href="https://kora-network.vercel.app/gospel/commercial?utm_source=yhvh_pages&utm_medium=event_broadcast&utm_campaign=revenue_sprint">Discuss an event →</a></div>
-    <div class="band"><div class="offerIcon">◇</div><strong>Faith-aligned Advertising</strong><p>Reach viewers through suitable brand campaigns and sponsorship opportunities. All advertising remains subject to channel suitability review.</p><a class="btn gold" href="https://kora-network.vercel.app/gospel/commercial?utm_source=yhvh_pages&utm_medium=advertising&utm_campaign=revenue_sprint">Advertise with us →</a></div>
+    <div class="band"><div class="offerIcon">✦</div><strong>Founding Sponsor</strong><p>Become an early commercial partner around launch visibility, agreed brand inventory and growth campaigns. Editorial control is never for sale.</p><a class="btn gold" href="#submit">Request proposal →</a></div>
+    <div class="band"><div class="offerIcon">◉</div><strong>Broadcast Your Gospel Event</strong><p>Church services, Gospel concerts, conferences, revivals and worship events can enquire about broadcast, simulcast and production support.</p><a class="btn gold" href="#submit">Discuss an event →</a></div>
+    <div class="band"><div class="offerIcon">◇</div><strong>Faith-aligned Advertising</strong><p>Reach viewers through suitable brand campaigns and sponsorship opportunities. All advertising remains subject to channel suitability review.</p><a class="btn gold" href="#submit">Advertise with us →</a></div>
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=YHVH%20GOSPEL%20TV%20is%20live.%20Faith.%20Worship.%20Word.%20Africa%20to%20the%20World.%20Watch%20and%20share:%20https%3A%2F%2Fbevanshelton-netizen.github.io%2FDownloads%2Fyhvh-gospel-tv%2F">Share on WhatsApp</a>
@@ -461,39 +469,22 @@ function renderGuide(){
 renderGuide();setInterval(renderGuide,60000);
 async function shareChannel(){try{if(navigator.share){await navigator.share({title:"YHVH GOSPEL TV",text:"Faith. Worship. Word. Africa to the World.",url:location.href})}else{await navigator.clipboard.writeText(location.href);alert("Channel link copied.")}}catch(e){}}
 document.querySelector("#watchButton").addEventListener("click",async()=>{
-  if(location.hostname.endsWith("github.io")){ location.href="https://kora-network.vercel.app/gospel"; return; }
+  if(location.hostname.endsWith("github.io")){ alert("The YHVH broadcast player is being connected to the independent YHVH channel service."); return; }
   try{
     const r=await fetch("/api/channel");const j=await r.json();
     if(j.liveEmbedUrl){location.href=j.liveEmbedUrl;return}
     alert("YHVH GOSPEL TV is live in launch mode. The external production route is active while the IZAKHONO-owned origin completes public cutover.");
-  }catch(e){ location.href="https://kora-network.vercel.app/gospel"; }
+  }catch(e){ alert("The YHVH live player is temporarily unavailable. Please check back shortly."); }
 });
-const GOSPEL_EXTERNAL_INTAKE="https://yfawrenhudjomhnglfhq.supabase.co/functions/v1/kora-gospel-intake";
+
 function ownedSubmissionUrl(){
   return location.hostname.endsWith("github.io")
     ?"https://gospel.domains.izakhonoafrica.co.za/api/submissions"
     :"/api/submissions";
 }
 async function submitHybrid(data){
-  if(location.hostname.endsWith("github.io")){
-    const r=await fetch(GOSPEL_EXTERNAL_INTAKE,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...data,sourceChannel:"external-launch-web"})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(j.error||"Unable to submit right now.");
-    return {...j,route:j.route||"external-buffer"};
-  }
-  let shouldFallback=false;
-  try{
-    const r=await fetch(ownedSubmissionUrl(),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...data,sourceChannel:"gospel-public-web"})});
-    const j=await r.json().catch(()=>({}));
-    if(r.ok)return {...j,route:j.route||"izakhono-owned"};
-    if(r.status>=500||[404,405].includes(r.status))shouldFallback=true;
-    else throw new Error(j.error||"Unable to submit");
-  }catch(err){
-    if(err instanceof TypeError||String(err?.message||"").includes("Failed to fetch"))shouldFallback=true;
-    else throw err;
-  }
-  if(!shouldFallback)throw new Error("Unable to submit right now.");
-  const r=await fetch(GOSPEL_EXTERNAL_INTAKE,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...data,sourceChannel:"external-resilience-web"})});
+  if(location.hostname.endsWith("github.io")) throw new Error("Membership and submissions open when you are on the official YHVH Gospel TV website.");
+  const r=await fetch(ownedSubmissionUrl(),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...data,sourceChannel:"yhvh-public-web"})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||"Unable to submit right now.");
   return j;
@@ -502,7 +493,7 @@ async function wireForm(id,statusId,category){
  const form=document.querySelector(id),status=document.querySelector(statusId);
  form.addEventListener("submit",async e=>{
    e.preventDefault();status.textContent="Sending…";
-   const data=Object.fromEntries(new FormData(form).entries());data.category=category;data.onAir=data.onAir==="on";
+   const data=Object.fromEntries(new FormData(form).entries());data.category=category;data.onAir=data.onAir==="on";data.consent=data.consent==="on";if(category==="member"){data.contact=data.email;data.details={interest:data.interest||"all"};}
    try{
      const j=await submitHybrid(data);
      status.textContent=(j.route==="external-buffer"?"Received via resilience route. Reference: ":"Received. Reference: ")+j.reference;form.reset();
@@ -510,6 +501,7 @@ async function wireForm(id,statusId,category){
  });
 }
 wireForm("#contentForm","#contentStatus","content");
+ wireForm("#memberForm","#memberStatus","member");
 wireForm("#partnerForm","#partnerStatus","partner");
 wireForm("#prayerForm","#prayerStatus","prayer");
 </script>
