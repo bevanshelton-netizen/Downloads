@@ -16,8 +16,6 @@ const OWNER_AGENT_PROOF = process.env.YHVH_OWNER_AGENT_PROOF || "/var/lib/izakho
 const ENGINE_URL = String(process.env.YHVH_GOSPEL_ENGINE_URL || "http://127.0.0.1:8892").replace(/\/$/,"");
 const ENGINE_TOKEN = String(process.env.YHVH_GOSPEL_ENGINE_TOKEN || "").trim();
 const PUBLIC_INTAKE_ORIGINS = new Set([
-  "https://kora-network.vercel.app",
-  "https://bevanshelton-netizen.github.io",
   "https://gospel.domains.izakhonoafrica.co.za",
   "http://localhost:3000",
   "http://127.0.0.1:3000"
@@ -39,7 +37,7 @@ function baseHeaders(type,length,cache="no-store"){
     "referrer-policy":"strict-origin-when-cross-origin",
     "permissions-policy":"camera=(), microphone=(), geolocation=(), payment=()",
     "x-frame-options":"SAMEORIGIN",
-    "content-security-policy":"default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://yfawrenhudjomhnglfhq.supabase.co; frame-src https:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    "content-security-policy":"default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' ; frame-src https:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
   };
 }
 function send(res,status,body,type="text/plain; charset=utf-8",extra={}){
@@ -241,7 +239,7 @@ async function controlStatus(){
 async function saveSubmission(data,req){
   const payload={
     category:clean(data.category,30),type:clean(data.type,50),name:clean(data.name,120),
-    contact:clean(data.contact,160),message:clean(data.message,1600),onAir:Boolean(data.onAir),
+    contact:clean(data.contact,160),email:clean(data.email,160),message:clean(data.message,1600),onAir:Boolean(data.onAir),consent:Boolean(data.consent),
     territory:clean(data.territory,80),language:clean(data.language,50),
     rightsAttested:Boolean(data.rightsAttested),sourceChannel:clean(data.sourceChannel||"yhvh-owned",60),
     details:cleanDetails(data.details)
@@ -342,8 +340,9 @@ createServer(async (req,res)=>{
     try{
       const data=await readJson(req);
       const category=clean(data.category,30);
-      if(!["content","partner","prayer"].includes(category)) return json(res,400,{error:"Invalid submission category."},cors);
+      if(!["content","partner","prayer","member"].includes(category)) return json(res,400,{error:"Invalid submission category."},cors);
       if(category!=="prayer" && (!clean(data.name,120)||!clean(data.contact,160))) return json(res,400,{error:"Name and contact details are required."},cors);
+      if(category==="member" && (!clean(data.email,160)||!String(data.email).includes("@")||data.consent!==true)) return json(res,400,{error:"A valid email address and membership consent are required."},cors);
       if(!clean(data.message,1600)) return json(res,400,{error:"Please add a message."},cors);
       const saved=await saveSubmission(data,req);
       return json(res,201,{
