@@ -68,7 +68,7 @@ try{
     method:"POST",headers:{"content-type":"application/json"},
     body:JSON.stringify({category:"member",name:"CI Member",contact:"member@example.invalid",email:"member@example.invalid",consent:true,message:"Membership registration",details:{interest:"worship"}})
   })).json();
-  if(!member.ok||member.record?.category!=="member")throw new Error("member registration failed");
+  if(!member.ok||!String(member.reference||"").startsWith("YHVH-"))throw new Error("member registration failed");
   const memberQueue=await (await fetch(base+"/v1/submissions?limit=5",{headers:{authorization:"Bearer "+token}})).json();
   if(memberQueue.records?.[0]?.email!=="member@example.invalid"||memberQueue.records?.[0]?.consent!==true)throw new Error("member consent record missing");
   const invalidMember=await fetch(base+"/v1/submissions",{
