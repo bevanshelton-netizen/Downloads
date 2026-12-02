@@ -152,7 +152,7 @@ async function saveCatalogue(input){
 async function saveSubmission(data){
   await ensureData();
   const category=clean(data.category,30);
-  if(!["content","partner","prayer"].includes(category)) throw new Error("invalid_category");
+  if(!["content","partner","prayer","member"].includes(category)) throw new Error("invalid_category");
   if(category!=="prayer"&&(!clean(data.name,120)||!clean(data.contact,160))) throw new Error("name_contact_required");
   if(!clean(data.message,1600)) throw new Error("message_required");
   const reference="YHVH-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomBytes(4).toString("hex").toUpperCase();
@@ -164,6 +164,8 @@ async function saveSubmission(data){
     type:clean(data.type,60),
     name:clean(data.name,120),
     contact:clean(data.contact,160),
+    email:clean(data.email,160),
+    consent:Boolean(data.consent),
     message:clean(data.message,1600),
     on_air:Boolean(data.onAir),
     territory:clean(data.territory,80),
