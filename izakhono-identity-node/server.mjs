@@ -70,6 +70,7 @@ db.exec(`
   );
 `);
 
+const DUMMY_PASSWORD_HASH = await passwordHash(randomBytes(32).toString("hex"));
 const attempts = new Map();
 const now = () => Math.floor(Date.now() / 1000);
 const sha256 = value => createHash("sha256").update(value).digest("hex");
@@ -216,7 +217,8 @@ const server = createServer(async (req, res) => {
       const key = loginKey(req, login);
       if (!rateAllowed(key)) return json(res, 429, { error: "LOGIN_TEMPORARILY_BLOCKED" }, { "retry-after": "900" });
       const user = db.prepare("SELECT * FROM users WHERE login=?").get(login);
-      const valid = user && user.status === "active" && await passwordVerify(password, user.password_hash);
+      const passwordOk = await passwordVerify(password, user?.password_hash || DUMMY_PASSWORD_HASH);
+      const valid = Boolean(user && user.status === "active" && passwordOk);
       if (!valid) {
         audit("anonymous", user?.id || null, "auth.login", "denied", source(req));
         return json(res, 401, { error: "INVALID_CREDENTIALS" });
