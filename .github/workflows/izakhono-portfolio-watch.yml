@@ -43,6 +43,7 @@ jobs:
         env:
           IZA_WATCH_ADMIN_TOKEN: ci-only-token
           IZA_WATCH_INTERVAL_MINUTES: 1440
+          IZA_WATCH_DISABLE_SCHEDULER: "true"
         run: |
           python3 app.py >/tmp/portfolio-watch.log 2>&1 &
           PID=$!
