@@ -35,7 +35,7 @@ const child=spawn(process.execPath,["server.mjs"],{
     IZAKHONO_AI_GATEWAY_DB:resolve(root,"gateway.sqlite"),
     IZAKHONO_AI_GATEWAY_ADMIN_KEY:admin,
     IZAKHONO_AI_GATEWAY_ENCRYPTION_KEY:enc,
-    IZAKHONO_AI_PROVIDER_ALLOWLIST:"127.0.0.1,localhost",
+    IZAKHONO_AI_PROVIDER_ALLOWLIST:"127.0.0.1,localhost,example.com",
     IZAKHONO_AI_CIRCUIT_FAILURES:"1",
     IZAKHONO_AI_CIRCUIT_SECONDS:"30"
   },
@@ -61,6 +61,27 @@ async function adminPost(path,body){
 
 try{
   await waitHealth();
+
+  const health=await fetch(`http://127.0.0.1:${gatewayPort}/health`);
+  const healthBody=await health.json();
+  if(!health.ok || healthBody.promptsPersisted!==false) throw new Error("Health/privacy disclosure failed");
+
+  const unauthAdmin=await fetch(`http://127.0.0.1:${gatewayPort}/v1/admin/providers`);
+  if(unauthAdmin.status!==401) throw new Error("Unauthenticated admin request was not rejected");
+
+  const blockedProvider=await fetch(`http://127.0.0.1:${gatewayPort}/v1/admin/providers`,{
+    method:"POST",headers:adminHeaders,
+    body:JSON.stringify({name:"blocked-host",baseUrl:"https://attacker.invalid",isLocal:true})
+  });
+  const blockedBody=await blockedProvider.json();
+  if(blockedProvider.status!==400 || blockedBody.error!=="PROVIDER_HOST_NOT_ALLOWED") throw new Error("Provider host allowlist failed");
+
+  const insecureExternal=await fetch(`http://127.0.0.1:${gatewayPort}/v1/admin/providers`,{
+    method:"POST",headers:adminHeaders,
+    body:JSON.stringify({name:"insecure-external",baseUrl:"http://example.com",isLocal:false})
+  });
+  const insecureBody=await insecureExternal.json();
+  if(insecureExternal.status!==400 || insecureBody.error!=="EXTERNAL_PROVIDER_REQUIRES_HTTPS") throw new Error("External HTTPS enforcement failed");
 
   const bad=await adminPost("/v1/admin/providers",{
     name:"broken-local",baseUrl:"http://127.0.0.1:19659",isLocal:true,priority:1,timeoutMs:500
