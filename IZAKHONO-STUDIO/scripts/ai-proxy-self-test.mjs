@@ -24,6 +24,7 @@ let receivedGatewayAuthorization = '';
 let identityCalls = 0;
 let receivedIdentityAuthorization = '';
 let receivedIdentityCookie = '';
+let identityProxyHeadersValid = false;
 const gateway = createServer(async (req, res) => {
   let body = '';
   for await (const chunk of req) body += chunk;
@@ -38,6 +39,23 @@ const gateway = createServer(async (req, res) => {
   }));
 });
 const identity = createServer(async (req, res) => {
+  if (req.url === '/v1/auth/login') {
+    identityProxyHeadersValid = req.headers.origin === 'http://127.0.0.1:' + studioPort &&
+      req.headers['x-forwarded-host'] === '127.0.0.1:' + studioPort &&
+      req.headers['x-forwarded-proto'] === 'http';
+    res.writeHead(200, {
+      'content-type': 'application/json',
+      'set-cookie': 'iza_identity_session=valid-session; HttpOnly; SameSite=Strict; Path=/',
+    });
+    return res.end(JSON.stringify({ authenticated: true }));
+  }
+  if (req.url === '/v1/auth/logout') {
+    res.writeHead(200, {
+      'content-type': 'application/json',
+      'set-cookie': 'iza_identity_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0',
+    });
+    return res.end(JSON.stringify({ authenticated: false }));
+  }
   identityCalls += 1;
   receivedIdentityAuthorization = req.headers.authorization || '';
   receivedIdentityCookie = req.headers.cookie || '';
@@ -103,6 +121,29 @@ try {
   const health = await (await fetch('http://127.0.0.1:' + studioPort + '/health')).json();
   assert(health.ai_proxy_enabled === true, 'health must report configured proxy');
 
+  const origin = 'http://127.0.0.1:' + studioPort;
+  let loginResponse = await fetch('http://127.0.0.1:' + studioPort + '/api/identity/v1/auth/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin },
+    body: JSON.stringify({ login: 'owner@example.test', password: 'example-password' }),
+  });
+  assert(loginResponse.status === 200, 'same-origin login must proxy to Identity');
+  assert(loginResponse.headers.get('set-cookie')?.includes('iza_identity_session=valid-session'), 'Identity session cookie must pass through');
+  assert(identityProxyHeadersValid, 'proxy must preserve trusted browser origin and host context');
+
+  let response = await fetch('http://127.0.0.1:' + studioPort + '/api/identity/session', {
+    headers: { cookie: 'iza_identity_session=valid-session' },
+  });
+  const currentSession = await response.json();
+  assert(response.status === 200 && currentSession.authenticated === true, 'Studio session endpoint must introspect Identity');
+
+  let logoutResponse = await fetch('http://127.0.0.1:' + studioPort + '/api/identity/v1/auth/logout', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin, cookie: 'iza_identity_session=valid-session' },
+    body: '{}',
+  });
+  assert(logoutResponse.status === 200 && logoutResponse.headers.get('set-cookie')?.includes('Max-Age=0'), 'logout must revoke and clear the session cookie');
+
   let response = await postChat({ origin: 'http://127.0.0.1:' + studioPort });
   assert(response.status === 401, 'missing identity session must be rejected');
 
@@ -119,7 +160,6 @@ try {
   assert(response.status === 401, 'Identity must reject an inactive session');
 
   const cookie = 'iza_identity_session=valid-session';
-  const origin = 'http://127.0.0.1:' + studioPort;
   response = await postChat({
     cookie,
     origin,
