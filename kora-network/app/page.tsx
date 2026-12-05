@@ -121,7 +121,7 @@ export default function Home() {
             <span className={styles.cardNumber}>{item.number}</span>
             <OfferingIcon name={item.icon as keyof typeof offeringIcons} />
             <div className={styles.cardCopy}><h3>{item.label}</h3><p>{item.text}</p>
-              {'sub' in item && <div className={styles.movieSubcategories}>{item.sub.map((category) => <span key={category}>{category}</span>)}</div>}
+              {'sub' in item && <div className={styles.movieSubcategories}>{item.sub?.map((category) => <span key={category}>{category}</span>)}</div>}
             </div>
             <b>EXPLORE →</b>
           </Link>)}
