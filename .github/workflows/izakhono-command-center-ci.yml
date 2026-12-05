@@ -35,7 +35,7 @@ jobs:
           python - <<'PY'
           import re
           html=open('ports/izakhono-command-center/index.html', encoding='utf-8').read()
-          scripts=re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>', html, re.S | re.I)
           assert scripts, 'No inline dashboard script found'
           open('/tmp/izakhono-command-centre.js','w',encoding='utf-8').write('\n'.join(scripts))
           PY
