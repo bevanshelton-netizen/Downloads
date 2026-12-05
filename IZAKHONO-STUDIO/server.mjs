@@ -36,7 +36,7 @@ async function studioSession(req) {
   const token = cookie.slice('iza_identity_session='.length);
   if (!token || token.length > 128 || !/^[A-Za-z0-9_-]+$/.test(token)) return null;
   try {
-    const base = IDENTITY_BASE_URL.replace(/\\/$/, '');
+    const base = IDENTITY_BASE_URL.replace(/\/$/, '');
     const response = await fetch(base + '/v1/sessions/introspect', {
       method: 'POST',
       headers: {
