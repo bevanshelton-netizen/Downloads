@@ -5,17 +5,23 @@ import styles from './home.module.css';
 
 const menu = [
   ['HOME', '/', '⌂'],
-  ['MOVIES', '/watch', '🎬'],
-  ['SERIES', '/watch', '▣'],
+  ['WATCH FREE', '/open-africa', '▶'],
+  ['OPEN LIBRARY', '/open-library', '▤'],
+  ['MOVIES & SERIES', '/watch', '🎬'],
   ['MUSIC', '/music', '♫'],
+  ['TOUR2SCREEN', '/tour2screen', '◎'],
   ['KORA LIVE', '/kora-live', '◉'],
-  ['ADVERTISE', '/advertise', '↗'],
+  ['ARTISTS & PROMOTERS', '/kora-live/partners', '★'],
+  ['TICKETS', '/tickets', '▣'],
+  ['MEMBERSHIP', '/membership', '◇'],
   ['KIDS', '/kids', '●'],
-  ['CHANNELS', '/live', '▤'],
-  ['LIVE TV', '/live', '◉'],
+  ['CHANNELS & LIVE TV', '/live', '◉'],
+  ['CREATORS', '/creators', '✦'],
+  ['PERFORM LIVE', '/perform-live', '♫'],
+  ['KORA STUDIO', '/studio', '✧'],
+  ['ADVERTISE', '/advertise', '↗'],
+  ['PARTNERS', '/partners', '⇄'],
   ['BROWSE BY COUNTRY', '/global', '◎'],
-  ['PARTNER WITH KORA', '/partners', '↗'],
-  ['SUBMIT YOUR FILM', '/partners', '▸'],
   ['PROFILE / ACCOUNT', '/account', '○'],
 ];
 
@@ -27,6 +33,17 @@ const networkCards = [
   ['05', 'CHANNELS', 'A growing home for African channels, broadcasters and specialist networks.', '/live'],
   ['06', 'LIVE TV', 'Live programming, premieres, events and broadcast experiences.', '/live'],
   ['07', 'KORA LIVE', 'International concerts, festivals, artists and authorised ticket experiences.', '/kora-live'],
+  ['08', 'WATCH FREE', 'Discover free-to-view African programming and open-access experiences.', '/open-africa'],
+  ['09', 'OPEN LIBRARY', 'Explore the open collection and discover more African stories.', '/open-library'],
+  ['10', 'TOUR2SCREEN', 'Connect live tours, performances and audiences with screen experiences.', '/tour2screen'],
+  ['11', 'TICKETS', 'Find ticketed KORA events and authorised live experiences.', '/tickets'],
+  ['12', 'MEMBERSHIP', 'Explore membership access and ways to support the KORA network.', '/membership'],
+  ['13', 'ARTISTS & PROMOTERS', 'A dedicated route for artists, promoters and event partners.', '/kora-live/partners'],
+  ['14', 'CREATORS', 'Build a profile, grow an audience and develop your own channel.', '/creators'],
+  ['15', 'PERFORM LIVE', 'Bring your performance to KORA and reach audiences beyond the stage.', '/perform-live'],
+  ['16', 'KORA STUDIO', 'Tools and creative services for producing and growing content.', '/studio'],
+  ['17', 'ADVERTISE', 'Reach audiences through KORA brand and advertising opportunities.', '/advertise'],
+  ['18', 'PARTNERSHIPS', 'Work with KORA as a broadcaster, rights holder or strategic partner.', '/partners'],
 ];
 
 const countries = ['SOUTH AFRICA', 'NIGERIA', 'GHANA', 'KENYA', 'ZIMBABWE', 'TANZANIA', 'CAMEROON', 'DRC', 'ETHIOPIA', 'SENEGAL', 'AFRICA & DIASPORA'];
@@ -41,7 +58,7 @@ export default function Home() {
         </Link>
 
         <nav className={styles.desktopNav} aria-label="KORA navigation">
-          {menu.slice(0, 10).map(([label, href]) => <Link href={href} key={label}>{label}</Link>)}
+          {menu.slice(0, 8).map(([label, href]) => <Link href={href} key={label}>{label}</Link>)}
         </nav>
 
         <div className={styles.actions}>
@@ -64,8 +81,8 @@ export default function Home() {
           <h1>KORA<br /><span>STREAM AFRICA</span></h1>
           <p className={styles.heroLead}>A digital entertainment network built around Africa — its people, stories, music, languages, cultures, creators and audiences.</p>
           <div className={styles.heroActions}>
-            <Link href="/watch" className={styles.primary}>ENTER KORA</Link>
-            <Link href="#network" className={styles.secondary}>EXPLORE THE NETWORK</Link>
+            <Link href="/open-africa" className={styles.primary}>EXPLORE KORA FREE</Link>
+            <Link href="#network" className={styles.secondary}>SEE ALL OFFERINGS</Link>
           </div>
           <p className={styles.heroNote}>NOT ANOTHER MOVIE APP.</p>
         </div>
