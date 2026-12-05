@@ -28,7 +28,7 @@ jobs:
         working-directory: crowne-hair
         run: npm run check
       - name: Build CROWNÉ container
-        run: docker build -f crowne-hair/Dockerfile -t crowne-hair:ci .
+        run: docker build -f crowne-hair/Dockerfile -t crowne-hair:ci crowne-hair
       - name: Run and verify CROWNÉ service
         shell: bash
         run: |
