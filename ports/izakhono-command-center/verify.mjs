@@ -9,7 +9,7 @@ const allowed = new Set(['DEPLOYED', 'PARTIAL', 'BUILDING', 'BLOCKED', 'PLANNED'
 assert.equal(data.snapshot_date, '2026-12-05');
 assert.ok(data.snapshot_version, 'snapshot version is required');
 assert.ok(Array.isArray(data.projects) && data.projects.length >= 10, 'portfolio projects are required');
-assert.ok(html.includes('fetch("./portfolio-status.json"')), 'dashboard must load the evidence snapshot');
+assert.ok(html.includes('fetch("./portfolio-status.json"'), 'dashboard must load the evidence snapshot');
 assert.ok(html.includes('Evidence boundary'), 'dashboard must disclose the verification boundary');
 assert.ok(html.includes('Save local edits'), 'local-only save must be explicit');
 assert.ok(html.includes('NODE01'), 'NODE01 software platform must be named');
