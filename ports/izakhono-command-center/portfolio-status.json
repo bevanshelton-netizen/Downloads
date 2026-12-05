@@ -8,7 +8,7 @@
       "name": "IZAKHONO Command Centre",
       "group": "Infrastructure",
       "status": "PARTIAL",
-      "priority": 2,
+      "priority": 1,
       "evidence": "Evidence-based static snapshot, portfolio separation checks, JavaScript syntax, container build and HTTP smoke tests pass; IZAKHONO Alpha build has passed. Owner-host production cutover, private access and live telemetry are not verified.",
       "next": "Deploy to an approved owner runtime behind private access and connect verified project status sources; keep local browser edits distinct from live system state."
     },
@@ -184,5 +184,5 @@
       "next": "Complete requirements, certification roadmap and engineering work packages."
     }
   ],
-  "snapshot_version": "2026-12-05-04"
+  "snapshot_version": "2026-12-05-05"
 }
