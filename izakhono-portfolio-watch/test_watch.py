@@ -47,6 +47,7 @@ class PortfolioWatchTests(unittest.TestCase):
         self.assertTrue(required.issubset(ids))
         self.assertGreaterEqual(len(ids), 40)
         self.assertTrue(registry.get("inherit_future_platforms"))
+        self.assertFalse(any("ubuntu" in (p.get("id", "") + " " + p.get("name", "")).lower() for p in registry["platforms"]))
 
     def test_every_platform_has_sources(self):
         registry = json.loads((HERE / "portfolio.json").read_text(encoding="utf-8"))
