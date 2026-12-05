@@ -129,9 +129,9 @@ function renderLaunches(){
 function render(){renderStats();renderCards();renderPriority();renderLaunches();document.getElementById("updated").textContent="Snapshot "+snapshotDate;}
 window.editItem=id=>{
  const x=items.find(i=>i.id===id), f=document.getElementById("editForm"); if(!x)return;
- document.getElementById("modalTitle").textContent="Edit local view: "+x.name; f.id.value=x.id; f.evidence.value=x.evidence; f.status.value=x.status; f.priority.value=x.priority; f.next.value=x.next; document.getElementById("modal").classList.add("show");
+ document.getElementById("modalTitle").textContent="Edit local view: "+x.name; f.elements.namedItem("id").value=x.id; f.elements.namedItem("evidence").value=x.evidence; f.elements.namedItem("status").value=x.status; f.elements.namedItem("priority").value=x.priority; f.elements.namedItem("next").value=x.next; document.getElementById("modal").classList.add("show");
 };
-document.getElementById("editForm").addEventListener("submit",e=>{e.preventDefault();const f=e.target,x=items.find(i=>i.id===f.id.value);x.evidence=f.evidence.value.trim();x.status=f.status.value;x.priority=Number(f.priority.value);x.next=f.next.value.trim();save();render();document.getElementById("modal").classList.remove("show");});
+document.getElementById("editForm").addEventListener("submit",e=>{e.preventDefault();const f=e.target,id=f.elements.namedItem("id").value,x=items.find(i=>i.id===id);if(!x)return;x.evidence=f.elements.namedItem("evidence").value.trim();x.status=f.elements.namedItem("status").value;x.priority=Number(f.elements.namedItem("priority").value);x.next=f.elements.namedItem("next").value.trim();save();render();document.getElementById("modal").classList.remove("show");});
 document.getElementById("cancel").onclick=()=>document.getElementById("modal").classList.remove("show");
 document.getElementById("search").oninput=renderCards;document.getElementById("filter").onchange=renderCards;
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");});
