@@ -40,13 +40,14 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
 
 <main>
   <div class="top">
-    <div><div class="eyebrow">OWNER CONTROL DESK</div><h1>All Platforms. One View.</h1><p>Track progress, open systems, set priorities and see the next action.</p></div>
-    <div class="actions"><a class="btn" href="https://izakhono-containers-alpha.vercel.app" target="_blank">Containers</a><button class="btn primary" id="saveSnapshot">Save Snapshot</button></div>
+    <div><div class="eyebrow">OWNER CONTROL DESK</div><h1>IZAKHONO Command Centre</h1><p>Core platform portfolio, verified deployment evidence and the next execution gate.</p></div>
+    <div class="actions"><a class="btn" href="https://izakhono-containers-alpha.vercel.app" target="_blank">Containers</a><button class="btn primary" id="saveSnapshot" title="Saves local dashboard edits in this browser only. It does not deploy software.">Save local edits</button></div>
   </div>
+  <div class="note"><b>Evidence boundary:</b> This is a static portfolio snapshot. DEPLOYED means a production deployment exists; it does not prove every customer workflow, payment or compliance control has passed. Local edits affect this browser only and do not deploy software. <span id="snapshotDate"></span><br><span id="sourceNote"></span></div>
 
   <section id="portfolio" class="section active">
     <div class="stats" id="stats"></div>
-    <div class="toolbar"><input id="search" placeholder="Search platforms, status or next action…"><select id="filter"><option value="all">All statuses</option><option value="LIVE">Live</option><option value="BUILDING">Building</option><option value="PROOF">Proof Gate</option><option value="BLOCKED">Blocked</option><option value="PLANNED">Planned</option></select></div>
+    <div class="toolbar"><input id="search" placeholder="Search platforms, status or next action…"><select id="filter"><option value="all">All statuses</option><option value="DEPLOYED">Deployed</option><option value="PARTIAL">Partial</option><option value="BUILDING">Building</option><option value="BLOCKED">Blocked</option><option value="PLANNED">Planned</option></select></div>
     <div class="grid" id="cards"></div>
   </section>
 
@@ -59,15 +60,15 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
     <div class="note"><b>Safety rule:</b> infrastructure controls are informational here until the private IZAKHONO Engine has verified node identity and TLS. This dashboard does not expose enrollment secrets or admin tokens.</div>
     <table><thead><tr><th>Layer</th><th>Status</th><th>Purpose</th><th>Next Gate</th></tr></thead><tbody>
       <tr><td>IZAKHONO CODE</td><td>Building</td><td>Source repositories / developer platform</td><td>Complete mergeable Alpha</td></tr>
-      <tr><td>IZAKHONO Containers</td><td>Alpha Live</td><td>Registry, builds, container command plane</td><td>Account + project onboarding</td></tr>
-      <tr><td>IZAKHONO Engine</td><td>Proof Gate</td><td>Workload scheduler and node runtime</td><td>ISN-01 ENGINE-PROOF.json</td></tr>
-      <tr><td>ISN-01</td><td>Owner-node proof</td><td>First sovereign compute node</td><td>Run merged Engine proof launcher</td></tr>
-      <tr><td>IZAKHONO PAY</td><td>Sandbox / staged</td><td>Shared payment layer</td><td>Live verification + settlement controls</td></tr>
+      <tr><td>IZAKHONO Containers</td><td>Alpha deployment present</td><td>Registry, builds, container command plane</td><td>Account + project onboarding</td></tr>
+      <tr><td>IZAKHONO Engine</td><td>Runtime agent pending</td><td>Software workload scheduler and NODE01 runtime</td><td>Attach approved persistent execution host and generate ENGINE-PROOF.json</td></tr>
+      <tr><td>NODE01</td><td>Software runtime agent pending</td><td>IZAKHONO software execution platform; hosts are optional runtime environments</td><td>Attach approved persistent host and verify software-node identity and heartbeat</td></tr>
+      <tr><td>IZAKHONO PAY / iKhokha</td><td>Partially integrated</td><td>Shared payment layer for selected platforms</td><td>Complete each platform offer mapping, live callback verification and settlement reconciliation</td></tr>
     </tbody></table>
   </section>
 
   <section id="launches" class="section">
-    <div class="note"><b>Launch Desk:</b> quick access to known live/public surfaces. Availability can change; use this as the operating shortlist.</div>
+    <div class="note"><b>Launch Desk:</b> quick access to platforms with a known deployment URL. A link is not proof that every customer workflow or payment is operational.</div>
     <div class="grid" id="launchGrid"></div>
   </section>
 </main>
@@ -75,68 +76,66 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
 
 <div class="modal" id="modal"><div class="modal-box"><h3 id="modalTitle">Edit platform</h3><form id="editForm">
 <input type="hidden" name="id">
-<label>Progress %<input name="progress" type="number" min="0" max="100"></label>
-<label>Status<select name="status"><option>LIVE</option><option>BUILDING</option><option>PROOF</option><option>BLOCKED</option><option>PLANNED</option></select></label>
+<label>Status<select name="status"><option>DEPLOYED</option><option>PARTIAL</option><option>BUILDING</option><option>BLOCKED</option><option>PLANNED</option></select></label>
 <label>Priority<input name="priority" type="number" min="1" max="99"></label>
+<label>Verified evidence<textarea name="evidence"></textarea></label>
 <label>Next action<textarea name="next"></textarea></label>
 <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn primary">Save</button></div>
 </form></div></div>
 
 <script>
-const defaults = [
-{id:"containers",name:"IZAKHONO Containers",group:"Infrastructure",status:"LIVE",progress:72,priority:1,next:"Turn Alpha into usable onboarding: accounts, projects, registry creation and safe node-connect workflow.",url:"https://izakhono-containers-alpha.vercel.app"},
-{id:"engine",name:"IZAKHONO Engine",group:"Infrastructure",status:"PROOF",progress:68,priority:2,next:"Produce ENGINE-PROOF.json on ISN-01, then enable private-grid TLS/node identities."},
-{id:"kora",name:"KORA Network",group:"Media",status:"LIVE",progress:82,priority:3,next:"Stabilize owner-node deployment path, then migrate runtime from external compute to IZAKHONO Engine.",url:"https://kora-network.vercel.app"},
-{id:"allegro",name:"Allegro Vibez",group:"Creative Economy",status:"LIVE",progress:76,priority:4,next:"Finish full artist onboarding, catalogue, rights, royalties, wallet and radio operating loop.",url:"https://allegro-vibez.vercel.app"},
-{id:"faisready",name:"FAISReady",group:"Education / Revenue",status:"LIVE",progress:84,priority:5,next:"Keep sales funnel live and move payment reconciliation toward zero-touch.",url:"https://faisready-revenue.vercel.app"},
-{id:"edubuild360",name:"EDU-BUILD 360",group:"Education",status:"BUILDING",progress:45,priority:6,next:"Build AI facilitator, LMS, admissions, student records, assessments, finance and campus administration."},
-{id:"ecd360",name:"ECD360",group:"Education",status:"BUILDING",progress:48,priority:7,next:"Complete Roodepoort pilot workflow and security/payment launch gates."},
-{id:"chancellor",name:"The Chancellor",group:"Revenue / Advisory",status:"BUILDING",progress:60,priority:8,next:"Finalize correct Chancellor identity/crest and relaunch Business Growth Desk sales surface.",url:"https://the-chancellor.vercel.app"},
-{id:"matric",name:"Matric Rewrite Prep Academy",group:"Education",status:"LIVE",progress:70,priority:9,next:"Complete R399 hero package, subject coverage and acquisition funnel.",url:"https://matric-rewrite-prep-academy.vercel.app"},
-{id:"doxa",name:"DOXA-SURE",group:"Hosting / AI",status:"BUILDING",progress:52,priority:10,next:"Complete secure leads dashboard and dedicated storage/backend layer."},
-{id:"study",name:"StudyPal",group:"AI Education",status:"PLANNED",progress:28,priority:11,next:"Resume build as multilingual curriculum-aware learning assistant."},
-{id:"services",name:"YenzaNow / Services Marketplace",group:"Marketplace",status:"BUILDING",progress:55,priority:12,next:"Public provider acquisition, booking controls, scope-variance handling and payments.",url:"https://yenzanow.vercel.app"},
-{id:"izcode",name:"IZAKHONO CODE",group:"Infrastructure",status:"BUILDING",progress:57,priority:13,next:"Complete repos, editor, PRs, CI/CD, releases and owner-node integration."},
-{id:"ubuntucloud",name:"Ubuntu Africa Cloud",group:"Infrastructure",status:"BUILDING",progress:50,priority:14,next:"Complete backend secrets and move services onto owner-controlled stack."},
-{id:"sheltoncad",name:"SHELTON CAD",group:"Engineering",status:"PLANNED",progress:20,priority:15,next:"Define executable kernel roadmap: geometry, constraints, STEP, FEA/CFD and CAM."},
-{id:"sheltonair",name:"SheltonAir",group:"Engineering",status:"PLANNED",progress:15,priority:16,next:"Develop aircraft requirements, certification roadmap and engineering work packages."}
-];
-
-const saved=JSON.parse(localStorage.getItem("izakhono-command-center")||"null");
-let items=saved||defaults;
-const badgeClass=s=>({LIVE:"live",BUILDING:"build",BLOCKED:"blocked",PROOF:"proof",PLANNED:"plan"}[s]||"plan");
-
-function save(){localStorage.setItem("izakhono-command-center",JSON.stringify(items));}
+let defaults = [];
+let items = [];
+let snapshotDate = "";
+let snapshotVersion = "";
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem("izakhono-command-center") || "null"); } catch {}
+const badgeClass=s=>({DEPLOYED:"live",PARTIAL:"proof",BUILDING:"build",BLOCKED:"blocked",PLANNED:"plan"}[s]||"plan");
+function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function save(){localStorage.setItem("izakhono-command-center",JSON.stringify({snapshotVersion,items}));}
+async function loadPortfolio(){
+  const response=await fetch("./portfolio-status.json",{cache:"no-store"});
+  if(!response.ok) throw new Error("Portfolio status data could not be loaded.");
+  const data=await response.json();
+  defaults=Array.isArray(data.projects)?data.projects:[];
+  snapshotDate=data.snapshot_date||"unknown";
+  snapshotVersion=data.snapshot_version||snapshotDate;
+  const savedMatches=saved&&saved.snapshotVersion===snapshotVersion&&Array.isArray(saved.items);
+  items=savedMatches?saved.items:defaults.map(item=>({...item}));
+  document.getElementById("snapshotDate").textContent="Evidence snapshot: "+snapshotDate;
+  document.getElementById("sourceNote").textContent=data.source_note||"";
+  render();
+}
 function renderStats(){
- const total=items.length, live=items.filter(x=>x.status==="LIVE").length, building=items.filter(x=>x.status==="BUILDING").length, gates=items.filter(x=>x.status==="PROOF"||x.status==="BLOCKED").length, avg=Math.round(items.reduce((a,b)=>a+b.progress,0)/total);
+ const total=items.length, deployed=items.filter(x=>x.status==="DEPLOYED").length, partial=items.filter(x=>x.status==="PARTIAL").length, building=items.filter(x=>x.status==="BUILDING").length, gates=items.filter(x=>x.status==="BLOCKED"||x.status==="PLANNED").length;
  document.getElementById("stats").innerHTML=[
- ["Platforms",total],["Live",live],["Building",building],["Gates / Blockers",gates],["Portfolio progress",avg+"%"]
+ ["Platforms",total],["Deployed",deployed],["Partial",partial],["Building",building],["Blocked / Planned",gates]
  ].map(([a,b])=>'<div class="stat"><span>'+a+'</span><strong>'+b+'</strong></div>').join("");
 }
 function card(x){
- return '<div class="card" data-status="'+x.status+'" data-text="'+(x.name+" "+x.group+" "+x.next).toLowerCase()+'"><div class="card-head"><div><div class="eyebrow">'+x.group+'</div><h3>'+x.name+'</h3><div class="meta">Priority #'+x.priority+'</div></div><span class="badge '+badgeClass(x.status)+'">'+x.status+'</span></div><div class="progress"><i style="width:'+x.progress+'%"></i></div><div class="meta">'+x.progress+'% complete</div><div class="next"><b>Next:</b> '+x.next+'</div><div class="card-actions">'+(x.url?'<a target="_blank" href="'+x.url+'">Open</a>':'')+'<button onclick="editItem(\''+x.id+'\')">Update</button></div></div>';
+ return '<div class="card" data-status="'+esc(x.status)+'" data-text="'+esc((x.name+" "+x.group+" "+x.evidence+" "+x.next).toLowerCase())+'"><div class="card-head"><div><div class="eyebrow">'+esc(x.group)+'</div><h3>'+esc(x.name)+'</h3><div class="meta">Priority #'+esc(x.priority)+'</div></div><span class="badge '+badgeClass(x.status)+'">'+esc(x.status)+'</span></div><div class="next"><b>Evidence:</b> '+esc(x.evidence)+'</div><div class="next"><b>Next:</b> '+esc(x.next)+'</div><div class="card-actions">'+(x.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">Open</a>':'')+'<button onclick="editItem(\\''+esc(x.id)+'\\')">Edit local view</button></div></div>';
 }
 function renderCards(){
  const q=document.getElementById("search").value.toLowerCase(), f=document.getElementById("filter").value;
  document.getElementById("cards").innerHTML=items.filter(x=>(f==="all"||x.status===f)&&(!q||(x.name+" "+x.group+" "+x.next).toLowerCase().includes(q))).sort((a,b)=>a.priority-b.priority).map(card).join("");
 }
 function renderPriority(){
- document.getElementById("priorityList").innerHTML=[...items].sort((a,b)=>a.priority-b.priority).map(x=>'<div class="priority-row"><div class="rank">#'+x.priority+'</div><div><b>'+x.name+'</b><div class="small">'+x.next+'</div></div><div><div class="small">'+x.progress+'%</div><div class="pbar"><i style="width:'+x.progress+'%"></i></div></div><span class="badge '+badgeClass(x.status)+'">'+x.status+'</span></div>').join("");
+ document.getElementById("priorityList").innerHTML=[...items].sort((a,b)=>a.priority-b.priority).map(x=>'<div class="priority-row"><div class="rank">#'+esc(x.priority)+'</div><div><b>'+esc(x.name)+'</b><div class="small">Evidence: '+esc(x.evidence)+'</div><div class="small">Next: '+esc(x.next)+'</div></div><span class="badge '+badgeClass(x.status)+'">'+esc(x.status)+'</span></div>').join("");
 }
 function renderLaunches(){
  const launched=items.filter(x=>x.url);
- document.getElementById("launchGrid").innerHTML=launched.map(x=>'<div class="card"><div class="eyebrow">'+x.group+'</div><h3>'+x.name+'</h3><div class="progress"><i style="width:'+x.progress+'%"></i></div><div class="meta">'+x.status+' · '+x.progress+'%</div><div class="next"><b>Next:</b> '+x.next+'</div><div class="card-actions"><a target="_blank" href="'+x.url+'">Open Platform</a><button onclick="editItem(\''+x.id+'\')">Update</button></div></div>').join("");
+ document.getElementById("launchGrid").innerHTML=launched.map(x=>'<div class="card"><div class="eyebrow">'+esc(x.group)+'</div><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.status)+'</div><div class="next"><b>Evidence:</b> '+esc(x.evidence)+'</div><div class="next"><b>Next:</b> '+esc(x.next)+'</div><div class="card-actions"><a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">Open Platform</a><button onclick="editItem(\\''+esc(x.id)+'\\')">Edit local view</button></div></div>').join("");
 }
-function render(){renderStats();renderCards();renderPriority();renderLaunches();document.getElementById("updated").textContent="Updated "+new Date().toLocaleString();}
+function render(){renderStats();renderCards();renderPriority();renderLaunches();document.getElementById("updated").textContent="Snapshot "+snapshotDate;}
 window.editItem=id=>{
  const x=items.find(i=>i.id===id), f=document.getElementById("editForm"); if(!x)return;
- document.getElementById("modalTitle").textContent="Update "+x.name; f.id.value=x.id; f.progress.value=x.progress; f.status.value=x.status; f.priority.value=x.priority; f.next.value=x.next; document.getElementById("modal").classList.add("show");
+ document.getElementById("modalTitle").textContent="Edit local view: "+x.name; f.id.value=x.id; f.evidence.value=x.evidence; f.status.value=x.status; f.priority.value=x.priority; f.next.value=x.next; document.getElementById("modal").classList.add("show");
 };
-document.getElementById("editForm").addEventListener("submit",e=>{e.preventDefault();const f=e.target,x=items.find(i=>i.id===f.id.value);x.progress=Math.max(0,Math.min(100,Number(f.progress.value)));x.status=f.status.value;x.priority=Number(f.priority.value);x.next=f.next.value.trim();save();render();document.getElementById("modal").classList.remove("show");});
+document.getElementById("editForm").addEventListener("submit",e=>{e.preventDefault();const f=e.target,x=items.find(i=>i.id===f.id.value);x.evidence=f.evidence.value.trim();x.status=f.status.value;x.priority=Number(f.priority.value);x.next=f.next.value.trim();save();render();document.getElementById("modal").classList.remove("show");});
 document.getElementById("cancel").onclick=()=>document.getElementById("modal").classList.remove("show");
 document.getElementById("search").oninput=renderCards;document.getElementById("filter").onchange=renderCards;
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");});
-document.getElementById("saveSnapshot").onclick=()=>{save();const b=document.getElementById("saveSnapshot");b.textContent="Saved";setTimeout(()=>b.textContent="Save Snapshot",1200)};
-render();
+document.getElementById("saveSnapshot").onclick=()=>{save();const b=document.getElementById("saveSnapshot");b.textContent="Saved locally";setTimeout(()=>b.textContent="Save local edits",1200)};
+loadPortfolio().catch(error=>{document.getElementById("cards").innerHTML="<div class=\\\"card\\\"><h3>Portfolio data unavailable</h3><p>"+esc(error.message)+"</p></div>";});
 </script>
 </body></html>
