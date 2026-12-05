@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test:security": "node scripts/ai-proxy-self-test.mjs",
     "preview": "vite preview",
     "start": "node server.mjs"
   },
