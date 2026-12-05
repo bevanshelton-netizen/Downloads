@@ -4,7 +4,7 @@ Luxury hair and beauty commerce platform under the IZAKHONO portfolio.
 
 ## Runtime
 
-- Node.js 24 HTTP service, containerised for the IZAKHONO runtime.
+- Node.js 24 HTTP service, containerised and prepared for the IZAKHONO-owned runtime. It is not described as owner-deployed until a persistent approved host is verified.
 - Health endpoint: `/api/health`.
 - Public configuration endpoint: `/api/config`.
 - Container binds to `0.0.0.0:8080`.
