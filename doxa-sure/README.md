@@ -5,6 +5,13 @@
 
 DOXA-SURE is a South African early-warning, rescue-readiness and case-organisation platform. The public experience is live while regulated insurance, legal and debt-counselling activities remain outside the pilot unless handled by appropriately authorised professionals.
 
+## Deployment verification — 5 December 2026
+
+- The IZAKHONO Static Gateway GitHub Pages publisher completed successfully on 5 December 2026, including the DOXA-SURE site bundle.
+- The DOXA-SURE backend remains on the active IZAKHONO WebStart project with isolated `doxa_*` objects and RLS-controlled intake.
+- The owned-runtime cutover remains pending a connected, approved persistent execution host. GitHub Pages is the reversible external resilience route; it is not the NODE01 production runtime.
+- iKhokha checkout remains deliberately disabled for DOXA-SURE until its offer, payment callback, provider-status verification and service-entitlement flow pass an end-to-end test. The R199 Rescue Readiness Pack and R99/month Shield offer are not represented as paid checkout links.
+
 ## Live public experience
 
 - Premium black / purple / silver public site
