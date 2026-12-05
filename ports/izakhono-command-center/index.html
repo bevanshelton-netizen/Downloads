@@ -113,7 +113,8 @@ function renderStats(){
  ].map(([a,b])=>'<div class="stat"><span>'+a+'</span><strong>'+b+'</strong></div>').join("");
 }
 function card(x){
- return '<div class="card" data-status="'+esc(x.status)+'" data-text="'+esc((x.name+" "+x.group+" "+x.evidence+" "+x.next).toLowerCase())+'"><div class="card-head"><div><div class="eyebrow">'+esc(x.group)+'</div><h3>'+esc(x.name)+'</h3><div class="meta">Priority #'+esc(x.priority)+'</div></div><span class="badge '+badgeClass(x.status)+'">'+esc(x.status)+'</span></div><div class="next"><b>Evidence:</b> '+esc(x.evidence)+'</div><div class="next"><b>Next:</b> '+esc(x.next)+'</div><div class="card-actions">'+(x.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">Open</a>':'')+'<button onclick="editItem(\\''+esc(x.id)+'\\')">Edit local view</button></div></div>';
+ const open=x.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">Open</a>':"";
+ return `<div class="card" data-status="${esc(x.status)}" data-text="${esc((x.name+" "+x.group+" "+x.evidence+" "+x.next).toLowerCase())}"><div class="card-head"><div><div class="eyebrow">${esc(x.group)}</div><h3>${esc(x.name)}</h3><div class="meta">Priority #${esc(x.priority)}</div></div><span class="badge ${badgeClass(x.status)}">${esc(x.status)}</span></div><div class="next"><b>Evidence:</b> ${esc(x.evidence)}</div><div class="next"><b>Next:</b> ${esc(x.next)}</div><div class="card-actions">${open}<button type="button" onclick="editItem('${esc(x.id)}')">Edit local view</button></div></div>`;
 }
 function renderCards(){
  const q=document.getElementById("search").value.toLowerCase(), f=document.getElementById("filter").value;
@@ -124,7 +125,7 @@ function renderPriority(){
 }
 function renderLaunches(){
  const launched=items.filter(x=>x.url);
- document.getElementById("launchGrid").innerHTML=launched.map(x=>'<div class="card"><div class="eyebrow">'+esc(x.group)+'</div><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.status)+'</div><div class="next"><b>Evidence:</b> '+esc(x.evidence)+'</div><div class="next"><b>Next:</b> '+esc(x.next)+'</div><div class="card-actions"><a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">Open Platform</a><button onclick="editItem(\\''+esc(x.id)+'\\')">Edit local view</button></div></div>').join("");
+ document.getElementById("launchGrid").innerHTML=launched.map(x=>`<div class="card"><div class="eyebrow">${esc(x.group)}</div><h3>${esc(x.name)}</h3><div class="meta">${esc(x.status)}</div><div class="next"><b>Evidence:</b> ${esc(x.evidence)}</div><div class="next"><b>Next:</b> ${esc(x.next)}</div><div class="card-actions"><a target="_blank" rel="noopener noreferrer" href="${esc(x.url)}">Open Platform</a><button type="button" onclick="editItem('${esc(x.id)}')">Edit local view</button></div></div>`).join("");
 }
 function render(){renderStats();renderCards();renderPriority();renderLaunches();document.getElementById("updated").textContent="Snapshot "+snapshotDate;}
 window.editItem=id=>{
