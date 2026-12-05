@@ -113,7 +113,8 @@ try {
   assert(receivedAuthorization === 'Bearer ' + clientKey, 'gateway client key must be sent server-side');
   assert(gatewayCalls === 1, 'exactly one upstream call expected');
 
-  for (let i = 1; i < 20; i += 1) {
+  // The authenticated disallowed-model request above also consumes one rate-limit slot.
+  for (let i = 1; i < 19; i += 1) {
     response = await postChat({ cookie, origin });
     assert(response.status === 200, 'request ' + (i + 1) + ' within rate limit should succeed');
   }
