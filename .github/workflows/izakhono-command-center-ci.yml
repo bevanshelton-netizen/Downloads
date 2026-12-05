@@ -1,0 +1,44 @@
+name: IZAKHONO Command Centre CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ports/izakhono-command-center/**'
+      - '.github/workflows/izakhono-command-center-ci.yml'
+  pull_request:
+    paths:
+      - 'ports/izakhono-command-center/**'
+      - '.github/workflows/izakhono-command-center-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate portfolio evidence snapshot
+        run: node ports/izakhono-command-center/verify.mjs
+      - name: Build owner command-centre container
+        run: docker build -f ports/izakhono-command-center/Dockerfile -t izakhono-command-center:ci ports/izakhono-command-center
+      - name: Smoke-test static command-centre container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name izakhono-command-center-ci -p 18103:80 izakhono-command-center:ci
+          cleanup(){ docker rm -f izakhono-command-center-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18103/healthz.txt >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:18103/healthz.txt | grep -qx 'ok'
+          curl -fsS http://127.0.0.1:18103/portfolio-status.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s);if(!d.projects?.length)process.exit(1);console.log('COMMAND_CENTRE_CONTAINER_HEALTH=PASS')})"
+          curl -fsS http://127.0.0.1:18103/ | grep -q 'IZAKHONO Command Centre'
