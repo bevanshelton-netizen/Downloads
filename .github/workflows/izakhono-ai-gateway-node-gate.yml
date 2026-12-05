@@ -2,7 +2,7 @@ name: IZAKHONO AI GATEWAY NODE Gate
 
 on:
   push:
-    branches: [build/izakhono-ai-gateway-node]
+    branches: [main, build/izakhono-ai-gateway-node]
     paths:
       - "izakhono-ai-gateway-node/**"
       - ".github/workflows/izakhono-ai-gateway-node-gate.yml"
@@ -11,6 +11,7 @@ on:
     paths:
       - "izakhono-ai-gateway-node/**"
       - ".github/workflows/izakhono-ai-gateway-node-gate.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
