@@ -136,8 +136,7 @@
       "status": "BUILDING",
       "priority": 14,
       "evidence": "Multi-provider operating model is established. NDALO is excluded; no provider is approved until identity, compliance, capacity and insurance are verified.",
-      "next": "Qualify the first independent provider while SHELTON retains customer ownership, commercial coordination and margins.",
-      "url": "https://shelton-freight.vercel.app"
+      "next": "Qualify the first independent provider while SHELTON retains customer ownership, commercial coordination and margins."
     },
     {
       "id": "crowne",
@@ -166,5 +165,6 @@
       "evidence": "Investor and engineering concept work exists; no verified production flight system.",
       "next": "Complete requirements, certification roadmap and engineering work packages."
     }
-  ]
+  ],
+  "snapshot_version": "2026-12-05-01"
 }
