@@ -27,7 +27,24 @@ jobs:
           python3 -m py_compile app.py test_watch.py
           python3 -m unittest -v test_watch.py
           docker build -t izakhono-portfolio-watch:ci .
-          echo 'Portfolio Watch package is ready for NODE01 activation.'
+          docker run -d --name izakhono-portfolio-watch-ci -p 8860:8860 -e IZA_WATCH_ADMIN_TOKEN=ci-only-token -e IZA_WATCH_DISABLE_SCHEDULER=true -e IZA_WATCH_INTERVAL_MINUTES=1440 izakhono-portfolio-watch:ci
+          cleanup(){ docker rm -f izakhono-portfolio-watch-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            curl -fsS http://127.0.0.1:8860/health >/tmp/portfolio-watch-health.json && break || sleep 1
+          done
+          curl -fsS -H 'Authorization: Bearer ci-only-token' http://127.0.0.1:8860/api/platforms >/tmp/portfolio-watch-platforms.json
+          python3 - <<'PY'
+          import json
+          h=json.load(open('/tmp/portfolio-watch-health.json'))
+          p=json.load(open('/tmp/portfolio-watch-platforms.json'))
+          assert h['ok'] is True and h['service']=='izakhono-portfolio-watch'
+          assert len(p['platforms']) >= 40
+          assert not any('ubuntu' in (x.get('id','')+' '+x.get('name','')).lower() for x in p['platforms'])
+          print('PORTFOLIO_WATCH_CONTAINER_HEALTH=PASS')
+          print('PORTFOLIO_WATCH_AUTHENTICATED_REGISTRY=PASS')
+          PY
+          echo 'Portfolio Watch package is ready for NODE01 software-platform activation.'
 
   deploy-owned:
     if: github.event_name == 'workflow_dispatch'
