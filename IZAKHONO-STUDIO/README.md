@@ -94,3 +94,10 @@ The v0.3 code has passed the repository CI build. That is **not** a public-live 
 - Collaboration/comments.
 - Authorised social publishing queue and analytics.
 - $5 Creative and $15 Gamer product registration in IZAKHONO Pay after settlement mapping and end-to-end checkout verification.
+
+
+## AI proxy authentication
+
+The server-side AI proxy requires the IZAKHONO Identity service. Configure `IDENTITY_BASE_URL` (HTTPS except local development) and `IDENTITY_STUDIO_CLIENT_SECRET` on the server only, alongside the AI Gateway URL and client key. The browser sends only the HttpOnly `iza_identity_session` cookie; Studio validates it through Identity introspection on every AI request. Identity outages, revoked sessions and malformed principals fail closed. Never configure an HMAC session-signing secret in the browser or use a client-mintable token.
+
+The browser-facing Identity API must be reverse-proxied under the approved Studio origin so its host-only cookie is sent to Studio. Keep Identity and Gateway service credentials separate. See `../izakhono-identity-node/README.md` and `../IZAKHONO-IDENTITY/IDENTITY-ACCESS-V1.md` for the service contract and deployment gates.
