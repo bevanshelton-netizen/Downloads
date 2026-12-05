@@ -1,5 +1,4 @@
 import http from 'node:http';
-import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,35 +9,51 @@ const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT || 3000);
 const CHECKOUT_ENABLED = String(process.env.CHECKOUT_ENABLED || 'false').toLowerCase() === 'true';
 const REGISTRATION_ENABLED = String(process.env.REGISTRATION_ENABLED || 'false').toLowerCase() === 'true';
-const AI_SESSION_SECRET = process.env.IZAKHONO_STUDIO_AI_SESSION_SECRET || '';
+const IDENTITY_BASE_URL = process.env.IDENTITY_BASE_URL || '';
+const IDENTITY_STUDIO_CLIENT_SECRET = process.env.IDENTITY_STUDIO_CLIENT_SECRET || '';
 const AI_GATEWAY_URL = process.env.IZAKHONO_AI_GATEWAY_URL || '';
 const AI_GATEWAY_CLIENT_KEY = process.env.IZAKHONO_AI_GATEWAY_CLIENT_KEY || '';
 const AI_ALLOWED_ALIASES = new Set((process.env.IZAKHONO_STUDIO_AI_ALLOWED_ALIASES || 'studio-default').split(',').map(x => x.trim()).filter(Boolean));
 const AI_RATE_LIMIT = new Map();
 
 function aiProxyConfigured() {
-  return AI_SESSION_SECRET.length >= 32 && Boolean(AI_GATEWAY_URL) && Boolean(AI_GATEWAY_CLIENT_KEY);
+  return IDENTITY_STUDIO_CLIENT_SECRET.length >= 32 && validIdentityUrl(IDENTITY_BASE_URL) && Boolean(AI_GATEWAY_URL) && Boolean(AI_GATEWAY_CLIENT_KEY);
 }
 
-function studioSession(req) {
-  const cookie = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('iza_studio_session='));
-  if (!cookie) return null;
-  const token = cookie.slice('iza_studio_session='.length);
-  if (token.length > 2048) return null;
-  const parts = token.split('.');
-  if (parts.length !== 2) return null;
-  const [payload, signature] = parts;
-  const expected = createHmac('sha256', AI_SESSION_SECRET).update(payload).digest();
-  let supplied;
-  try { supplied = Buffer.from(signature, 'base64url'); } catch { return null; }
-  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return null;
+function validIdentityUrl(value) {
   try {
-    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    const now = Math.floor(Date.now() / 1000);
-    if (claims.aud !== 'izakhono-studio' || typeof claims.sub !== 'string' || !claims.sub || claims.sub.length > 128) return null;
-    if (!Number.isInteger(claims.exp) || claims.exp <= now || claims.exp > now + 900) return null;
-    if (claims.nbf !== undefined && (!Number.isInteger(claims.nbf) || claims.nbf > now)) return null;
-    return claims;
+    const u = new URL(value);
+    const local = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(u.hostname.toLowerCase());
+    return (u.protocol === 'https:' || (u.protocol === 'http:' && local)) &&
+      !u.username && !u.password && !u.search && !u.hash;
+  } catch { return false; }
+}
+
+async function studioSession(req) {
+  const cookie = String(req.headers.cookie || '').split(';').map(x => x.trim())
+    .find(x => x.startsWith('iza_identity_session='));
+  if (!cookie) return null;
+  const token = cookie.slice('iza_identity_session='.length);
+  if (!token || token.length > 128 || !/^[A-Za-z0-9_-]+$/.test(token)) return null;
+  try {
+    const base = IDENTITY_BASE_URL.replace(/\\/$/, '');
+    const response = await fetch(base + '/v1/sessions/introspect', {
+      method: 'POST',
+      headers: {
+        'authorization': 'Bearer ' + IDENTITY_STUDIO_CLIENT_SECRET,
+        'cookie': 'iza_identity_session=' + token,
+        'accept': 'application/json',
+      },
+      signal: AbortSignal.timeout(5000),
+      redirect: 'error',
+    });
+    if (!response.ok) return null;
+    const principal = await response.json();
+    if (principal?.active !== true || principal?.issuer !== 'izakhono-identity' ||
+        principal?.audience !== 'izakhono-studio' ||
+        typeof principal?.user?.id !== 'string' || !principal.user.id ||
+        !Array.isArray(principal.permissions) || !principal.permissions.includes('access')) return null;
+    return { sub: principal.user.id };
   } catch { return null; }
 }
 
@@ -123,12 +138,10 @@ const server = http.createServer(async (req, res) => {
         return send(res, 503, JSON.stringify({ error: 'AI_PROXY_NOT_CONFIGURED' }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' });
       }
       const origin = req.headers.origin;
-      if (origin) {
-        try {
-          if (new URL(origin).host !== req.headers.host) return send(res, 403, JSON.stringify({ error: 'ORIGIN_NOT_ALLOWED' }), 'application/json; charset=utf-8');
-        } catch { return send(res, 403, JSON.stringify({ error: 'ORIGIN_NOT_ALLOWED' }), 'application/json; charset=utf-8'); }
-      }
-      const session = studioSession(req);
+      if (!origin) return send(res, 403, JSON.stringify({ error: 'ORIGIN_NOT_ALLOWED' }), 'application/json; charset=utf-8');
+      const forwardedProto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim();
+      if (origin !== forwardedProto + '://' + req.headers.host) return send(res, 403, JSON.stringify({ error: 'ORIGIN_NOT_ALLOWED' }), 'application/json; charset=utf-8');
+      const session = await studioSession(req);
       if (!session) return send(res, 401, JSON.stringify({ error: 'AUTHENTICATION_REQUIRED' }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' });
       if (!aiRateAllowed(session.sub)) return send(res, 429, JSON.stringify({ error: 'STUDIO_AI_RATE_LIMIT' }), 'application/json; charset=utf-8', { 'retry-after': '60' });
 
