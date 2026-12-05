@@ -97,8 +97,8 @@
       "group": "Hosting / AI",
       "status": "PARTIAL",
       "priority": 10,
-      "evidence": "GitHub Pages publish completed; isolated DOXA lead intake runs in active WebStart. iKhokha checkout remains disabled and owned-runtime cutover awaits a persistent approved host.",
-      "next": "Complete the one-time R199 iKhokha pack and verified entitlement callback; keep recurring Shield billing gated until supported.",
+      "evidence": "GitHub Pages publish, DOXA-SURE Bootstrap CI and IZAKHONO Alpha container build/health gate pass; isolated lead intake runs in active WebStart. iKhokha checkout remains disabled and production owned-runtime cutover awaits a persistent approved host.",
+      "next": "Complete the one-time R199 iKhokha pack and verified entitlement callback; keep recurring Shield billing gated until supported, then deploy to the approved persistent runtime.",
       "url": "https://bevanshelton-netizen.github.io/Downloads/doxa-sure/site/"
     },
     {
@@ -144,8 +144,8 @@
       "group": "Commerce",
       "status": "PARTIAL",
       "priority": 15,
-      "evidence": "Container CI health and payment-guard tests pass. Alpha build is being corrected; no public production route or merchant-authorised checkout is verified.",
-      "next": "Complete isolated Alpha build and deploy to an approved persistent runtime; keep checkout disabled until merchant testing passes."
+      "evidence": "Container CI health and payment-guard tests pass; IZAKHONO Alpha image build and health gate pass. No public production route or merchant-authorised checkout is verified.",
+      "next": "Deploy to an approved persistent runtime; keep checkout disabled until merchant-authorised iKhokha testing and callback reconciliation pass."
     },
     {
       "id": "sheltoncad",
@@ -166,5 +166,5 @@
       "next": "Complete requirements, certification roadmap and engineering work packages."
     }
   ],
-  "snapshot_version": "2026-12-05-01"
+  "snapshot_version": "2026-12-05-02"
 }
