@@ -33,7 +33,7 @@ jobs:
           html=open('ports/izakhono-command-center/index.html', encoding='utf-8').read()
           scripts=re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
           assert scripts, 'No inline dashboard script found'
-          open('/tmp/izakhono-command-centre.js','w',encoding='utf-8').write('\\n'.join(scripts))
+          open('/tmp/izakhono-command-centre.js','w',encoding='utf-8').write('\n'.join(scripts))
           PY
           node --check /tmp/izakhono-command-centre.js
       - name: Build owner command-centre container
