@@ -71,6 +71,18 @@ db.exec(`
 `);
 
 const DUMMY_PASSWORD_HASH = await passwordHash(randomBytes(32).toString("hex"));
+function transaction(fn) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = fn();
+    db.exec("COMMIT");
+    return result;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 const attempts = new Map();
 const now = () => Math.floor(Date.now() / 1000);
 const sha256 = value => createHash("sha256").update(value).digest("hex");
@@ -197,14 +209,13 @@ const server = createServer(async (req, res) => {
       const id = randomUUID();
       const encoded = await passwordHash(password);
       const t = now();
-      const insert = db.transaction(() => {
+      transaction(() => {
         db.prepare("INSERT INTO users(id,login,display_name,password_hash,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
           .run(id, login, displayName, encoded, "active", t, t);
         db.prepare("INSERT INTO app_grants(user_id,audience,permission,status) VALUES(?,?,?,?)")
           .run(id, "izakhono-studio", "access", "active");
         audit("operator", id, "user.provision", "success", source(req));
       });
-      insert();
       return json(res, 201, { id, login, display_name: displayName, status: "active", audience: "izakhono-studio" });
     }
 
@@ -263,14 +274,13 @@ const server = createServer(async (req, res) => {
       let input;
       try { input = await readJson(req); } catch { return json(res, 400, { error: "INVALID_REQUEST" }); }
       if (typeof input.user_id !== "string" || !input.user_id) return json(res, 400, { error: "INVALID_USER_ID" });
-      const update = db.transaction(() => {
+      const changed = transaction(() => {
         const result = db.prepare("UPDATE users SET status='disabled',updated_at=? WHERE id=?").run(now(), input.user_id);
         db.prepare("UPDATE sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL").run(now(), input.user_id);
         db.prepare("UPDATE app_grants SET status='revoked' WHERE user_id=?").run(input.user_id);
         audit("operator", input.user_id, "user.disable", Number(result.changes) ? "success" : "not_found", source(req));
         return Number(result.changes);
       });
-      const changed = update();
       return changed ? json(res, 200, { disabled: true, sessions_revoked: true }) : json(res, 404, { error: "USER_NOT_FOUND" });
     }
 
