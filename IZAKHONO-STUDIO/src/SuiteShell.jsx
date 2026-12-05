@@ -1,4 +1,5 @@
 import React from 'react';
+import IdentityAccess from './IdentityAccess.jsx';
 import App from './App.jsx';
 import PhotoLab from './PhotoLab.jsx';
 import SwitchCenter from './SwitchCenter.jsx';
@@ -75,6 +76,8 @@ export default function SuiteShell() {
           ))}
         </div>
       </section>
+
+      <IdentityAccess />
 
       <SwitchCenter />
 
