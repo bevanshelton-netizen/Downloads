@@ -66,8 +66,8 @@
       "group": "Education / Revenue",
       "status": "PARTIAL",
       "priority": 7,
-      "evidence": "Existing Vercel production deployment is READY. New FAISReady-specific server-side lead intake is deployed in WebStart and CI passes, but the current public site has not yet been redeployed to use it.",
-      "next": "Connect the public site to the new intake, redeploy after the Vercel deployment quota resets, then verify iKhokha payment and callback reconciliation.",
+      "evidence": "Vercel production deployment is READY. Active WebStart izakhono-revenue Edge Function provides direct iKhokha checkout for RE5 R299 and the RE5+RE1 bundle R549. RE1 R399 still routes to WhatsApp; no verified direct RE1 payment URL or dedicated FAISReady lead-intake function exists in active WebStart. The native iKhokha runtime adapter is not wired into the production Docker image.",
+      "next": "Create isolated FAISReady lead intake in WebStart, wire the public RE1 request form, verify iKhokha checkout and callbacks for every package, and keep RE1 on request until its exact payment link is verified.",
       "url": "https://faisready.co.za"
     },
     {
@@ -184,5 +184,5 @@
       "next": "Complete requirements, certification roadmap and engineering work packages."
     }
   ],
-  "snapshot_version": "2026-12-05-05"
+  "snapshot_version": "2026-12-05-06"
 }
