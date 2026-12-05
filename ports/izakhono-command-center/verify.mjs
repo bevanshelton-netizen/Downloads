@@ -31,6 +31,12 @@ assert.ok(data.projects.some(x => x.name === 'FAISReady'));
 assert.ok(data.projects.some(x => x.name === 'DOXA-SURE'));
 assert.ok(data.projects.some(x => x.name === 'KORA Network'));
 assert.ok(!data.projects.some(x => /Ubuntu/i.test(x.name)));
+
+const catalogue = JSON.parse(fs.readFileSync(new URL('../../portfolio/businesses/businesses.json', root), 'utf8'));
+const portfolioIndex = fs.readFileSync(new URL('../../portfolio/command-center/index.html', root), 'utf8');
+assert.equal(catalogue.businesses.length, 54, 'IZAKHONO catalogue must contain 54 ventures after independent Ubuntu ventures are excluded');
+assert.ok(!catalogue.businesses.some(x => /Ubuntu/i.test(x.name + ' ' + x.offer)), 'Ubuntu ventures must remain outside IZAKHONO');
+assert.ok(portfolioIndex.includes('54 BUSINESSES.'), 'portfolio catalogue headline must match its 54 records');
 console.log('COMMAND_CENTRE_PORTFOLIO_SNAPSHOT=PASS');
 console.log('COMMAND_CENTRE_SEPARATION=PASS');
 console.log('COMMAND_CENTRE_EVIDENCE_BOUNDARY=PASS');
