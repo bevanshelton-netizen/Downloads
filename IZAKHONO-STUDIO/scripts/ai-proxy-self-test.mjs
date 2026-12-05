@@ -144,7 +144,7 @@ try {
   });
   assert(logoutResponse.status === 200 && logoutResponse.headers.get('set-cookie')?.includes('Max-Age=0'), 'logout must revoke and clear the session cookie');
 
-  let response = await postChat({ origin: 'http://127.0.0.1:' + studioPort });
+  response = await postChat({ origin: 'http://127.0.0.1:' + studioPort });
   assert(response.status === 401, 'missing identity session must be rejected');
 
   response = await postChat({
