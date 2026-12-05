@@ -26,6 +26,16 @@ jobs:
           node-version: 24
       - name: Validate portfolio evidence snapshot
         run: node ports/izakhono-command-center/verify.mjs
+      - name: Check dashboard JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          html=open('ports/izakhono-command-center/index.html', encoding='utf-8').read()
+          scripts=re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
+          assert scripts, 'No inline dashboard script found'
+          open('/tmp/izakhono-command-centre.js','w',encoding='utf-8').write('\\n'.join(scripts))
+          PY
+          node --check /tmp/izakhono-command-centre.js
       - name: Build owner command-centre container
         run: docker build -f ports/izakhono-command-center/Dockerfile -t izakhono-command-center:ci ports/izakhono-command-center
       - name: Smoke-test static command-centre container
