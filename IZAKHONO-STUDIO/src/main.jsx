@@ -5,6 +5,7 @@ import LegalPage from './LegalPage.jsx';
 import './styles.css';
 import './suite.css';
 import './premium-v1.css';
+import './identity.css';
 
 document.body.dataset.qualityProfile = 'izakhono-premium-v1';
 
