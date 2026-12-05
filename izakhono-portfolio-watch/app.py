@@ -23,6 +23,7 @@ PORT = int(os.getenv("IZA_WATCH_PORT", "8860"))
 INTERVAL_MINUTES = max(15, int(os.getenv("IZA_WATCH_INTERVAL_MINUTES", "360")))
 ADMIN_TOKEN = os.getenv("IZA_WATCH_ADMIN_TOKEN") or secrets.token_urlsafe(36)
 TOKEN_WAS_GENERATED = "IZA_WATCH_ADMIN_TOKEN" not in os.environ
+DISABLE_SCHEDULER = os.getenv("IZA_WATCH_DISABLE_SCHEDULER", "false").lower() in {"1", "true", "yes"}
 NOTIFY_URL = os.getenv("IZA_WATCH_NOTIFY_URL", "").strip()
 NOTIFY_KEY = os.getenv("IZA_WATCH_NOTIFY_KEY", "").strip()
 MAX_BYTES = max(100_000, int(os.getenv("IZA_WATCH_MAX_BYTES", "1500000")))
@@ -454,14 +455,16 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     init_db()
     load_registry()
-    t = threading.Thread(target=scheduler_loop, name="portfolio-watch-scheduler", daemon=True)
-    t.start()
+    if DISABLE_SCHEDULER:
+        print("Scheduler disabled by environment; API-only validation mode.", flush=True)
+    else:
+        t = threading.Thread(target=scheduler_loop, name="portfolio-watch-scheduler", daemon=True)
+        t.start()
     print(f"IZAKHONO Portfolio Watch listening on http://{HOST}:{PORT}", flush=True)
     print(f"Registry: {REGISTRY_PATH}", flush=True)
     print(f"Database: {DB_PATH}", flush=True)
     if TOKEN_WAS_GENERATED:
-        print("SECURITY: generated temporary admin token; set IZA_WATCH_ADMIN_TOKEN before production.", flush=True)
-        print(ADMIN_TOKEN, flush=True)
+        print("SECURITY: generated ephemeral admin token; it is not logged. Set IZA_WATCH_ADMIN_TOKEN before production.", flush=True)
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
 
 if __name__ == "__main__":
