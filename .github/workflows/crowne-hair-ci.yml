@@ -1,0 +1,55 @@
+name: CROWNÉ Hair Runtime CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crowne-hair/**'
+      - '.github/workflows/crowne-hair-ci.yml'
+  pull_request:
+    paths:
+      - 'crowne-hair/**'
+      - '.github/workflows/crowne-hair-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate server syntax
+        working-directory: crowne-hair
+        run: npm run check
+      - name: Build CROWNÉ container
+        run: docker build -f crowne-hair/Dockerfile -t crowne-hair:ci .
+      - name: Run and verify CROWNÉ service
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name crowne-hair-ci -p 18080:8080 -e CROWNE_HAIR_DIRECT_CHECKOUT=false crowne-hair:ci
+          cleanup(){ docker rm -f crowne-hair-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/api/health >/tmp/crowne-health.json; then break; fi
+            sleep 2
+          done
+          python - <<'PY'
+          import json
+          health=json.load(open('/tmp/crowne-health.json'))
+          assert health.get('ok') is True
+          assert health.get('service') == 'crowne-hair'
+          assert health.get('checkoutConfigured') is False
+          config=json.load(__import__('urllib.request').request.urlopen('http://127.0.0.1:18080/api/config'))
+          assert config.get('checkoutConfigured') is False
+          assert config.get('reservationFirst') is True
+          print('CROWNE_RUNTIME_HEALTH=PASS')
+          print('CROWNE_PAYMENT_GUARD=PASS')
+          PY
+          curl -fsS http://127.0.0.1:18080/ | grep -qi 'CROWNE HAIR BY NETTY'
