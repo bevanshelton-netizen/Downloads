@@ -1,0 +1,170 @@
+{
+  "snapshot_date": "2026-12-05",
+  "scope": "Core IZAKHONO and SHELTON operating platforms. Independent organisations are excluded from this portfolio view.",
+  "source_note": "Statuses are based on inspected Vercel deployments, GitHub Actions results, and active Supabase project state. DEPLOYED means a production deployment exists; it does not prove every customer workflow or payment has passed.",
+  "projects": [
+    {
+      "id": "containers",
+      "name": "IZAKHONO Containers",
+      "group": "Infrastructure",
+      "status": "PARTIAL",
+      "priority": 1,
+      "evidence": "Vercel Alpha deployment exists; account onboarding, registry creation and secure node connection are not yet verified.",
+      "next": "Complete usable onboarding, project registry creation and safe node-connect workflow.",
+      "url": "https://izakhono-containers-alpha.vercel.app"
+    },
+    {
+      "id": "engine",
+      "name": "IZAKHONO Engine / NODE01",
+      "group": "Infrastructure",
+      "status": "BLOCKED",
+      "priority": 2,
+      "evidence": "Software-node control plane exists. A persistent runtime agent and ENGINE-PROOF on an approved owned execution host are not verified.",
+      "next": "Attach an approved persistent runtime agent and generate ENGINE-PROOF; do not treat temporary CI runners as NODE01."
+    },
+    {
+      "id": "kora",
+      "name": "KORA Network",
+      "group": "Media",
+      "status": "PARTIAL",
+      "priority": 3,
+      "evidence": "Vercel project alias returns HTTP 200 and temporary CI container health passes. streamkoraafrica.com returns HTTP 404 because Vercel reports misconfigured Cloudflare DNS.",
+      "next": "Correct Cloudflare DNS to the verified Vercel target, then verify public health and persistent runtime routing.",
+      "url": "https://kora-network.vercel.app"
+    },
+    {
+      "id": "allegro",
+      "name": "Allegro Vibez",
+      "group": "Creative Economy",
+      "status": "DEPLOYED",
+      "priority": 4,
+      "evidence": "Vercel production deployment is READY and project domains are verified. Artist onboarding, rights, royalties, wallet and payment transactions have not been independently acceptance-tested.",
+      "next": "Run end-to-end artist onboarding, catalogue, rights, royalty, wallet and iKhokha acceptance tests.",
+      "url": "https://allegro-vibez.vercel.app"
+    },
+    {
+      "id": "faisready",
+      "name": "FAISReady",
+      "group": "Education / Revenue",
+      "status": "PARTIAL",
+      "priority": 5,
+      "evidence": "Existing Vercel production deployment is READY. New FAISReady-specific server-side lead intake is deployed in WebStart and CI passes, but the current public site has not yet been redeployed to use it.",
+      "next": "Connect the public site to the new intake, redeploy after the Vercel deployment quota resets, then verify iKhokha payment and callback reconciliation.",
+      "url": "https://faisready.co.za"
+    },
+    {
+      "id": "edubuild360",
+      "name": "EDU-BUILD 360 LMS Backend",
+      "group": "Education",
+      "status": "BLOCKED",
+      "priority": 6,
+      "evidence": "Dedicated Supabase project is paused. The active WebStart database does not contain the Institute 360 schema, so it is not a safe substitute.",
+      "next": "Restore the dedicated database or approve additional project capacity; preserve learner data and tenant isolation."
+    },
+    {
+      "id": "ecd360",
+      "name": "EDU-BUILD Institute Portal",
+      "group": "Education",
+      "status": "PARTIAL",
+      "priority": 7,
+      "evidence": "Production Vercel deployment is READY. Current registrar feature branch passes GitHub build and security CI; the dedicated backend remains paused.",
+      "next": "Restore the dedicated database, trigger a fresh preview deployment and test admissions, registrar review and learner workflows.",
+      "url": "https://digitalfutures.edubuildshelton.org.za"
+    },
+    {
+      "id": "chancellor",
+      "name": "The Chancellor",
+      "group": "Revenue / Advisory",
+      "status": "DEPLOYED",
+      "priority": 8,
+      "evidence": "Vercel production deployment is READY. Correct brand identity, sales journey and payment completion have not been independently verified.",
+      "next": "Verify the approved crest, Business Growth Desk offer and end-to-end customer/payment journey.",
+      "url": "https://the-chancellor.vercel.app"
+    },
+    {
+      "id": "matric",
+      "name": "Matric Rewrite Prep Academy",
+      "group": "Education",
+      "status": "DEPLOYED",
+      "priority": 9,
+      "evidence": "Vercel production deployment is READY. Learner registration, full subject coverage, content delivery and payment flow have not been independently tested.",
+      "next": "Test registration, subject coverage, learner access, content delivery and iKhokha callbacks.",
+      "url": "https://matric-rewrite-prep-academy.vercel.app"
+    },
+    {
+      "id": "doxa",
+      "name": "DOXA-SURE",
+      "group": "Hosting / AI",
+      "status": "PARTIAL",
+      "priority": 10,
+      "evidence": "GitHub Pages publish completed; isolated DOXA lead intake runs in active WebStart. iKhokha checkout remains disabled and owned-runtime cutover awaits a persistent approved host.",
+      "next": "Complete the one-time R199 iKhokha pack and verified entitlement callback; keep recurring Shield billing gated until supported.",
+      "url": "https://bevanshelton-netizen.github.io/Downloads/doxa-sure/site/"
+    },
+    {
+      "id": "study",
+      "name": "StudyPal",
+      "group": "AI Education",
+      "status": "PLANNED",
+      "priority": 11,
+      "evidence": "No verified production deployment found in the current Vercel inventory.",
+      "next": "Recover the latest source and deliver the first complete curriculum-aware learner workflow."
+    },
+    {
+      "id": "services",
+      "name": "YenzaNow Services Marketplace",
+      "group": "Marketplace",
+      "status": "DEPLOYED",
+      "priority": 12,
+      "evidence": "Vercel production deployment is READY. Provider onboarding, booking, scope-variance and payment workflows are not yet independently acceptance-tested.",
+      "next": "Run provider onboarding, booking, scope-change and payment acceptance tests.",
+      "url": "https://yenzanow.vercel.app"
+    },
+    {
+      "id": "izcode",
+      "name": "IZAKHONO CODE",
+      "group": "Infrastructure",
+      "status": "BUILDING",
+      "priority": 13,
+      "evidence": "Repository and CI/CD foundations exist; integrated editor, pull requests and release workflow are not verified as one working product.",
+      "next": "Complete repository browsing, editor, pull-request, CI/CD and release workflow."
+    },
+    {
+      "id": "freight",
+      "name": "SHELTON FREIGHT GROUP",
+      "group": "Logistics",
+      "status": "BUILDING",
+      "priority": 14,
+      "evidence": "Multi-provider operating model is established. NDALO is excluded; no provider is approved until identity, compliance, capacity and insurance are verified.",
+      "next": "Qualify the first independent provider while SHELTON retains customer ownership, commercial coordination and margins.",
+      "url": "https://shelton-freight.vercel.app"
+    },
+    {
+      "id": "crowne",
+      "name": "CROWNÉ Hair by Netty",
+      "group": "Commerce",
+      "status": "PARTIAL",
+      "priority": 15,
+      "evidence": "Container CI health and payment-guard tests pass. Alpha build is being corrected; no public production route or merchant-authorised checkout is verified.",
+      "next": "Complete isolated Alpha build and deploy to an approved persistent runtime; keep checkout disabled until merchant testing passes."
+    },
+    {
+      "id": "sheltoncad",
+      "name": "SHELTON CAD",
+      "group": "Engineering",
+      "status": "PLANNED",
+      "priority": 16,
+      "evidence": "Engineering OS concept and roadmap exist; no verified production CAD kernel deployment.",
+      "next": "Build geometry and constraint kernel with STEP import/export prototype."
+    },
+    {
+      "id": "sheltonair",
+      "name": "SheltonAIR",
+      "group": "Engineering",
+      "status": "PLANNED",
+      "priority": 17,
+      "evidence": "Investor and engineering concept work exists; no verified production flight system.",
+      "next": "Complete requirements, certification roadmap and engineering work packages."
+    }
+  ]
+}
