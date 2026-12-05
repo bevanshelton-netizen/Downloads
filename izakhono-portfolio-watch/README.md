@@ -43,11 +43,11 @@ Alerts are always retained in the owned SQLite ledger. If `IZA_WATCH_NOTIFY_URL`
 
 Primary intended route:
 
-`NODE01 / ISN-01 -> IZAKHONO Portfolio Watch -> local SQLite -> IZAKHONO NOTIFY NODE -> owner inbox`
+`NODE01 software platform -> IZAKHONO Portfolio Watch -> local SQLite -> IZAKHONO NOTIFY NODE -> owner inbox`
 
 Public exposure is not required. The service binds to `127.0.0.1` by default.
 
-The service has its own internal scheduler, so it does not consume ChatGPT task slots and does not require GitHub Actions or an external cron service to operate. It can also be triggered manually through its authenticated API.
+The service has its own internal scheduler, so it does not consume ChatGPT task slots and does not require GitHub Actions or an external cron service to operate. It can also be triggered manually through its authenticated API. NODE01 is the software platform; a Linux machine or container host is only an optional runtime environment.
 
 ## Run locally
 
@@ -75,7 +75,7 @@ POST /api/run
 Authorization: Bearer <IZA_WATCH_ADMIN_TOKEN>
 ```
 
-## Linux / NODE deployment
+## Optional Linux runtime deployment
 
 ```bash
 cd izakhono-portfolio-watch
