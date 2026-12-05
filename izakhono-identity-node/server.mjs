@@ -123,8 +123,9 @@ async function readJson(req) {
 function requireOrigin(req) {
   const origin = req.headers.origin;
   if (!origin || origin !== PUBLIC_ORIGIN) return false;
-  if (req.headers.host !== originUrl.host) return false;
-  return true;
+  const forwardedHost = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  const forwardedProto = String(req.headers["x-forwarded-proto"] || originUrl.protocol.slice(0, -1)).split(",")[0].trim();
+  return forwardedHost === originUrl.host && forwardedProto === originUrl.protocol.slice(0, -1);
 }
 function adminAllowed(req) {
   return safeEqual(req.headers["x-izakhono-identity-admin"], ADMIN_KEY);
