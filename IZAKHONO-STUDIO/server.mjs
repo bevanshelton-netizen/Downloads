@@ -152,7 +152,7 @@ const server = http.createServer(async (req, res) => {
       catch { return send(res, 400, JSON.stringify({ error: 'INVALID_REQUEST' }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' }); }
       const targetPath = url.pathname.endsWith('/login') ? '/v1/auth/login' : '/v1/auth/logout';
       try {
-        const upstream = await fetch(IDENTITY_BASE_URL.replace(/\\/$/, '') + targetPath, {
+        const upstream = await fetch(IDENTITY_BASE_URL.replace(/\/$/, '') + targetPath, {
           method: 'POST',
           headers: {
             'content-type': 'application/json',
