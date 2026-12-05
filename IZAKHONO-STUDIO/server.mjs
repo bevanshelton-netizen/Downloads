@@ -53,7 +53,7 @@ async function studioSession(req) {
         principal?.audience !== 'izakhono-studio' ||
         typeof principal?.user?.id !== 'string' || !principal.user.id ||
         !Array.isArray(principal.permissions) || !principal.permissions.includes('access')) return null;
-    return { sub: principal.user.id };
+    return { sub: principal.user.id, user: principal.user, permissions: principal.permissions };
   } catch { return null; }
 }
 
@@ -132,6 +132,49 @@ async function serveFile(res, filePath) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+
+    if (req.method === 'GET' && url.pathname === '/api/identity/session') {
+      if (!validIdentityUrl(IDENTITY_BASE_URL)) return send(res, 503, JSON.stringify({ error: 'IDENTITY_NOT_CONFIGURED' }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' });
+      const session = await studioSession(req);
+      if (!session) return send(res, 401, JSON.stringify({ authenticated: false }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' });
+      return send(res, 200, JSON.stringify({ authenticated: true, user: session.user, permissions: session.permissions }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' });
+    }
+
+    if (req.method === 'POST' && ['/api/identity/v1/auth/login', '/api/identity/v1/auth/logout'].includes(url.pathname)) {
+      if (!validIdentityUrl(IDENTITY_BASE_URL)) return send(res, 503, JSON.stringify({ error: 'IDENTITY_NOT_CONFIGURED' }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' });
+      const origin = req.headers.origin;
+      const forwardedProto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim();
+      if (!origin || origin !== forwardedProto + '://' + req.headers.host) {
+        return send(res, 403, JSON.stringify({ error: 'ORIGIN_NOT_ALLOWED' }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' });
+      }
+      let input;
+      try { input = await readRequestJson(req, 16 * 1024); }
+      catch { return send(res, 400, JSON.stringify({ error: 'INVALID_REQUEST' }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' }); }
+      const targetPath = url.pathname.endsWith('/login') ? '/v1/auth/login' : '/v1/auth/logout';
+      try {
+        const upstream = await fetch(IDENTITY_BASE_URL.replace(/\\/$/, '') + targetPath, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'origin': origin,
+            'x-forwarded-host': req.headers.host,
+            'x-forwarded-proto': forwardedProto,
+            ...(req.headers.cookie ? { 'cookie': req.headers.cookie } : {}),
+          },
+          body: JSON.stringify(input),
+          signal: AbortSignal.timeout(5000),
+          redirect: 'error',
+        });
+        const body = await upstream.text();
+        const setCookie = upstream.headers.get('set-cookie');
+        return send(res, upstream.status, body, 'application/json; charset=utf-8', {
+          'cache-control': 'no-store',
+          ...(setCookie ? { 'set-cookie': setCookie } : {}),
+        });
+      } catch {
+        return send(res, 502, JSON.stringify({ error: 'IDENTITY_UNAVAILABLE' }), 'application/json; charset=utf-8', { 'cache-control': 'no-store' });
+      }
+    }
 
     if (req.method === 'POST' && url.pathname === '/api/ai/chat') {
       if (!aiProxyConfigured() || !validGatewayUrl(AI_GATEWAY_URL)) {
