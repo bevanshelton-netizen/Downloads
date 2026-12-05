@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": "CROWNÉ Hair by Netty",
+  "slug": "crowne-hair",
+  "build_context": ".",
+  "dockerfile_path": "crowne-hair/Dockerfile",
+  "container_port": 8080,
+  "health_path": "/api/health",
+  "branch": "main",
+  "alpha": {
+    "preflight": true,
+    "rehearsal": false,
+    "windows_package": false
+  }
+}
