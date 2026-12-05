@@ -30,6 +30,11 @@ for (const project of data.projects) {
 assert.ok(data.projects.some(x => x.name === 'FAISReady'));
 assert.ok(data.projects.some(x => x.name === 'DOXA-SURE'));
 assert.ok(data.projects.some(x => x.name === 'KORA Network'));
+assert.ok(data.projects.some(x => x.name === 'IZAKHONO Command Centre'));
+assert.ok(data.projects.some(x => x.name === 'IZAKHONO Portfolio Watch'));
+const readme = fs.readFileSync(new URL('README.md', root), 'utf8');
+assert.ok(readme.includes('127.0.0.1:18103'), 'owner runtime must remain loopback-only');
+assert.ok(readme.includes('Alpha build success is not a production deployment'), 'deployment boundary must remain explicit');
 assert.ok(!data.projects.some(x => /Ubuntu/i.test(x.name)));
 
 const catalogue = JSON.parse(fs.readFileSync(new URL('../../portfolio/businesses/businesses.json', root), 'utf8'));
