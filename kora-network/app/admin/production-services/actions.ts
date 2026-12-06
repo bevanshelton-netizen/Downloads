@@ -1,0 +1,174 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+
+async function requireAdmin() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (profile?.role !== 'admin') redirect('/');
+  return user.id;
+}
+
+function clean(value: FormDataEntryValue | null, max = 1000) {
+  return String(value ?? '').trim().slice(0,max);
+}
+
+function money(value: FormDataEntryValue | null) {
+  const amount = Number(value ?? 0);
+  if (!Number.isFinite(amount) || amount < 0 || amount > 100000000) throw new Error('Invalid amount.');
+  return Math.round(amount * 100) / 100;
+}
+
+async function audit(admin: ReturnType<typeof createAdminClient>, actor: string, entityType: string, entityId: string, action: string, details: Record<string, unknown> = {}) {
+  await admin.from('production_service_audit_events').insert({
+    actor_user_id: actor, entity_type: entityType, entity_id: entityId, action, details
+  });
+}
+
+export async function createContractor(formData: FormData) {
+  const actor = await requireAdmin();
+  const legalName = clean(formData.get('legal_name'),180);
+  const contactName = clean(formData.get('contact_name'),120);
+  const email = clean(formData.get('email'),180).toLowerCase();
+  const categories = clean(formData.get('service_categories'),500).split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
+  if (!legalName || !contactName || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !categories.length) {
+    redirect('/admin/production-services?error=Complete%20the%20contractor%20name%2C%20contact%2C%20valid%20email%20and%20service%20categories');
+  }
+  const admin = createAdminClient();
+  const { data, error } = await admin.from('production_contractors').insert({
+    legal_name: legalName,
+    trading_name: clean(formData.get('trading_name'),180) || null,
+    entity_type: clean(formData.get('entity_type'),40) || 'individual',
+    contact_name: contactName,
+    email,
+    phone: clean(formData.get('phone'),60) || null,
+    location: clean(formData.get('location'),180) || null,
+    service_categories: categories,
+    portfolio_url: clean(formData.get('portfolio_url'),500) || null,
+    capabilities: clean(formData.get('capabilities'),2000) || null,
+    equipment: clean(formData.get('equipment'),2000) || null,
+    created_by: actor
+  }).select('id').single();
+  if (error || !data) redirect('/admin/production-services?error=' + encodeURIComponent(error?.message ?? 'Could not register contractor'));
+  await audit(admin,actor,'contractor',data.id,'contractor_registered',{status:'pending',service_categories:categories});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice=Contractor%20registered%20for%20verification');
+}
+
+export async function createServiceRequest(formData: FormData) {
+  const actor = await requireAdmin();
+  const platform = clean(formData.get('platform_brand'),20);
+  const requesterType = clean(formData.get('requester_type'),40);
+  const requesterName = clean(formData.get('requester_name'),180);
+  const projectName = clean(formData.get('project_name'),180);
+  const scope = clean(formData.get('scope_description'),4000);
+  const payerType = clean(formData.get('payer_type'),40);
+  const payerName = clean(formData.get('payer_name'),180);
+  if (!['kora','yhvh'].includes(platform) || !['creator','production_partner','direct_client','platform'].includes(requesterType) ||
+      !['creator','production_partner','direct_client','kora','yhvh'].includes(payerType) || !requesterName || !projectName || !scope || !payerName) {
+    redirect('/admin/production-services?error=Complete%20the%20request%20and%20payer%20details');
+  }
+  const admin = createAdminClient();
+  const categories = clean(formData.get('service_categories'),500).split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
+  const { data, error } = await admin.from('production_service_requests').insert({
+    platform_brand:platform, requester_type:requesterType, requester_name:requesterName,
+    requester_organisation:clean(formData.get('requester_organisation'),180) || null,
+    originating_partner:clean(formData.get('originating_partner'),180) || null,
+    end_client_name:clean(formData.get('end_client_name'),180) || null,
+    project_name:projectName, service_categories:categories, scope_description:scope,
+    deliverables:clean(formData.get('deliverables'),3000) || null,
+    location:clean(formData.get('location'),180) || null,
+    estimated_budget:clean(formData.get('estimated_budget'),40) ? money(formData.get('estimated_budget')) : null,
+    payer_type:payerType,payer_name:payerName,status:'submitted',created_by:actor
+  }).select('id,request_number').single();
+  if (error || !data) redirect('/admin/production-services?error=' + encodeURIComponent(error?.message ?? 'Could not create request'));
+  await audit(admin,actor,'request',data.id,'service_request_created',{request_number:data.request_number,platform_brand:platform,requester_type:requesterType,payer_type:payerType});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice=' + encodeURIComponent('Request ' + data.request_number + ' created'));
+}
+
+export async function createWorkOrderQuote(formData: FormData) {
+  const actor = await requireAdmin();
+  const requestId = clean(formData.get('request_id'),80);
+  const contractorId = clean(formData.get('contractor_id'),80);
+  const scope = clean(formData.get('service_scope'),4000);
+  if (!requestId || !contractorId || !scope) redirect('/admin/production-services?error=Choose%20a%20request%2C%20approved%20contractor%20and%20scope');
+  let fee, expenses, coordination, vat, deposit;
+  try {
+    fee=money(formData.get('fee_amount')); expenses=money(formData.get('expenses_amount'));
+    coordination=money(formData.get('coordination_fee')); vat=money(formData.get('vat_amount'));
+    deposit=money(formData.get('deposit_required'));
+  } catch { redirect('/admin/production-services?error=One%20or%20more%20amounts%20are%20invalid'); }
+  if (deposit > fee+expenses+coordination+vat) redirect('/admin/production-services?error=Deposit%20cannot%20exceed%20the%20quoted%20total');
+  const admin=createAdminClient();
+  const [{data:request},{data:contractor}] = await Promise.all([
+    admin.from('production_service_requests').select('id,request_number,payer_type,payer_name,status').eq('id',requestId).maybeSingle(),
+    admin.from('production_contractors').select('id,legal_name,trading_name,status,verification_status').eq('id',contractorId).maybeSingle()
+  ]);
+  if (!request || !contractor || contractor.status!=='approved' || contractor.verification_status!=='verified') {
+    redirect('/admin/production-services?error=Only%20verified%20and%20approved%20contractors%20can%20be%20quoted');
+  }
+  const {data,error}=await admin.from('production_work_orders').insert({
+    request_id:requestId,contractor_id:contractorId,service_scope:scope,
+    deliverables:clean(formData.get('deliverables'),3000) || null,
+    fee_amount:fee,expenses_amount:expenses,coordination_fee:coordination,vat_amount:vat,
+    deposit_required:deposit,payer_type:request.payer_type,payer_name:request.payer_name,
+    payment_terms:clean(formData.get('payment_terms'),1000) || null,
+    intellectual_property_terms:clean(formData.get('ip_terms'),2000) || null,
+    cancellation_terms:clean(formData.get('cancellation_terms'),1500) || null,
+    status:'quoted',created_by:actor
+  }).select('id,work_order_number').single();
+  if(error || !data) redirect('/admin/production-services?error='+encodeURIComponent(error?.message ?? 'Could not create quote'));
+  await admin.from('production_service_requests').update({status:'quoted'}).eq('id',requestId);
+  await audit(admin,actor,'work_order',data.id,'quote_issued',{work_order_number:data.work_order_number,request_number:request.request_number,contractor:contractor.trading_name||contractor.legal_name});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice='+encodeURIComponent('Quote '+data.work_order_number+' issued for approval'));
+}
+
+export async function approveWorkOrderQuote(formData: FormData) {
+  const actor=await requireAdmin();
+  const id=clean(formData.get('work_order_id'),80);
+  const reference=clean(formData.get('approval_reference'),300);
+  if(!id || !reference) redirect('/admin/production-services?error=Written%20approval%20reference%20is%20required');
+  const admin=createAdminClient();
+  const {data,error}=await admin.from('production_work_orders').update({
+    status:'approved',approval_reference:reference,approved_by:actor,approved_at:new Date().toISOString()
+  }).eq('id',id).eq('status','quoted').select('id,request_id,work_order_number').maybeSingle();
+  if(error || !data) redirect('/admin/production-services?error='+encodeURIComponent(error?.message ?? 'Quote not found or no longer awaiting approval'));
+  await admin.from('production_service_requests').update({status:'approved'}).eq('id',data.request_id);
+  await audit(admin,actor,'work_order',data.id,'quote_approved',{work_order_number:data.work_order_number,approval_reference:reference});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice='+encodeURIComponent('Quote approved. Booking remains blocked until the required deposit is verified.'));
+}
+
+export async function recordVerifiedDeposit(formData: FormData) {
+  const actor=await requireAdmin();
+  const id=clean(formData.get('work_order_id'),80);
+  const reference=clean(formData.get('payment_reference'),180);
+  const evidence=clean(formData.get('evidence_reference'),500);
+  let amount;
+  try { amount=money(formData.get('amount')); } catch { redirect('/admin/production-services?error=Invalid%20deposit%20amount'); }
+  if(!id || !reference || amount<=0) redirect('/admin/production-services?error=Deposit%20amount%20and%20payment%20reference%20are%20required');
+  const admin=createAdminClient();
+  const {data:order}=await admin.from('production_work_orders').select('id,request_id,work_order_number,status,deposit_required,total_amount').eq('id',id).maybeSingle();
+  if(!order || !['approved','booked'].includes(order.status)) redirect('/admin/production-services?error=Only%20approved%20quotes%20can%20receive%20a%20deposit');
+  const {error}=await admin.from('production_payment_records').insert({
+    work_order_id:id,entry_type:'deposit',amount,currency:'ZAR',payment_reference:reference,
+    evidence_reference:evidence||null,status:'verified',recorded_by:actor,verified_by:actor,verified_at:new Date().toISOString()
+  });
+  if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
+  const {data:payments}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('entry_type','deposit').eq('status','verified');
+  const total=(payments??[]).reduce((sum,row)=>sum+Number(row.amount),0);
+  if(total>=Number(order.deposit_required)){
+    await admin.from('production_work_orders').update({status:'booked'}).eq('id',id).eq('status','approved');
+    await admin.from('production_service_requests').update({status:'booked'}).eq('id',order.request_id);
+  }
+  await audit(admin,actor,'payment',id,'deposit_verified',{work_order_number:order.work_order_number,amount,verified_deposit_total:total,deposit_required:order.deposit_required});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice='+encodeURIComponent(total>=Number(order.deposit_required)?'Deposit verified; work order booked':'Deposit recorded; remaining deposit still due'));
+}
