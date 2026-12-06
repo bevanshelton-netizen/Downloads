@@ -183,6 +183,32 @@ export async function approveWorkOrderQuote(formData: FormData) {
 
 
 
+
+export async function recordPayerPayment(formData: FormData) {
+  const actor=await requireAdmin();
+  const id=clean(formData.get('work_order_id'),80);
+  const reference=clean(formData.get('payment_reference'),180);
+  const evidence=clean(formData.get('evidence_reference'),500);
+  let amount=0;
+  try { amount=money(formData.get('amount')); } catch { redirect('/admin/production-services?error=Invalid%20customer%20payment%20amount'); }
+  if(!id || !reference || amount<=0) redirect('/admin/production-services?error=Customer%20payment%20amount%20and%20reference%20are%20required');
+  const admin=createAdminClient();
+  const {data:order}=await admin.from('production_work_orders').select('id,work_order_number,status,total_amount').eq('id',id).maybeSingle();
+  if(!order || !['booked','in_progress','delivered','accepted'].includes(order.status)) redirect('/admin/production-services?error=Customer%20payments%20require%20an%20active%20work%20order');
+  const {data:receipts}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('direction','incoming').in('entry_type',['deposit','payment']).eq('status','verified');
+  const received=(receipts??[]).reduce((sum,row)=>sum+Number(row.amount),0);
+  if(received+amount>Number(order.total_amount)) redirect('/admin/production-services?error=Customer%20payment%20would%20exceed%20the%20approved%20work-order%20total');
+  const {error}=await admin.from('production_payment_records').insert({
+    work_order_id:id,direction:'incoming',entry_type:'payment',amount,currency:'ZAR',
+    payment_reference:reference,evidence_reference:evidence||null,status:'verified',
+    recorded_by:actor,verified_by:actor,verified_at:new Date().toISOString()
+  });
+  if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
+  await audit(admin,actor,'work_order',id,'payer_payment_verified',{work_order_number:order.work_order_number,payment_reference:reference,amount,total_received:received+amount,total_amount:order.total_amount});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice='+encodeURIComponent('Customer payment '+reference+' recorded'));
+}
+
 export async function recordContractorInvoice(formData: FormData) {
   const actor=await requireAdmin();
   const id=clean(formData.get('work_order_id'),80);
