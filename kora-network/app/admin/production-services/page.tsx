@@ -15,7 +15,7 @@ export default async function ProductionServicesDesk({ searchParams }: { searchP
   const params=await searchParams;
   const admin=createAdminClient();
   const [{data:contractors},{data:requests},{data:orders}] = await Promise.all([
-    admin.from('production_contractors').select('id,legal_name,trading_name,contact_name,email,service_categories,status,verification_status,verification_reference,insurance_status,tax_status,created_at').order('created_at',{ascending:false}).limit(100),
+    admin.from('production_contractors').select('id,legal_name,trading_name,contact_name,email,service_categories,status,verification_status,verification_reference,agreement_reference,insurance_status,tax_status,created_at').order('created_at',{ascending:false}).limit(100),
     admin.from('production_service_requests').select('id,request_number,platform_brand,requester_type,requester_name,requester_organisation,originating_partner,end_client_name,project_name,scope_description,payer_type,payer_name,status,created_at').order('created_at',{ascending:false}).limit(100),
     admin.from('production_work_orders').select('id,work_order_number,request_id,contractor_id,total_amount,deposit_required,payer_name,status,approval_reference,created_at').order('created_at',{ascending:false}).limit(100)
   ]);
@@ -48,6 +48,7 @@ export default async function ProductionServicesDesk({ searchParams }: { searchP
             <label>Portfolio URL<input name="portfolio_url" type="url" placeholder="https://"/></label>
             <label>Capabilities and experience<textarea name="capabilities" rows={3}/></label>
             <label>Equipment and technical capacity<textarea name="equipment" rows={3}/></label>
+            <label>Indicative rate card / standard rates<textarea name="rate_card_notes" rows={2} placeholder="e.g. camera operator day rate, editing per minute, livestream package"/></label>
             <label>Insurance status<select name="insurance_status"><option value="not_confirmed">Not confirmed</option><option value="provided">Provided</option><option value="not_applicable">Not applicable</option><option value="expired">Expired</option></select></label>
             <label>Tax status<select name="tax_status"><option value="not_confirmed">Not confirmed</option><option value="provided">Provided</option><option value="not_applicable">Not applicable</option><option value="review_required">Review required</option></select></label>
             <button className="primary">Register for verification</button>
