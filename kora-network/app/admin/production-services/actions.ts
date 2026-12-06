@@ -182,6 +182,62 @@ export async function approveWorkOrderQuote(formData: FormData) {
 }
 
 
+
+export async function recordContractorInvoice(formData: FormData) {
+  const actor=await requireAdmin();
+  const id=clean(formData.get('work_order_id'),80);
+  const reference=clean(formData.get('invoice_reference'),180);
+  const evidence=clean(formData.get('evidence_reference'),500);
+  let amount=0;
+  try { amount=money(formData.get('amount')); } catch { redirect('/admin/production-services?error=Invalid%20contractor%20invoice%20amount'); }
+  if(!id || !reference || amount<=0) redirect('/admin/production-services?error=Contractor%20invoice%20amount%20and%20invoice%20reference%20are%20required');
+  const admin=createAdminClient();
+  const {data:order}=await admin.from('production_work_orders').select('id,work_order_number,status,fee_amount,expenses_amount,vat_amount').eq('id',id).maybeSingle();
+  if(!order || !['booked','in_progress','delivered','accepted'].includes(order.status)) redirect('/admin/production-services?error=Contractor%20invoices%20can%20only%20be%20recorded%20against%20active%20work%20orders');
+  const {data:invoices}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('direction','outgoing').eq('entry_type','invoice').eq('status','verified');
+  const invoiced=(invoices??[]).reduce((sum,row)=>sum+Number(row.amount),0);
+  const invoiceCap=Number(order.fee_amount)+Number(order.expenses_amount)+Number(order.vat_amount);
+  if(invoiced+amount>invoiceCap) redirect('/admin/production-services?error=Invoice%20would%20exceed%20the%20approved%20contractor%20fee%2C%20expenses%20and%20tax%20allowance');
+  const {error}=await admin.from('production_payment_records').insert({
+    work_order_id:id,direction:'outgoing',entry_type:'invoice',amount,currency:'ZAR',
+    payment_reference:reference,evidence_reference:evidence||null,status:'verified',
+    recorded_by:actor,verified_by:actor,verified_at:new Date().toISOString()
+  });
+  if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
+  await audit(admin,actor,'work_order',id,'contractor_invoice_verified',{work_order_number:order.work_order_number,invoice_reference:reference,amount});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice='+encodeURIComponent('Contractor invoice '+reference+' recorded and verified'));
+}
+
+export async function recordContractorPayment(formData: FormData) {
+  const actor=await requireAdmin();
+  const id=clean(formData.get('work_order_id'),80);
+  const reference=clean(formData.get('payment_reference'),180);
+  const evidence=clean(formData.get('evidence_reference'),500);
+  let amount=0;
+  try { amount=money(formData.get('amount')); } catch { redirect('/admin/production-services?error=Invalid%20contractor%20payment%20amount'); }
+  if(!id || !reference || amount<=0) redirect('/admin/production-services?error=Contractor%20payment%20amount%20and%20payment%20reference%20are%20required');
+  const admin=createAdminClient();
+  const {data:order}=await admin.from('production_work_orders').select('id,work_order_number,status').eq('id',id).maybeSingle();
+  if(!order || !['booked','in_progress','delivered','accepted'].includes(order.status)) redirect('/admin/production-services?error=Contractor%20payments%20require%20an%20active%20work%20order');
+  const [{data:invoices},{data:payments}]=await Promise.all([
+    admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('direction','outgoing').eq('entry_type','invoice').eq('status','verified'),
+    admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('direction','outgoing').eq('entry_type','payment').eq('status','verified')
+  ]);
+  const invoiceTotal=(invoices??[]).reduce((sum,row)=>sum+Number(row.amount),0);
+  const paidTotal=(payments??[]).reduce((sum,row)=>sum+Number(row.amount),0);
+  if(invoiceTotal<=0 || paidTotal+amount>invoiceTotal) redirect('/admin/production-services?error=Contractor%20payment%20cannot%20exceed%20verified%20invoices%20or%20be%20recorded%20before%20an%20invoice');
+  const {error}=await admin.from('production_payment_records').insert({
+    work_order_id:id,direction:'outgoing',entry_type:'payment',amount,currency:'ZAR',
+    payment_reference:reference,evidence_reference:evidence||null,status:'verified',
+    recorded_by:actor,verified_by:actor,verified_at:new Date().toISOString()
+  });
+  if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
+  await audit(admin,actor,'work_order',id,'contractor_payment_verified',{work_order_number:order.work_order_number,payment_reference:reference,amount,paid_total:paidTotal+amount,invoice_total:invoiceTotal});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice='+encodeURIComponent('Contractor payment '+reference+' recorded'));
+}
+
 export async function updateWorkOrderStatus(formData: FormData) {
   const actor=await requireAdmin();
   const id=clean(formData.get('work_order_id'),80);
@@ -222,7 +278,7 @@ export async function recordVerifiedDeposit(formData: FormData) {
   const alreadyPaid=(existingDeposits??[]).reduce((sum,row)=>sum+Number(row.amount),0);
   if(alreadyPaid+amount>Number(order.total_amount)) redirect('/admin/production-services?error=Deposit%20would%20exceed%20the%20approved%20work%20order%20total');
   const {error}=await admin.from('production_payment_records').insert({
-    work_order_id:id,entry_type:'deposit',amount,currency:'ZAR',payment_reference:reference,
+    work_order_id:id,direction:'incoming',entry_type:'deposit',amount,currency:'ZAR',payment_reference:reference,
     evidence_reference:evidence||null,status:'verified',recorded_by:actor,verified_by:actor,verified_at:new Date().toISOString()
   });
   if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
