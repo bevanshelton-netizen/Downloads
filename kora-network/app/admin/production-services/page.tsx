@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createContractor, createServiceRequest, createWorkOrderQuote, approveWorkOrderQuote, recordVerifiedDeposit } from './actions';
+import { createContractor, reviewContractor, createServiceRequest, createWorkOrderQuote, approveWorkOrderQuote, recordVerifiedDeposit } from './actions';
 
 const money = (value: unknown) => 'R' + Number(value ?? 0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = (value: string | null) => value ? new Date(value).toLocaleDateString('en-ZA') : 'Not set';
@@ -15,7 +15,7 @@ export default async function ProductionServicesDesk({ searchParams }: { searchP
   const params=await searchParams;
   const admin=createAdminClient();
   const [{data:contractors},{data:requests},{data:orders}] = await Promise.all([
-    admin.from('production_contractors').select('id,legal_name,trading_name,contact_name,email,service_categories,status,verification_status,created_at').order('created_at',{ascending:false}).limit(100),
+    admin.from('production_contractors').select('id,legal_name,trading_name,contact_name,email,service_categories,status,verification_status,verification_reference,created_at').order('created_at',{ascending:false}).limit(100),
     admin.from('production_service_requests').select('id,request_number,platform_brand,requester_type,requester_name,requester_organisation,originating_partner,end_client_name,project_name,scope_description,payer_type,payer_name,status,created_at').order('created_at',{ascending:false}).limit(100),
     admin.from('production_work_orders').select('id,work_order_number,request_id,contractor_id,total_amount,deposit_required,payer_name,status,approval_reference,created_at').order('created_at',{ascending:false}).limit(100)
   ]);
@@ -91,7 +91,7 @@ export default async function ProductionServicesDesk({ searchParams }: { searchP
         </form>
         <section className="panel">
           <h2>Contractor register</h2>
-          {(contractors??[]).length ? <div className="tableWrap"><table><thead><tr><th>Contractor</th><th>Services</th><th>Verification</th><th>Status</th><th>Registered</th></tr></thead><tbody>{(contractors??[]).map(c=><tr key={c.id}><td><strong>{c.trading_name||c.legal_name}</strong><br/><small>{c.contact_name} • {c.email}</small></td><td>{c.service_categories.join(', ')}</td><td>{c.verification_status}</td><td>{c.status}</td><td>{date(c.created_at)}</td></tr>)}</tbody></table></div> : <p>No contractors registered yet.</p>}
+          {(contractors??[]).length ? <div className="tableWrap"><table><thead><tr><th>Contractor</th><th>Services</th><th>Verification</th><th>Status</th><th>Registered</th></tr></thead><tbody>{(contractors??[]).map(c=><tr key={c.id}><td><strong>{c.trading_name||c.legal_name}</strong><br/><small>{c.contact_name} • {c.email}</small></td><td>{c.service_categories.join(', ')}</td><td>{c.verification_status}</td><td>{c.status}</td><td><form action={reviewContractor}><input type="hidden" name="contractor_id" value={c.id}/><label>Verification<select name="verification_status" defaultValue={c.verification_status}><option value="pending">Pending</option><option value="in_review">In review</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></label><label>Status<select name="status" defaultValue={c.status}><option value="pending">Pending</option><option value="approved">Approved</option><option value="suspended">Suspended</option><option value="archived">Archived</option></select></label><label>Verification reference<input name="verification_reference" defaultValue={c.verification_reference||''} placeholder="Document / check reference"/></label><button className="secondary">Save review</button></form></td><td>{date(c.created_at)}</td></tr>)}</tbody></table></div> : <p>No contractors registered yet.</p>}
         </section>
         <section className="panel">
           <h2>Service requests</h2>
