@@ -36,7 +36,7 @@ export async function createContractor(formData: FormData) {
   const contactName = clean(formData.get('contact_name'),120);
   const email = clean(formData.get('email'),180).toLowerCase();
   const categories = clean(formData.get('service_categories'),500).split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
-  if (!legalName || !contactName || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !categories.length) {
+  if (!legalName || !contactName || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || !categories.length) {
     redirect('/admin/production-services?error=Complete%20the%20contractor%20name%2C%20contact%2C%20valid%20email%20and%20service%20categories');
   }
   const admin = createAdminClient();
@@ -58,6 +58,30 @@ export async function createContractor(formData: FormData) {
   await audit(admin,actor,'contractor',data.id,'contractor_registered',{status:'pending',service_categories:categories});
   revalidatePath('/admin/production-services');
   redirect('/admin/production-services?notice=Contractor%20registered%20for%20verification');
+}
+
+
+export async function reviewContractor(formData: FormData) {
+  const actor=await requireAdmin();
+  const id=clean(formData.get('contractor_id'),80);
+  const status=clean(formData.get('status'),30);
+  const verification=clean(formData.get('verification_status'),30);
+  const reference=clean(formData.get('verification_reference'),500);
+  if(!id || !['pending','approved','suspended','archived'].includes(status) ||
+     !['pending','in_review','verified','rejected'].includes(verification)) {
+    redirect('/admin/production-services?error=Invalid%20contractor%20review');
+  }
+  if(status==='approved' && (verification!=='verified' || !reference)) {
+    redirect('/admin/production-services?error=Approval%20requires%20verified%20checks%20and%20a%20verification%20reference');
+  }
+  const admin=createAdminClient();
+  const {error}=await admin.from('production_contractors').update({
+    status,verification_status:verification,verification_reference:reference||null
+  }).eq('id',id);
+  if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
+  await audit(admin,actor,'contractor',id,'contractor_reviewed',{status,verification_status:verification,verification_reference:reference});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice=Contractor%20review%20saved');
 }
 
 export async function createServiceRequest(formData: FormData) {
@@ -136,14 +160,17 @@ export async function approveWorkOrderQuote(formData: FormData) {
   const reference=clean(formData.get('approval_reference'),300);
   if(!id || !reference) redirect('/admin/production-services?error=Written%20approval%20reference%20is%20required');
   const admin=createAdminClient();
+  const {data:quote}=await admin.from('production_work_orders').select('id,request_id,work_order_number,deposit_required').eq('id',id).eq('status','quoted').maybeSingle();
+  if(!quote) redirect('/admin/production-services?error=Quote%20not%20found%20or%20no%20longer%20awaiting%20approval');
+  const nextStatus=Number(quote.deposit_required)===0?'booked':'approved';
   const {data,error}=await admin.from('production_work_orders').update({
-    status:'approved',approval_reference:reference,approved_by:actor,approved_at:new Date().toISOString()
+    status:nextStatus,approval_reference:reference,approved_by:actor,approved_at:new Date().toISOString()
   }).eq('id',id).eq('status','quoted').select('id,request_id,work_order_number').maybeSingle();
-  if(error || !data) redirect('/admin/production-services?error='+encodeURIComponent(error?.message ?? 'Quote not found or no longer awaiting approval'));
-  await admin.from('production_service_requests').update({status:'approved'}).eq('id',data.request_id);
-  await audit(admin,actor,'work_order',data.id,'quote_approved',{work_order_number:data.work_order_number,approval_reference:reference});
+  if(error || !data) redirect('/admin/production-services?error='+encodeURIComponent(error?.message ?? 'Quote approval failed'));
+  await admin.from('production_service_requests').update({status:nextStatus}).eq('id',data.request_id);
+  await audit(admin,actor,'work_order',data.id,'quote_approved',{work_order_number:data.work_order_number,approval_reference:reference,next_status:nextStatus});
   revalidatePath('/admin/production-services');
-  redirect('/admin/production-services?notice='+encodeURIComponent('Quote approved. Booking remains blocked until the required deposit is verified.'));
+  redirect('/admin/production-services?notice='+encodeURIComponent(nextStatus==='booked'?'Quote approved; no deposit was required, so the work order is booked':'Quote approved. Booking remains blocked until the required deposit is verified.'));
 }
 
 export async function recordVerifiedDeposit(formData: FormData) {
@@ -151,7 +178,7 @@ export async function recordVerifiedDeposit(formData: FormData) {
   const id=clean(formData.get('work_order_id'),80);
   const reference=clean(formData.get('payment_reference'),180);
   const evidence=clean(formData.get('evidence_reference'),500);
-  let amount;
+  let amount=0;
   try { amount=money(formData.get('amount')); } catch { redirect('/admin/production-services?error=Invalid%20deposit%20amount'); }
   if(!id || !reference || amount<=0) redirect('/admin/production-services?error=Deposit%20amount%20and%20payment%20reference%20are%20required');
   const admin=createAdminClient();
