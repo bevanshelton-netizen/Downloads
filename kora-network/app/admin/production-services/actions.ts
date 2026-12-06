@@ -52,6 +52,8 @@ export async function createContractor(formData: FormData) {
     portfolio_url: clean(formData.get('portfolio_url'),500) || null,
     capabilities: clean(formData.get('capabilities'),2000) || null,
     equipment: clean(formData.get('equipment'),2000) || null,
+    insurance_status: clean(formData.get('insurance_status'),40) || 'not_confirmed',
+    tax_status: clean(formData.get('tax_status'),40) || 'not_confirmed',
     created_by: actor
   }).select('id').single();
   if (error || !data) redirect('/admin/production-services?error=' + encodeURIComponent(error?.message ?? 'Could not register contractor'));
@@ -67,6 +69,8 @@ export async function reviewContractor(formData: FormData) {
   const status=clean(formData.get('status'),30);
   const verification=clean(formData.get('verification_status'),30);
   const reference=clean(formData.get('verification_reference'),500);
+  const insurance=clean(formData.get('insurance_status'),40) || 'not_confirmed';
+  const tax=clean(formData.get('tax_status'),40) || 'not_confirmed';
   if(!id || !['pending','approved','suspended','archived'].includes(status) ||
      !['pending','in_review','verified','rejected'].includes(verification)) {
     redirect('/admin/production-services?error=Invalid%20contractor%20review');
@@ -76,7 +80,8 @@ export async function reviewContractor(formData: FormData) {
   }
   const admin=createAdminClient();
   const {error}=await admin.from('production_contractors').update({
-    status,verification_status:verification,verification_reference:reference||null
+    status,verification_status:verification,verification_reference:reference||null,
+    insurance_status:insurance,tax_status:tax
   }).eq('id',id);
   if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
   await audit(admin,actor,'contractor',id,'contractor_reviewed',{status,verification_status:verification,verification_reference:reference});
@@ -184,6 +189,9 @@ export async function recordVerifiedDeposit(formData: FormData) {
   const admin=createAdminClient();
   const {data:order}=await admin.from('production_work_orders').select('id,request_id,work_order_number,status,deposit_required,total_amount').eq('id',id).maybeSingle();
   if(!order || !['approved','booked'].includes(order.status)) redirect('/admin/production-services?error=Only%20approved%20quotes%20can%20receive%20a%20deposit');
+  const {data:existingDeposits}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('entry_type','deposit').eq('status','verified');
+  const alreadyPaid=(existingDeposits??[]).reduce((sum,row)=>sum+Number(row.amount),0);
+  if(alreadyPaid+amount>Number(order.total_amount)) redirect('/admin/production-services?error=Deposit%20would%20exceed%20the%20approved%20work%20order%20total');
   const {error}=await admin.from('production_payment_records').insert({
     work_order_id:id,entry_type:'deposit',amount,currency:'ZAR',payment_reference:reference,
     evidence_reference:evidence||null,status:'verified',recorded_by:actor,verified_by:actor,verified_at:new Date().toISOString()
