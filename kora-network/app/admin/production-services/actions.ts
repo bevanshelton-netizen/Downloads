@@ -87,7 +87,7 @@ export async function reviewContractor(formData: FormData) {
     insurance_status:insurance,tax_status:tax
   }).eq('id',id);
   if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
-  await audit(admin,actor,'contractor',id,'contractor_reviewed',{status,verification_status:verification,verification_reference:reference});
+  await audit(admin,actor,'contractor',id,'contractor_reviewed',{status,verification_status:verification,verification_reference:reference,agreement_reference:agreementReference,insurance_status:insurance,tax_status:tax});
   revalidatePath('/admin/production-services');
   redirect('/admin/production-services?notice=Contractor%20review%20saved');
 }
@@ -191,7 +191,7 @@ export async function recordVerifiedDeposit(formData: FormData) {
   if(!id || !reference || amount<=0) redirect('/admin/production-services?error=Deposit%20amount%20and%20payment%20reference%20are%20required');
   const admin=createAdminClient();
   const {data:order}=await admin.from('production_work_orders').select('id,request_id,work_order_number,status,deposit_required,total_amount').eq('id',id).maybeSingle();
-  if(!order || !['approved','booked'].includes(order.status)) redirect('/admin/production-services?error=Only%20approved%20quotes%20can%20receive%20a%20deposit');
+  if(!order || order.status!=='approved') redirect('/admin/production-services?error=Only%20approved%20and%20not-yet-booked%20quotes%20can%20receive%20a%20deposit');
   const {data:existingDeposits}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('entry_type','deposit').eq('status','verified');
   const alreadyPaid=(existingDeposits??[]).reduce((sum,row)=>sum+Number(row.amount),0);
   if(alreadyPaid+amount>Number(order.total_amount)) redirect('/admin/production-services?error=Deposit%20would%20exceed%20the%20approved%20work%20order%20total');
