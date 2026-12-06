@@ -1,0 +1,116 @@
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { createContractor, createServiceRequest, createWorkOrderQuote, approveWorkOrderQuote, recordVerifiedDeposit } from './actions';
+
+const money = (value: unknown) => 'R' + Number(value ?? 0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const date = (value: string | null) => value ? new Date(value).toLocaleDateString('en-ZA') : 'Not set';
+
+export default async function ProductionServicesDesk({ searchParams }: { searchParams: Promise<{error?:string;notice?:string}> }) {
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user) redirect('/login');
+  const {data:profile}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
+  if(profile?.role!=='admin') redirect('/');
+  const params=await searchParams;
+  const admin=createAdminClient();
+  const [{data:contractors},{data:requests},{data:orders}] = await Promise.all([
+    admin.from('production_contractors').select('id,legal_name,trading_name,contact_name,email,service_categories,status,verification_status,created_at').order('created_at',{ascending:false}).limit(100),
+    admin.from('production_service_requests').select('id,request_number,platform_brand,requester_type,requester_name,requester_organisation,originating_partner,end_client_name,project_name,scope_description,payer_type,payer_name,status,created_at').order('created_at',{ascending:false}).limit(100),
+    admin.from('production_work_orders').select('id,work_order_number,request_id,contractor_id,total_amount,deposit_required,payer_name,status,approval_reference,created_at').order('created_at',{ascending:false}).limit(100)
+  ]);
+  const approved=(contractors??[]).filter(c=>c.status==='approved'&&c.verification_status==='verified');
+  const requestById=new Map((requests??[]).map(r=>[r.id,r]));
+  const contractorById=new Map((contractors??[]).map(c=>[c.id,c]));
+  return (
+    <main>
+      <section className="subHero"><div className="eyebrow">KORA + YHVH OPERATIONS</div><h1>Production Services Desk</h1><p>One approved contractor network. Separate creator, production-partner and direct-client engagements. Every quote has a named payer and written approval trail.</p></section>
+      <section className="dashMain">
+        {params.error ? <div className="panel"><strong>{params.error}</strong></div> : null}
+        {params.notice ? <div className="panel"><strong>{params.notice}</strong></div> : null}
+        <div className="grid three">
+          <article className="panel"><span className="eyebrow">CONTRACTORS</span><h2>{(contractors??[]).length}</h2><p>Registered contractors</p><small>{approved.length} verified and approved for quoting</small></article>
+          <article className="panel"><span className="eyebrow">SERVICE REQUESTS</span><h2>{(requests??[]).length}</h2><p>Creator, partner and client requests</p></article>
+          <article className="panel"><span className="eyebrow">WORK ORDERS</span><h2>{(orders??[]).length}</h2><p>Quotes, approvals and bookings</p></article>
+        </div>
+        <div className="grid two">
+          <form action={createContractor} className="panel formPanel">
+            <h2>Register contractor</h2>
+            <p>New contractors remain pending until identity, capacity, rates and relevant compliance are checked.</p>
+            <label>Legal name<input name="legal_name" required maxLength={180}/></label>
+            <label>Trading name<input name="trading_name" maxLength={180}/></label>
+            <label>Entity type<select name="entity_type"><option value="individual">Individual</option><option value="company">Company</option><option value="close_corporation">Close corporation</option><option value="other">Other</option></select></label>
+            <label>Contact person<input name="contact_name" required maxLength={120}/></label>
+            <label>Email<input name="email" type="email" required maxLength={180}/></label>
+            <label>Phone<input name="phone" maxLength={60}/></label>
+            <label>Location<input name="location" maxLength={180}/></label>
+            <label>Service categories (comma separated)<input name="service_categories" placeholder="Videography, editing, sound, lighting" required/></label>
+            <label>Portfolio URL<input name="portfolio_url" type="url" placeholder="https://"/></label>
+            <label>Capabilities and experience<textarea name="capabilities" rows={3}/></label>
+            <label>Equipment and technical capacity<textarea name="equipment" rows={3}/></label>
+            <button className="primary">Register for verification</button>
+          </form>
+          <form action={createServiceRequest} className="panel formPanel">
+            <h2>Create service request</h2>
+            <p>Every request is assigned to one payer before a quotation can be issued.</p>
+            <label>Platform<select name="platform_brand"><option value="kora">KORA</option><option value="yhvh">YHVH Gospel TV</option></select></label>
+            <label>Requester category<select name="requester_type"><option value="creator">Creator</option><option value="production_partner">Production partner</option><option value="direct_client">Direct client</option><option value="platform">KORA/YHVH platform</option></select></label>
+            <label>Requester name<input name="requester_name" required/></label>
+            <label>Requester organisation<input name="requester_organisation"/></label>
+            <label>Originating production partner<input name="originating_partner" placeholder="Diamond Eye / Ethos / Other"/></label>
+            <label>End client<input name="end_client_name"/></label>
+            <label>Project name<input name="project_name" required/></label>
+            <label>Service categories<input name="service_categories" placeholder="Camera, editing, livestream"/></label>
+            <label>Scope of work<textarea name="scope_description" rows={4} required/></label>
+            <label>Deliverables<textarea name="deliverables" rows={2}/></label>
+            <label>Location<input name="location"/></label>
+            <label>Estimated budget (ZAR)<input name="estimated_budget" type="number" min="0" step="0.01"/></label>
+            <label>Responsible payer type<select name="payer_type"><option value="creator">Creator</option><option value="production_partner">Production partner</option><option value="direct_client">Direct client</option><option value="kora">KORA</option><option value="yhvh">YHVH Gospel TV</option></select></label>
+            <label>Responsible payer legal/trading name<input name="payer_name" required/></label>
+            <button className="primary">Create service request</button>
+          </form>
+        </div>
+        <form action={createWorkOrderQuote} className="panel formPanel">
+          <h2>Issue contractor quotation</h2>
+          <p>Only verified, approved contractors can be quoted. Issuing a quote does not authorise work to start.</p>
+          <label>Service request<select name="request_id" required><option value="">Choose request</option>{(requests??[]).filter(r=>!['cancelled','accepted'].includes(r.status)).map(r=><option key={r.id} value={r.id}>{r.request_number} • {r.project_name} • {r.payer_name}</option>)}</select></label>
+          <label>Approved contractor<select name="contractor_id" required><option value="">Choose contractor</option>{approved.map(c=><option key={c.id} value={c.id}>{c.trading_name||c.legal_name} — {c.service_categories.join(', ')}</option>)}</select></label>
+          <label>Service scope<textarea name="service_scope" rows={3} required/></label>
+          <label>Deliverables<textarea name="deliverables" rows={2}/></label>
+          <div className="grid three">
+            <label>Contractor fee (ZAR)<input name="fee_amount" type="number" min="0" step="0.01" required defaultValue="0"/></label>
+            <label>Approved expenses (ZAR)<input name="expenses_amount" type="number" min="0" step="0.01" defaultValue="0"/></label>
+            <label>Coordination fee (ZAR)<input name="coordination_fee" type="number" min="0" step="0.01" defaultValue="0"/></label>
+            <label>VAT (ZAR)<input name="vat_amount" type="number" min="0" step="0.01" defaultValue="0"/></label>
+            <label>Deposit required (ZAR)<input name="deposit_required" type="number" min="0" step="0.01" defaultValue="0"/></label>
+          </div>
+          <label>Payment terms<input name="payment_terms" placeholder="e.g. deposit before booking; balance on acceptance"/></label>
+          <label>IP and content rights<textarea name="ip_terms" rows={2}/></label>
+          <label>Cancellation terms<textarea name="cancellation_terms" rows={2}/></label>
+          <button className="primary">Issue quotation for written approval</button>
+        </form>
+        <section className="panel">
+          <h2>Contractor register</h2>
+          {(contractors??[]).length ? <div className="tableWrap"><table><thead><tr><th>Contractor</th><th>Services</th><th>Verification</th><th>Status</th><th>Registered</th></tr></thead><tbody>{(contractors??[]).map(c=><tr key={c.id}><td><strong>{c.trading_name||c.legal_name}</strong><br/><small>{c.contact_name} • {c.email}</small></td><td>{c.service_categories.join(', ')}</td><td>{c.verification_status}</td><td>{c.status}</td><td>{date(c.created_at)}</td></tr>)}</tbody></table></div> : <p>No contractors registered yet.</p>}
+        </section>
+        <section className="panel">
+          <h2>Service requests</h2>
+          {(requests??[]).length ? <div className="tableWrap"><table><thead><tr><th>Reference / project</th><th>Platform / requester</th><th>Origin / end client</th><th>Payer</th><th>Status</th></tr></thead><tbody>{(requests??[]).map(r=><tr key={r.id}><td><strong>{r.request_number}</strong><br/>{r.project_name}<br/><small>{r.scope_description}</small></td><td>{r.platform_brand.toUpperCase()} / {r.requester_type}<br/>{r.requester_name}</td><td>{r.originating_partner||'Direct'}<br/>{r.end_client_name||'Not specified'}</td><td>{r.payer_type}<br/>{r.payer_name}</td><td>{r.status}</td></tr>)}</tbody></table></div> : <p>No service requests yet.</p>}
+        </section>
+        <section className="panel">
+          <h2>Quotes and work orders</h2>
+          {(orders??[]).length ? (orders??[]).map(o=>{
+            const request=requestById.get(o.request_id);
+            const contractor=contractorById.get(o.contractor_id);
+            return <article className="moderationItem" key={o.id}>
+              <div><strong>{o.work_order_number}</strong><p>{request?.project_name||'Project'} • {contractor?.trading_name||contractor?.legal_name||'Contractor'}</p><p>{money(o.total_amount)} total • deposit {money(o.deposit_required)} • payer {o.payer_name}</p><small>Status: {o.status}</small></div>
+              {o.status==='quoted' ? <form action={approveWorkOrderQuote}><input type="hidden" name="work_order_id" value={o.id}/><label>Written approval reference<input name="approval_reference" required placeholder="Signed quote / email reference"/></label><button className="primary">Record written approval</button></form> : null}
+              {o.status==='approved'||o.status==='booked' ? <form action={recordVerifiedDeposit}><input type="hidden" name="work_order_id" value={o.id}/><label>Verified deposit amount<input name="amount" type="number" min="0.01" step="0.01" required/></label><label>Payment reference<input name="payment_reference" required/></label><label>Evidence reference<input name="evidence_reference" placeholder="Receipt / bank reference"/></label><button className="primary">Record verified deposit</button></form> : null}
+            </article>;
+          }) : <p>No quotes or work orders yet.</p>}
+        </section>
+        <p><small>Internal control only. Contractor onboarding, verification, quotes, payer acceptance and deposit reconciliation must be completed before production is booked. This screen does not process payments and does not alter creator 90/10 revenue allocation or production-partner commissions.</small></p>
+      </section>
+    </main>
+  );
+}
