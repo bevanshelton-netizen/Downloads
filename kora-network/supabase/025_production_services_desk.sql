@@ -190,10 +190,6 @@ grant select on public.production_service_audit_events to authenticated;
 grant all on public.production_contractors,public.production_service_requests,public.production_work_orders,public.production_payment_records,public.production_service_audit_events to service_role;
 grant usage,select on sequence public.production_service_audit_events_id_seq to service_role;
 
-insert into public.platform_release_events(actor_id,event_type,note)
-select auth.uid(),'production_services_desk_schema_installed','Production Services Desk v1 schema installed; contractor payments remain separately verified.'
-where to_regclass('public.platform_release_events') is not null;
-
 update public.platform_release_state
 set schema_version=greatest(schema_version,25),updated_at=now()
 where singleton=true;
