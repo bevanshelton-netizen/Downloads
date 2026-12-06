@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createContractor, reviewContractor, createServiceRequest, createWorkOrderQuote, approveWorkOrderQuote, recordVerifiedDeposit } from './actions';
+import { createContractor, reviewContractor, createServiceRequest, createWorkOrderQuote, approveWorkOrderQuote, updateWorkOrderStatus, recordVerifiedDeposit } from './actions';
 
 const money = (value: unknown) => 'R' + Number(value ?? 0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = (value: string | null) => value ? new Date(value).toLocaleDateString('en-ZA') : 'Not set';
@@ -17,7 +17,7 @@ export default async function ProductionServicesDesk({ searchParams }: { searchP
   const [{data:contractors},{data:requests},{data:orders}] = await Promise.all([
     admin.from('production_contractors').select('id,legal_name,trading_name,contact_name,email,service_categories,status,verification_status,verification_reference,agreement_reference,insurance_status,tax_status,created_at').order('created_at',{ascending:false}).limit(100),
     admin.from('production_service_requests').select('id,request_number,platform_brand,requester_type,requester_name,requester_organisation,originating_partner,end_client_name,project_name,scope_description,payer_type,payer_name,status,created_at').order('created_at',{ascending:false}).limit(100),
-    admin.from('production_work_orders').select('id,work_order_number,request_id,contractor_id,total_amount,deposit_required,payer_name,status,approval_reference,created_at').order('created_at',{ascending:false}).limit(100)
+    admin.from('production_work_orders').select('id,work_order_number,request_id,contractor_id,total_amount,deposit_required,payer_name,status,approval_reference,status_reference,created_at').order('created_at',{ascending:false}).limit(100)
   ]);
   const approved=(contractors??[]).filter(c=>c.status==='approved'&&c.verification_status==='verified');
   const requestById=new Map((requests??[]).map(r=>[r.id,r]));
@@ -108,6 +108,7 @@ export default async function ProductionServicesDesk({ searchParams }: { searchP
             return <article className="moderationItem" key={o.id}>
               <div><strong>{o.work_order_number}</strong><p>{request?.project_name||'Project'} • {contractor?.trading_name||contractor?.legal_name||'Contractor'}</p><p>{money(o.total_amount)} total • deposit {money(o.deposit_required)} • payer {o.payer_name}</p><small>Status: {o.status}</small></div>
               {o.status==='quoted' ? <form action={approveWorkOrderQuote}><input type="hidden" name="work_order_id" value={o.id}/><label>Written approval reference<input name="approval_reference" required placeholder="Signed quote / email reference"/></label><button className="primary">Record written approval</button></form> : null}
+              {(['approved','booked','in_progress','delivered','disputed'].includes(o.status)) ? <form action={updateWorkOrderStatus}><input type="hidden" name="work_order_id" value={o.id}/><label>Next status<select name="next_status" required>{(o.status==='approved'?['cancelled','disputed']:o.status==='booked'?['in_progress','cancelled','disputed']:o.status==='in_progress'?['delivered','cancelled','disputed']:o.status==='delivered'?['accepted','disputed']:['in_progress','cancelled','accepted']).map(s=><option key={s} value={s}>{s}</option>)}</select></label><label>Delivery / acceptance / cancellation reference<input name="status_reference" required placeholder="Client sign-off / delivery reference"/></label><button className="secondary">Update work-order status</button></form> : null}
               {o.status==='approved' ? <form action={recordVerifiedDeposit}><input type="hidden" name="work_order_id" value={o.id}/><label>Verified deposit amount<input name="amount" type="number" min="0.01" step="0.01" required/></label><label>Payment reference<input name="payment_reference" required/></label><label>Evidence reference<input name="evidence_reference" placeholder="Receipt / bank reference"/></label><button className="primary">Record verified deposit</button></form> : null}
             </article>;
           }) : <p>No quotes or work orders yet.</p>}
