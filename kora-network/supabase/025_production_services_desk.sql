@@ -136,7 +136,7 @@ create index if not exists production_service_audit_entity_idx
   on public.production_service_audit_events(entity_type,entity_id,created_at desc);
 
 create or replace function public.kora_production_touch_updated_at()
-returns trigger language plpgsql set search_path=public,pg_temp as $$
+returns trigger language plpgsql set search_path=pg_catalog,pg_temp as $$
 begin
   new.updated_at=now();
   return new;
