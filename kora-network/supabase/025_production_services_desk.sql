@@ -87,6 +87,7 @@ create table if not exists public.production_work_orders (
   cancellation_terms text,
   status text not null default 'quoted' check (status in ('draft','quoted','approved','booked','in_progress','delivered','accepted','cancelled','disputed')),
   approval_reference text,
+  status_reference text,
   approved_by uuid references public.profiles(id) on delete set null,
   approved_at timestamptz,
   created_by uuid references public.profiles(id) on delete set null,
