@@ -195,18 +195,18 @@ export async function recordVerifiedDeposit(formData: FormData) {
   const {data:existingDeposits}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('entry_type','deposit').eq('status','verified');
   const alreadyPaid=(existingDeposits??[]).reduce((sum,row)=>sum+Number(row.amount),0);
   if(alreadyPaid+amount>Number(order.total_amount)) redirect('/admin/production-services?error=Deposit%20would%20exceed%20the%20approved%20work%20order%20total');
-  const {data:payment,error}=await admin.from('production_payment_records').insert({
+  const {error}=await admin.from('production_payment_records').insert({
     work_order_id:id,entry_type:'deposit',amount,currency:'ZAR',payment_reference:reference,
     evidence_reference:evidence||null,status:'verified',recorded_by:actor,verified_by:actor,verified_at:new Date().toISOString()
   });
-  if(error || !payment) redirect('/admin/production-services?error='+encodeURIComponent(error?.message ?? 'Deposit record failed'));
+  if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
   const {data:payments}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('entry_type','deposit').eq('status','verified');
   const total=(payments??[]).reduce((sum,row)=>sum+Number(row.amount),0);
   if(total>=Number(order.deposit_required)){
     await admin.from('production_work_orders').update({status:'booked'}).eq('id',id).eq('status','approved');
     await admin.from('production_service_requests').update({status:'booked'}).eq('id',order.request_id);
   }
-  await audit(admin,actor,'payment',payment.id,'deposit_verified',{work_order_number:order.work_order_number,amount,verified_deposit_total:total,deposit_required:order.deposit_required});
+  await audit(admin,actor,'work_order',id,'deposit_verified',{work_order_number:order.work_order_number,amount,verified_deposit_total:total,deposit_required:order.deposit_required});
   revalidatePath('/admin/production-services');
   redirect('/admin/production-services?notice='+encodeURIComponent(total>=Number(order.deposit_required)?'Deposit verified; work order booked':'Deposit recorded; remaining deposit still due'));
 }
