@@ -17,6 +17,7 @@ create table if not exists public.production_contractors (
   rate_card jsonb not null default '{}'::jsonb check (jsonb_typeof(rate_card)='object'),
   insurance_status text not null default 'not_confirmed' check (insurance_status in ('not_confirmed','provided','not_applicable','expired')),
   tax_status text not null default 'not_confirmed' check (tax_status in ('not_confirmed','provided','not_applicable','review_required')),
+  verification_reference text,
   verification_status text not null default 'pending' check (verification_status in ('pending','in_review','verified','rejected')),
   status text not null default 'pending' check (status in ('pending','approved','suspended','archived')),
   internal_notes text,
@@ -112,6 +113,7 @@ create table if not exists public.production_payment_records (
   verified_by uuid references public.profiles(id) on delete set null,
   verified_at timestamptz,
   created_at timestamptz not null default now(),
+  unique(work_order_id,payment_reference),
   check (status<>'verified' or (verified_by is not null and verified_at is not null))
 );
 
