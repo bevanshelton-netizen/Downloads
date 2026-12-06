@@ -21,6 +21,7 @@ export default async function AdminHub() {
         <article className="panel"><h3>Creator acquisition</h3><p>Review filmmakers and issue transparent creator deal offers.</p><Link className="primary" href="/admin/creators">Open creator queue</Link></article>
         <article className="panel"><h3>Advertising review</h3><p>Review campaign media and destination links before any creative can be served.</p><Link className="primary" href="/admin/ads">Open ad review</Link></article>
         {profile.role === 'admin' ? <>
+          <article className="panel"><h3>Production Services Desk</h3><p>Manage approved contractors, separate creator/partner/client requests, quotations, payer approvals and verified deposits.</p><Link className="primary" href="/admin/production-services">Open production services</Link></article>
           <article className="panel"><h3>Launch control</h3><p>Run the final production preflight and control public release switches.</p><Link className="primary" href="/admin/launch">Open launch control</Link></article>
           <article className="panel"><h3>Commercial operations</h3><p>Confirm cleared advertiser money and create funded reward pools.</p><Link className="primary" href="/admin/campaigns">Open campaigns</Link></article>
           <article className="panel"><h3>Creator revenue</h3><p>Allocate reconciled eligible revenue using each creator's accepted deal.</p><Link className="primary" href="/admin/revenue">Open revenue control</Link></article>
