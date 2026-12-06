@@ -52,6 +52,7 @@ export async function createContractor(formData: FormData) {
     portfolio_url: clean(formData.get('portfolio_url'),500) || null,
     capabilities: clean(formData.get('capabilities'),2000) || null,
     equipment: clean(formData.get('equipment'),2000) || null,
+    rate_card: clean(formData.get('rate_card_notes'),1500) ? { notes: clean(formData.get('rate_card_notes'),1500) } : {},
     insurance_status: clean(formData.get('insurance_status'),40) || 'not_confirmed',
     tax_status: clean(formData.get('tax_status'),40) || 'not_confirmed',
     created_by: actor
@@ -69,18 +70,20 @@ export async function reviewContractor(formData: FormData) {
   const status=clean(formData.get('status'),30);
   const verification=clean(formData.get('verification_status'),30);
   const reference=clean(formData.get('verification_reference'),500);
+  const agreementReference=clean(formData.get('agreement_reference'),500);
   const insurance=clean(formData.get('insurance_status'),40) || 'not_confirmed';
   const tax=clean(formData.get('tax_status'),40) || 'not_confirmed';
   if(!id || !['pending','approved','suspended','archived'].includes(status) ||
      !['pending','in_review','verified','rejected'].includes(verification)) {
     redirect('/admin/production-services?error=Invalid%20contractor%20review');
   }
-  if(status==='approved' && (verification!=='verified' || !reference)) {
-    redirect('/admin/production-services?error=Approval%20requires%20verified%20checks%20and%20a%20verification%20reference');
+  if(status==='approved' && (verification!=='verified' || !reference || !agreementReference)) {
+    redirect('/admin/production-services?error=Approval%20requires%20verified%20checks%2C%20a%20verification%20reference%20and%20a%20signed%20contractor%20agreement');
   }
   const admin=createAdminClient();
   const {error}=await admin.from('production_contractors').update({
     status,verification_status:verification,verification_reference:reference||null,
+    agreement_reference:agreementReference||null,agreement_signed_at:agreementReference?new Date().toISOString():null,
     insurance_status:insurance,tax_status:tax
   }).eq('id',id);
   if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
@@ -192,18 +195,18 @@ export async function recordVerifiedDeposit(formData: FormData) {
   const {data:existingDeposits}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('entry_type','deposit').eq('status','verified');
   const alreadyPaid=(existingDeposits??[]).reduce((sum,row)=>sum+Number(row.amount),0);
   if(alreadyPaid+amount>Number(order.total_amount)) redirect('/admin/production-services?error=Deposit%20would%20exceed%20the%20approved%20work%20order%20total');
-  const {error}=await admin.from('production_payment_records').insert({
+  const {data:payment,error}=await admin.from('production_payment_records').insert({
     work_order_id:id,entry_type:'deposit',amount,currency:'ZAR',payment_reference:reference,
     evidence_reference:evidence||null,status:'verified',recorded_by:actor,verified_by:actor,verified_at:new Date().toISOString()
   });
-  if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
+  if(error || !payment) redirect('/admin/production-services?error='+encodeURIComponent(error?.message ?? 'Deposit record failed'));
   const {data:payments}=await admin.from('production_payment_records').select('amount').eq('work_order_id',id).eq('entry_type','deposit').eq('status','verified');
   const total=(payments??[]).reduce((sum,row)=>sum+Number(row.amount),0);
   if(total>=Number(order.deposit_required)){
     await admin.from('production_work_orders').update({status:'booked'}).eq('id',id).eq('status','approved');
     await admin.from('production_service_requests').update({status:'booked'}).eq('id',order.request_id);
   }
-  await audit(admin,actor,'payment',id,'deposit_verified',{work_order_number:order.work_order_number,amount,verified_deposit_total:total,deposit_required:order.deposit_required});
+  await audit(admin,actor,'payment',payment.id,'deposit_verified',{work_order_number:order.work_order_number,amount,verified_deposit_total:total,deposit_required:order.deposit_required});
   revalidatePath('/admin/production-services');
   redirect('/admin/production-services?notice='+encodeURIComponent(total>=Number(order.deposit_required)?'Deposit verified; work order booked':'Deposit recorded; remaining deposit still due'));
 }
