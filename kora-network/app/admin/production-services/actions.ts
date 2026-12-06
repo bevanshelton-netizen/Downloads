@@ -36,7 +36,7 @@ export async function createContractor(formData: FormData) {
   const contactName = clean(formData.get('contact_name'),120);
   const email = clean(formData.get('email'),180).toLowerCase();
   const categories = clean(formData.get('service_categories'),500).split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
-  if (!legalName || !contactName || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || !categories.length) {
+  if (!legalName || !contactName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !categories.length) {
     redirect('/admin/production-services?error=Complete%20the%20contractor%20name%2C%20contact%2C%20valid%20email%20and%20service%20categories');
   }
   const admin = createAdminClient();
