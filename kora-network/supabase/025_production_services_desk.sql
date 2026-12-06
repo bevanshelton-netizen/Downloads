@@ -18,6 +18,8 @@ create table if not exists public.production_contractors (
   insurance_status text not null default 'not_confirmed' check (insurance_status in ('not_confirmed','provided','not_applicable','expired')),
   tax_status text not null default 'not_confirmed' check (tax_status in ('not_confirmed','provided','not_applicable','review_required')),
   verification_reference text,
+  agreement_reference text,
+  agreement_signed_at timestamptz,
   verification_status text not null default 'pending' check (verification_status in ('pending','in_review','verified','rejected')),
   status text not null default 'pending' check (status in ('pending','approved','suspended','archived')),
   internal_notes text,
