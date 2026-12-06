@@ -106,6 +106,7 @@ create index if not exists production_work_orders_request_idx
 create table if not exists public.production_payment_records (
   id uuid primary key default gen_random_uuid(),
   work_order_id uuid not null references public.production_work_orders(id) on delete restrict,
+  direction text not null default 'incoming' check (direction in ('incoming','outgoing')),
   entry_type text not null check (entry_type in ('invoice','deposit','payment','refund')),
   amount numeric(14,2) not null check (amount>0),
   currency char(3) not null default 'ZAR' check (currency ~ '^[A-Z]{3}$'),
