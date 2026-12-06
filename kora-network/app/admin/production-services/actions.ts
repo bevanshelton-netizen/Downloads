@@ -181,6 +181,32 @@ export async function approveWorkOrderQuote(formData: FormData) {
   redirect('/admin/production-services?notice='+encodeURIComponent(nextStatus==='booked'?'Quote approved; no deposit was required, so the work order is booked':'Quote approved. Booking remains blocked until the required deposit is verified.'));
 }
 
+
+export async function updateWorkOrderStatus(formData: FormData) {
+  const actor=await requireAdmin();
+  const id=clean(formData.get('work_order_id'),80);
+  const nextStatus=clean(formData.get('next_status'),30);
+  const reference=clean(formData.get('status_reference'),500);
+  if(!id || !reference) redirect('/admin/production-services?error=A%20status%20change%20requires%20a%20delivery%2C%20acceptance%20or%20cancellation%20reference');
+  const admin=createAdminClient();
+  const {data:order}=await admin.from('production_work_orders').select('id,request_id,work_order_number,status').eq('id',id).maybeSingle();
+  if(!order) redirect('/admin/production-services?error=Work%20order%20not%20found');
+  const allowed: Record<string,string[]> = {
+    approved:['cancelled','disputed'],
+    booked:['in_progress','cancelled','disputed'],
+    in_progress:['delivered','cancelled','disputed'],
+    delivered:['accepted','disputed'],
+    disputed:['in_progress','cancelled','accepted']
+  };
+  if(!(allowed[order.status]??[]).includes(nextStatus)) redirect('/admin/production-services?error=Invalid%20work-order%20status%20transition');
+  const {error}=await admin.from('production_work_orders').update({status:nextStatus,status_reference:reference}).eq('id',id).eq('status',order.status);
+  if(error) redirect('/admin/production-services?error='+encodeURIComponent(error.message));
+  await admin.from('production_service_requests').update({status:nextStatus}).eq('id',order.request_id);
+  await audit(admin,actor,'work_order',id,'work_order_status_changed',{work_order_number:order.work_order_number,from:order.status,to:nextStatus,reference});
+  revalidatePath('/admin/production-services');
+  redirect('/admin/production-services?notice='+encodeURIComponent('Work order '+order.work_order_number+' updated to '+nextStatus));
+}
+
 export async function recordVerifiedDeposit(formData: FormData) {
   const actor=await requireAdmin();
   const id=clean(formData.get('work_order_id'),80);
