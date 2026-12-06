@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createContractor, reviewContractor, createServiceRequest, createWorkOrderQuote, approveWorkOrderQuote, updateWorkOrderStatus, recordVerifiedDeposit } from './actions';
+import { createContractor, reviewContractor, createServiceRequest, createWorkOrderQuote, approveWorkOrderQuote, updateWorkOrderStatus, recordVerifiedDeposit, recordContractorInvoice, recordContractorPayment } from './actions';
 
 const money = (value: unknown) => 'R' + Number(value ?? 0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = (value: string | null) => value ? new Date(value).toLocaleDateString('en-ZA') : 'Not set';
@@ -14,14 +14,17 @@ export default async function ProductionServicesDesk({ searchParams }: { searchP
   if(profile?.role!=='admin') redirect('/');
   const params=await searchParams;
   const admin=createAdminClient();
-  const [{data:contractors},{data:requests},{data:orders}] = await Promise.all([
+  const [{data:contractors},{data:requests},{data:orders},{data:paymentRecords}] = await Promise.all([
     admin.from('production_contractors').select('id,legal_name,trading_name,contact_name,email,service_categories,status,verification_status,verification_reference,agreement_reference,insurance_status,tax_status,created_at').order('created_at',{ascending:false}).limit(100),
     admin.from('production_service_requests').select('id,request_number,platform_brand,requester_type,requester_name,requester_organisation,originating_partner,end_client_name,project_name,scope_description,payer_type,payer_name,status,created_at').order('created_at',{ascending:false}).limit(100),
-    admin.from('production_work_orders').select('id,work_order_number,request_id,contractor_id,total_amount,deposit_required,payer_name,status,approval_reference,status_reference,created_at').order('created_at',{ascending:false}).limit(100)
+    admin.from('production_work_orders').select('id,work_order_number,request_id,contractor_id,total_amount,deposit_required,fee_amount,expenses_amount,vat_amount,payer_name,status,approval_reference,status_reference,created_at').order('created_at',{ascending:false}).limit(100),
+    admin.from('production_payment_records').select('id,work_order_id,direction,entry_type,amount,payment_reference,status').order('created_at',{ascending:false}).limit(500)
   ]);
   const approved=(contractors??[]).filter(c=>c.status==='approved'&&c.verification_status==='verified');
   const requestById=new Map((requests??[]).map(r=>[r.id,r]));
   const contractorById=new Map((contractors??[]).map(c=>[c.id,c]));
+  const paymentsByOrder=new Map<string, {direction:string;entry_type:string;amount:number;payment_reference:string}[]>();
+  for(const record of paymentRecords??[]){const current=paymentsByOrder.get(record.work_order_id)??[];current.push({direction:record.direction,entry_type:record.entry_type,amount:Number(record.amount),payment_reference:record.payment_reference});paymentsByOrder.set(record.work_order_id,current);}
   return (
     <main>
       <section className="subHero"><div className="eyebrow">KORA + YHVH OPERATIONS</div><h1>Production Services Desk</h1><p>One approved contractor network. Separate creator, production-partner and direct-client engagements. Every quote has a named payer and written approval trail.</p></section>
@@ -106,9 +109,10 @@ export default async function ProductionServicesDesk({ searchParams }: { searchP
             const request=requestById.get(o.request_id);
             const contractor=contractorById.get(o.contractor_id);
             return <article className="moderationItem" key={o.id}>
-              <div><strong>{o.work_order_number}</strong><p>{request?.project_name||'Project'} • {contractor?.trading_name||contractor?.legal_name||'Contractor'}</p><p>{money(o.total_amount)} total • deposit {money(o.deposit_required)} • payer {o.payer_name}</p><small>Status: {o.status}</small></div>
+              <div><strong>{o.work_order_number}</strong><p>{request?.project_name||'Project'} • {contractor?.trading_name||contractor?.legal_name||'Contractor'}</p><p>{money(o.total_amount)} total • deposit {money(o.deposit_required)} • payer {o.payer_name}</p><small>Status: {o.status}</small>{(()=>{const entries=paymentsByOrder.get(o.id)??[];const deposits=entries.filter(x=>x.direction==='incoming'&&x.entry_type==='deposit').reduce((s,x)=>s+x.amount,0);const invoices=entries.filter(x=>x.direction==='outgoing'&&x.entry_type==='invoice').reduce((s,x)=>s+x.amount,0);const paid=entries.filter(x=>x.direction==='outgoing'&&x.entry_type==='payment').reduce((s,x)=>s+x.amount,0);return <p><small>Customer deposits: {money(deposits)} • Contractor invoices: {money(invoices)} • Contractor paid: {money(paid)} • Contractor balance: {money(Math.max(0,invoices-paid))}</small></p>})()}</div>
               {o.status==='quoted' ? <form action={approveWorkOrderQuote}><input type="hidden" name="work_order_id" value={o.id}/><label>Written approval reference<input name="approval_reference" required placeholder="Signed quote / email reference"/></label><button className="primary">Record written approval</button></form> : null}
               {(['approved','booked','in_progress','delivered','disputed'].includes(o.status)) ? <form action={updateWorkOrderStatus}><input type="hidden" name="work_order_id" value={o.id}/><label>Next status<select name="next_status" required>{(o.status==='approved'?['cancelled','disputed']:o.status==='booked'?['in_progress','cancelled','disputed']:o.status==='in_progress'?['delivered','cancelled','disputed']:o.status==='delivered'?['accepted','disputed']:['in_progress','cancelled','accepted']).map(s=><option key={s} value={s}>{s}</option>)}</select></label><label>Delivery / acceptance / cancellation reference<input name="status_reference" required placeholder="Client sign-off / delivery reference"/></label><button className="secondary">Update work-order status</button></form> : null}
+              {(['booked','in_progress','delivered','accepted'].includes(o.status)) ? <><form action={recordContractorInvoice}><input type="hidden" name="work_order_id" value={o.id}/><label>Verified contractor invoice amount<input name="amount" type="number" min="0.01" step="0.01" required/></label><label>Invoice number/reference<input name="invoice_reference" required/></label><label>Invoice evidence reference<input name="evidence_reference" placeholder="Invoice file / accounting reference"/></label><button className="secondary">Record contractor invoice</button></form><form action={recordContractorPayment}><input type="hidden" name="work_order_id" value={o.id}/><label>Contractor payment amount<input name="amount" type="number" min="0.01" step="0.01" required/></label><label>Payment reference<input name="payment_reference" required/></label><label>Payment evidence reference<input name="evidence_reference" placeholder="Bank proof / payment reference"/></label><button className="secondary">Record contractor payment</button></form></> : null}
               {o.status==='approved' ? <form action={recordVerifiedDeposit}><input type="hidden" name="work_order_id" value={o.id}/><label>Verified deposit amount<input name="amount" type="number" min="0.01" step="0.01" required/></label><label>Payment reference<input name="payment_reference" required/></label><label>Evidence reference<input name="evidence_reference" placeholder="Receipt / bank reference"/></label><button className="primary">Record verified deposit</button></form> : null}
             </article>;
           }) : <p>No quotes or work orders yet.</p>}
