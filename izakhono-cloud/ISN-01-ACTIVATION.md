@@ -3,41 +3,41 @@
 ## Official naming
 
 - **Platform:** IZAKHONO SOVEREIGN NODE
-- **First node:** ISN-01
+- **First logical runtime identity:** ISN-01
 - **Future multi-node fabric:** IZAKHONO SOVEREIGN GRID
+- **Software authority / control plane:** NODE01
 - **Management plane:** IZAKHONO OWNER CONSOLE
 
-The existing internal term **owner-node** remains a compatibility/protocol role. It is not the product name.
+NODE01 is software authority. It is not a physical machine, laptop, VM or cloud-provider product. ISN-01 is a logical runtime identity assigned to a separately provisioned execution host.
 
-## What activation means
+## Production activation target
 
-ISN-01 activation is deliberately fail-closed. Native owner nodes use the existing `/var/lib/izakhono-cloud/READY` marker. A Windows/WSL laptop uses the reviewed local proof path and `/var/lib/izakhono-cloud/LOCAL_READY`; that local marker can never be interpreted as public production readiness.
+The production activation target is an approved Ubuntu 24.04 cloud VM, dedicated server, colocation host or later IZAKHONO-owned facility. The owner's personal computer is not required to host, activate, or keep production online. It may be used only as an optional authenticated administration client.
 
-The activation command verifies:
+The provider's compute resource is an execution substrate. It is not NODE01 and must not be described as IZAKHONO-owned physical hardware.
 
-1. the appropriate genuine activation marker exists (`READY` for native owner nodes, `LOCAL_READY` for Windows/WSL local proof);
-2. the local Docker engine responds;
-3. the machine is recorded as **ISN-01** in a persistent sovereign-node identity receipt;
-4. when a KORA handoff directory is supplied, the reviewed KORA owner-node proof runs and its cutover receipt is hashed into the ISN-01 identity.
+## What activation proves
 
-It does **not** change DNS, enable public ingress, issue TLS certificates, enable payments, or claim commercial readiness.
+Activation is fail-closed. On the selected runtime host, the immutable first-server bootstrap must first complete and create:
 
-## Real owner-machine command
+```
+/var/lib/izakhono-cloud/READY
+```
 
-After the reviewed bootstrap has created `/var/lib/izakhono-cloud/READY` and the KORA handoff ZIP has been extracted:
+Then the activation command checks the genuine READY marker, verifies that the Docker server responds, and writes the persistent identity receipt:
+
+```
+/var/lib/izakhono-cloud/SOVEREIGN-NODE.json
+```
+
+After the reviewed KORA owner-node handoff has been extracted on that same runtime host, run:
 
 ```bash
 sudo python3 izakhono-cloud/activate-isn-01.py \
   --handoff /path/to/kora-owner-node-handoff
 ```
 
-Successful workload proof writes:
-
-```
-/var/lib/izakhono-cloud/SOVEREIGN-NODE.json
-```
-
-The expected safe state is:
+A successful receipt must record:
 
 - `node_name=ISN-01`
 - `platform_name=IZAKHONO SOVEREIGN NODE`
@@ -46,40 +46,46 @@ The expected safe state is:
 - `public_ready=false`
 - `commercial_ready=false`
 
-## Next gate after ISN-01 workload proof
+The handoff is not a public deployment. CI `--ci-proof` is software-path evidence only and must never be presented as a real runtime-host activation.
 
-Only after the real machine produces the verified identity receipt should we proceed to the existing reversible public-ingress path and independent external HTTPS verification. The current Vercel/Supabase route remains intact until that proof passes.
+## First-server bootstrap
 
-This naming layer changes identity and operator clarity, not the security boundary.
+Use the owned-first infrastructure decision record before selecting compute. If no verified IZAKHONO-controlled runtime host exists, the documented OCI Always Free route is an optional, replaceable candidate—not a pre-approved resource and not a promise of capacity or zero charges.
 
+The current bootstrap references are:
 
-## Windows dedicated-laptop one-click path
+- `FIRST-SERVER-QUICKSTART.md`
+- `ORACLE-ALWAYS-FREE-FIRST-SERVER.md`
+- `install-first-server.sh`
+- `check-first-server.sh`
 
-The repository now includes:
+The installer pins an immutable release payload, verifies its SHA-256, installs the stack and runs production proof. A real host must show `proof=pass` and have `/var/lib/izakhono-cloud/READY`. A `FAILED` marker or missing `READY` marker blocks activation.
 
-- `START-ISN-01.cmd` — pinned Windows launcher;
-- `izakhono-cloud/ACTIVATE-ISN-01-WINDOWS.ps1` — self-elevating automation.
+## Optional local administration proof
 
-The Windows automation performs the following without requiring the operator to manually assemble the Linux commands:
+The repository retains a Windows/WSL local-owner proof path for development and administration compatibility. Its `LOCAL_READY` marker is local-only and cannot activate production ISN-01, prove cloud hosting, or set public/commercial readiness. It is not a requirement for the production deployment and does not make the owner's computer part of the production architecture.
 
-1. checks for at least 8 GB RAM and 40 GB free space;
-2. installs or validates WSL and Ubuntu 24.04;
-3. if Windows requires a restart, registers a one-time resume task and continues after the next sign-in;
-4. runs the immutable owner-node bootstrap under Ubuntu;
-5. converts the private WSL proof to `LOCAL_READY` rather than leaving a production `READY` marker;
-6. pulls the pinned reviewed control plane and current KORA source;
-7. builds the secret-free KORA handoff;
-8. runs the KORA Docker health/isolation proof;
-9. writes `/var/lib/izakhono-cloud/SOVEREIGN-NODE.json`;
-10. copies that receipt to `%ProgramData%\IZAKHONO\ISN-01\SOVEREIGN-NODE.json`.
+## Gates after workload activation
 
-Successful laptop proof must record:
+Keep these gates separate and evidence-driven:
 
-- `machine_proof_context=owner_machine_local_candidate`
-- `activation_marker_kind=LOCAL_READY`
-- `workload_project=kora-network`
-- `workload_proof=verified`
+1. **Software validated:** reproducible build and CI checks pass.
+2. **Runtime substrate provisioned:** provider or owner control plane confirms the actual host/resource exists and is reachable.
+3. **ISN-01 activated:** the real host has READY and a valid sovereign-node identity receipt.
+4. **Workload verified:** KORA and each application pass health, isolation, persistence and restart tests.
+5. **Recovery verified:** backup integrity and a real restore exercise pass; rollback is tested.
+6. **Public ready:** reversible public ingress is configured; authoritative DNS and TLS are independently verified from outside the host.
+7. **Commercial ready:** product-specific security, privacy, legal, support, payment and operational gates pass.
+
+Activation does not change DNS, enable public ingress, issue TLS certificates, enable payments, or claim commercial readiness.
+
+## Owner-only boundary
+
+Provider account creation, identity verification, legal acceptance, payment-card verification and any chargeable resource approval remain owner-only actions where required. Never fabricate identity, accept provider terms, or create paid resources without explicit approval. Check IZAKHONO-controlled infrastructure first; keep any external compute reversible and cost-bounded.
+
+Until every applicable gate is evidenced, retain:
+
 - `public_ready=false`
 - `commercial_ready=false`
 
-The laptop is therefore allowed to prove owner-controlled compute and workload execution locally, but it is not allowed to self-promote to public production. Public ingress and external HTTPS verification remain separate gates.
+Never describe NODE01 as a machine. Never treat an offline personal laptop as an infrastructure outage.
