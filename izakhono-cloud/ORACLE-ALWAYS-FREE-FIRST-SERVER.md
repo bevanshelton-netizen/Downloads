@@ -37,10 +37,10 @@ Preferred: provide `cloud-init.yaml` from this branch as the VM user-data at cre
 Manual immutable fallback:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bevanshelton-netizen/Downloads/e25d56c37116cebca639c6d0cbf5f72b92bb301c/izakhono-cloud/install-first-server.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/bevanshelton-netizen/Downloads/0cb1db194926ea5d6e9e40ba2ce8eb806aac2e0d/izakhono-cloud/install-first-server.sh | sudo bash
 ```
 
-The installer pins the repaired release payload, verifies SHA-256 before extraction, installs the stack, runs `production-proof.sh`, and fails closed unless the proof succeeds.
+The bootstrap script is pinned to commit `0cb1db194926ea5d6e9e40ba2ce8eb806aac2e0d`. It in turn pins the immutable v1.4 payload at `e25d56c37116cebca639c6d0cbf5f72b92bb301c` and verifies SHA-256 `3df20c679d0ce8956ccfba7f4deb7528e221b9f112a2ceb238a22b045e9d939f` before extraction, installs the stack, runs `production-proof.sh`, and fails closed unless the proof succeeds.
 
 ## Success evidence
 
