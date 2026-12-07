@@ -89,6 +89,7 @@ export default function Home() {
       <section className={styles.partnerSection}>
         <div className={styles.partnerCard}><p className={styles.kicker}>PARTNER WITH KORA</p><h2>Build the African entertainment economy with us.</h2><p>For broadcasters, brands, rights holders, institutions, distributors and strategic partners.</p><Link href="/partners">PARTNER WITH KORA →</Link></div>
         <div className={styles.partnerCard}><p className={styles.kicker}>SUBMIT YOUR FILM</p><h2>Your story deserves a route to an audience.</h2><p>Bring African film and original storytelling into the KORA ecosystem for consideration.</p><Link href="/partners">SUBMIT YOUR FILM →</Link></div>
+        <div className={styles.partnerCard}><p className={styles.kicker}>ADVERTISE WITH KORA</p><h2>Reach audiences across African entertainment.</h2><p>Campaigns open only when approved, funded and operationally ready. <Link href="/advertise">Explore KORA advertising →</Link></p></div>
       </section>
 
       <section className={styles.liveSection}>
@@ -99,6 +100,7 @@ export default function Home() {
       <section className={styles.creatorSection}>
         <div><p className={styles.kicker}>CREATORS</p><h2>From creator to channel.</h2><p>KORA gives African creators a path beyond posting: identity, audience, video, music, live experiences, events, commerce and community.</p><Link href="/creators" className={styles.primary}>BUILD YOUR KORA WORLD →</Link></div>
         <div className={styles.creatorList}><div>PROFILE <span>YOUR IDENTITY →</span></div><div>CHANNEL <span>YOUR AUDIENCE →</span></div><div>LIVE <span>YOUR MOMENT →</span></div><div>COMMERCE <span>YOUR BUSINESS →</span></div></div>
+        <p>KORA is building a creator economy through accepted deals, partner opportunities and verified revenue allocation. Creator payments and viewer rewards are funded only from cleared revenue, never from money that has not been received.</p>
       </section>
 
       <section className={styles.finalCta}>
