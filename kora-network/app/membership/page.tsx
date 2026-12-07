@@ -59,10 +59,11 @@ export default function MembershipPage() {
       </section>
 
       <section className={styles.trust}>
-        <div><b>Secure checkout</b><span>Payments are processed through PayFast.</span></div>
+        <div><b>Secure checkout</b><span>iKhokha is KORA’s only approved payment provider. Paid membership checkout is not yet open.</span></div>
         <div><b>Manage your membership</b><span>View your membership and cancel future renewal in My KORA.</span></div>
-        <div><b>Clear payment confirmation</b><span>Membership access is activated after secure payment confirmation.</span></div>
+        <div><b>Clear payment confirmation</b><span>Paid access is activated only after verified iKhokha confirmation. Recurring membership billing is still being completed.</span></div>
       </section>
+      <p id="kora-membership-payment-status" className={styles.legal}>iKhokha recurring membership checkout is not yet available. No payment will be requested until the full renewal and cancellation process is verified.</p>
       <p className={styles.legal}>Membership availability and premium catalogue access depend on production rights and platform release status. Subscription charges are recurring until cancelled. Cancellation stops future renewal; access remains available through the paid period. See our <Link href="/legal/terms">Terms</Link> and <Link href="/legal/refunds">Refund Policy</Link>.</p>
     </main>
   );
