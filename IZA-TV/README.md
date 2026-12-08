@@ -1,0 +1,73 @@
+# IZA-TV — Entertainment Network
+
+**Owner:** IZAKHONO AFRICA (PTY) LTD  
+**Product:** IZA-TV  
+**Positioning:** African-origin, globally distributed film, television, music and streaming network  
+**Status:** FOUNDATION / BUILD IN PROGRESS — NOT PUBLICLY LAUNCHED
+
+## Mission
+
+Build IZA-TV as a full entertainment and media business: a premium OTT destination, original-content studio, film and television distributor, music/video destination, linear television network and international licensing operation.
+
+The benchmark is the breadth of the Eros entertainment model, not a copy of Eros's protected content, trademarks, software, designs or proprietary implementation.
+
+## Product promise
+
+**Africa. Our Stories. Our Screens. Our World.**
+
+IZA-TV brings together:
+- Films and feature-length entertainment
+- Original series and episodic programming
+- Documentaries and factual entertainment
+- Reality, comedy, drama and family programming
+- Music videos, performances and music-led programming
+- Live events and premieres
+- Linear channels and 24/7 scheduled viewing
+- Internationally licensed content, subject to rights
+
+## Important brand boundaries
+
+IZA-TV is a distinct IZAKHONO entertainment brand. It does not absorb or rename KORA Network / KORA TV, YHVH Gospel TV, Allegro Vibez / Allegro Studios, Ubuntu Folk Creativity Economics of South Africa NPC, or any independent creator, producer, broadcaster or rights-holder.
+
+These platforms may provide separately governed services, distribution relationships or technical adapters under written and auditable arrangements. Their catalogues, customers, contracts, revenue and editorial identities remain separate unless expressly licensed.
+
+## Owned-first infrastructure
+
+Use the existing IZAKHONO infrastructure and reusable platform services first. Do not duplicate scheduling, media ingestion, OTT playback, identity, entitlements, payments, analytics or security when an existing component is suitable.
+
+The owner laptop is administration only. It is not a production runtime. NODE01 is a software-defined infrastructure role, not a laptop or a physical host.
+
+External hosting and media delivery may remain as reversible adapters or resilience paths. Do not promote any route as live until it passes the portfolio's independent verification gates.
+
+## Existing assets found during initial audit
+
+| Existing asset | Evidence found | IZA-TV treatment |
+|---|---|---|
+| IZAKHONO OTT Vercel project | Latest deployment record READY; project metadata says live=false | Inspect and reuse only after application, playback and public-route tests |
+| IZAKHONO Media Engine | Latest deployment record READY; project metadata says live=false | Inspect media processing and storage contracts before integration |
+| VIDEONOMY | Latest deployment record READY; linked to Downloads repo | Inspect video platform and owned-runtime gates |
+| KORA OTT application | Existing catalogue, search, home and playback API routes; device roadmap | Reuse suitable neutral OTT contracts; preserve KORA brand boundary |
+| KORA Master Control | Existing channel and schedule editor | Reuse or extend shared scheduling capability; current editor is not itself a 24/7 playout engine |
+| KORA TV / KORA LIVE | Channel schema, source routing and live-session state package | Reuse vendor-neutral patterns/adapters where technically suitable |
+| YHVH Gospel Engine | Separate daily schedule JSON and Gospel TV operations plan | Keep YHVH brand, editorial policy and rights separate; integrate only through an approved adapter |
+
+A READY Vercel deployment is not proof of a working video stream or a public launch. The existing KORA schedule editor is a programme/EPG administration surface; it must not be described as autonomous 24/7 playout until a separate runtime demonstrates continuous output, transitions, fallback and monitoring.
+
+## First release objective
+
+Deliver a real IZA-TV-branded web experience connected to a verified catalogue and playback path, with a separate operator control plane for content, rights, schedules and revenue. Start with web/mobile playback and one verified linear channel; expand device apps and channel count after operational acceptance.
+
+## Build gates
+
+1. Audit and map existing OTT, media, schedule, playout, storage, payment and security components.
+2. Define IZA-TV tenant, catalogue, channel, rights and commercial boundaries.
+3. Build the IZA-TV viewer experience on shared OTT services.
+4. Add rights-aware CMS and media ingest.
+5. Integrate the existing schedule service; implement or connect an independent continuous playout worker only where no verified engine exists.
+6. Verify live, VOD, scheduled, failover and playback on real devices.
+7. Add subscriptions, advertising and PPV using the approved IZAKHONO/iKhokha payment path where ready.
+8. Publish only after legal, rights, security, infrastructure, operational and public-route gates pass.
+
+## Non-negotiable release rule
+
+No placeholder catalogue presented as licensed content, no fabricated audience or channel claims, no unauthorised stream URLs, no unlicensed music/film, and no claim of 24/7 operation without measured acceptance evidence.
