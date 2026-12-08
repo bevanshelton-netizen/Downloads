@@ -53,6 +53,10 @@ External hosting and media delivery may remain as reversible adapters or resilie
 
 A READY Vercel deployment is not proof of a working video stream or a public launch. The existing KORA schedule editor is a programme/EPG administration surface; it must not be described as autonomous 24/7 playout until a separate runtime demonstrates continuous output, transitions, fallback and monitoring.
 
+## Viewer experience implementation
+
+A first IZA-TV-branded responsive viewer shell now exists at `IZA-TV/viewer/` (`index.html`, `viewer.css`, `viewer.js`). It provides the public-facing navigation, cinematic editorial hero, discovery categories, catalogue empty states, Live TV/EPG status surfaces, music section, responsive mobile navigation and search interaction. It is a front-end foundation only: it does not yet authenticate viewers, fetch the KORA catalogue, authorise playback, show licensed titles, process payments or emit a live channel. Catalogue and channel areas intentionally show preparation states instead of fabricated content or 24/7 claims. The viewer must connect only through a brand/tenant-isolated API adapter after the existing shared OTT services pass the audit and cross-tenant access tests.
+
 ## First release objective
 
 Deliver a real IZA-TV-branded web experience connected to a verified catalogue and playback path, with a separate operator control plane for content, rights, schedules and revenue. Start with web/mobile playback and one verified linear channel; expand device apps and channel count after operational acceptance.
