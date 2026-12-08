@@ -46,7 +46,7 @@ test("preflight blocks rather than emitting unlicensed content when fallback is 
 });
 
 test("preflight rejects an asset belonging to another tenant", () => {
-  const result = preflightNext(input({ assetsById: { "programme-1": { ...approved("programme-1"), tenantId: "tenant-kora" } } }));
+  const result = preflightNext(input({ assetsById: { "programme-1": { ...approved("programme-1"), tenantId: "tenant-kora" }, "continuity-1": approved("continuity-1") } }));
   assert.equal(result.mode, "continuity");
   assert.equal(result.assetId, "continuity-1");
 });
