@@ -32,7 +32,7 @@
       "capability": "ott_viewer_and_playback",
       "candidate": "IZAKHONO OTT / KORA OTT contracts",
       "reuseMode": "AUDIT_THEN_ADAPT",
-      "status": "NOT_YET_ACCEPTANCE_TESTED"
+      "status": "AUDIT_REQUIRED_TENANT_ISOLATION_NOT_VERIFIED"
     },
     {
       "capability": "media_ingest_and_processing",
@@ -44,13 +44,13 @@
       "capability": "video_catalogue_and_distribution",
       "candidate": "VIDEONOMY",
       "reuseMode": "AUDIT_THEN_ADAPT",
-      "status": "NOT_YET_ACCEPTANCE_TESTED"
+      "status": "AUDIT_REQUIRED_TENANT_ISOLATION_NOT_VERIFIED"
     },
     {
       "capability": "channel_control_and_schedule",
       "candidate": "KORA TV / KORA Master Control",
       "reuseMode": "SHARED_SERVICE_WITH_TENANT_ISOLATION",
-      "status": "SCHEDULE_EDITOR_FOUND_PLAYOUT_NOT_VERIFIED"
+      "status": "AUDIT_REQUIRED_TENANT_ISOLATION_NOT_VERIFIED"
     },
     {
       "capability": "live_contribution_and_failover",
@@ -119,6 +119,24 @@
     "catalogueConnected": false,
     "playbackConnected": false,
     "livePlayoutVerified": false,
-    "publicLaunchVerified": false
-  }
+    "publicLaunchVerified": false,
+    "integrationContract": "IZA-TV/INTEGRATION-CONTRACT.md",
+    "catalogueSchema": "IZA-TV/contracts/catalog-item.schema.json"
+  },
+  "paymentGatewayPolicy": {
+    "approved": [
+      "iKhokha"
+    ],
+    "prohibited": [
+      "Stripe",
+      "PayFast"
+    ],
+    "status": "NOT_CONNECTED"
+  },
+  "integrationBlockers": [
+    "Existing KORA OTT catalogue and playback APIs do not yet demonstrate mandatory tenant_id/brand_id enforcement on every read and playback decision.",
+    "Do not consume KORA catalogue, subscriptions, watch history or EPG as IZA-TV until tenant-isolation and cross-tenant negative tests pass.",
+    "Identify and verify IZAKHONO-owned data/runtime services before connecting the viewer.",
+    "iKhokha payment path requires IZA-TV-specific merchant, webhook, refund and reconciliation acceptance."
+  ]
 }
