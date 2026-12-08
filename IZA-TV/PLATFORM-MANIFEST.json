@@ -75,6 +75,36 @@
       "candidate": "FORTRESS",
       "reuseMode": "POLICY_AND_AUDIT_INTEGRATION",
       "status": "SECURITY_ACCEPTANCE_REQUIRED"
+    },
+    {
+      "capability": "owned_media_storage",
+      "candidate": "IZAKHONO OBJECT NODE",
+      "reuseMode": "OWNED_FIRST_PRIVATE_OBJECT_API",
+      "status": "CODE_FOUND_RUNTIME_HEALTH_AND_CAPACITY_UNVERIFIED"
+    },
+    {
+      "capability": "owned_operational_data",
+      "candidate": "IZAKHONO DATA NODE",
+      "reuseMode": "OWNED_FIRST_ADAPTER",
+      "status": "CODE_FOUND_SINGLE_NODE_SQLITE_ACCEPTANCE_REQUIRED"
+    },
+    {
+      "capability": "owned_scheduling_and_jobs",
+      "candidate": "IZAKHONO QUEUE NODE",
+      "reuseMode": "OWNED_FIRST_DURABLE_QUEUE",
+      "status": "CODE_FOUND_RUNTIME_HEALTH_AND_RESTORE_UNVERIFIED"
+    },
+    {
+      "capability": "owned_runtime_and_edge",
+      "candidate": "IZAKHONO NODE01 / EDGE NODE",
+      "reuseMode": "PRIMARY_RUNTIME_AUTHORITY",
+      "status": "EXECUTION_BINDING_AND_PUBLIC_EDGE_UNVERIFIED"
+    },
+    {
+      "capability": "continuous_video_playout",
+      "candidate": "IZA-TV PLAYOUT WORKERS",
+      "reuseMode": "BUILD_ON_OWNED_QUEUE_AND_OBJECT_SERVICES",
+      "status": "NOT_IMPLEMENTED"
     }
   ],
   "monetisationModels": [
@@ -98,7 +128,7 @@
     "SMART_TV"
   ],
   "releaseGates": {
-    "rightsCleared": true,
+    "rightsCleared": false,
     "publicPlaybackVerified": false,
     "continuousPlayoutVerified": false,
     "paymentsVerified": false,
@@ -121,7 +151,8 @@
     "livePlayoutVerified": false,
     "publicLaunchVerified": false,
     "integrationContract": "IZA-TV/INTEGRATION-CONTRACT.md",
-    "catalogueSchema": "IZA-TV/contracts/catalog-item.schema.json"
+    "catalogueSchema": "IZA-TV/contracts/catalog-item.schema.json",
+    "broadcastPlan": "IZA-TV/OWNED-MEDIA-AND-24-7-PLAYOUT-PLAN.md"
   },
   "paymentGatewayPolicy": {
     "approved": [
@@ -137,6 +168,9 @@
     "Existing KORA OTT catalogue and playback APIs do not yet demonstrate mandatory tenant_id/brand_id enforcement on every read and playback decision.",
     "Do not consume KORA catalogue, subscriptions, watch history or EPG as IZA-TV until tenant-isolation and cross-tenant negative tests pass.",
     "Identify and verify IZAKHONO-owned data/runtime services before connecting the viewer.",
-    "iKhokha payment path requires IZA-TV-specific merchant, webhook, refund and reconciliation acceptance."
+    "iKhokha payment path requires IZA-TV-specific merchant, webhook, refund and reconciliation acceptance.",
+    "IZA-TV-owned media pipeline and continuous video playout workers are not implemented; ALLEGRO stream is audio-radio only.",
+    "Owned OBJECT/DATA/QUEUE/NODE01/EDGE code exists in the repository, but production installation, health, capacity and runtime binding have not been verified.",
+    "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed."
   ]
 }
