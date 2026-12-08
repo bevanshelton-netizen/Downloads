@@ -63,6 +63,10 @@ See [OWNED-MEDIA-AND-24-7-PLAYOUT-PLAN.md](OWNED-MEDIA-AND-24-7-PLAYOUT-PLAN.md)
 
 Repository inspection confirms reusable owned service software exists, but does not prove that the owner runtime is currently online or that object, data, queue, edge or media workers are installed and healthy. The ALLEGRO VIBEZ Icecast/Liquidsoap stack is audio-radio only; it is not a video FAST-channel engine. KORA's schedule editor is not a 24/7 playout engine. Do not connect KORA catalogue, customer, entitlement, playback or payment records to IZA-TV without independently tested tenant isolation.
 
+## Isolated data and policy foundation
+
+A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. These are source artifacts only: the migration has not been applied, the database role has not been provisioned and CI results are pending. See [database deployment and negative-test runbook](db/README.md).
+
 ## First release objective
 
 Deliver a real IZA-TV-branded web experience connected to a verified catalogue and playback path, with a separate operator control plane for content, rights, schedules and revenue. Start with web/mobile playback and one verified linear channel; expand device apps and channel count after operational acceptance.
