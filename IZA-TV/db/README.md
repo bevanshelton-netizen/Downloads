@@ -1,0 +1,55 @@
+# IZA-TV isolated data plane — application and verification
+
+## Scope
+
+This migration and policy module are an IZA-TV-only implementation package. They are not connected to a live database and must not be applied to KORA's database or any other tenant's production database.
+
+## Files
+
+- `db/migrations/001_iza_tv_tenant_data_plane.sql` — PostgreSQL tables, composite tenant keys, tenant registry and row-level security.
+- `services/policy.mjs` — authenticated tenant context, rights-window checks, schedule validation and deterministic playout transition identity.
+- `services/policy.test.mjs` — Node built-in test suite for the policy module.
+
+## Database prerequisites
+
+1. Provision a dedicated IZAKHONO-owned PostgreSQL database for IZA-TV.
+2. Confirm backup, restore, private network access, encryption and monitoring.
+3. Create a dedicated runtime role such as `iza_tv_app`; it must not own the schema/tables and must not have `BYPASSRLS`.
+4. Grant only the minimum required schema/table privileges to that role. Do not grant access to other brands' schemas.
+5. Apply the migration as a controlled migration principal.
+6. Insert the IZA-TV tenant registry row with the UUID selected by the deployment authority and slug `iza-tv`.
+7. Set `app.tenant_id` only in trusted server middleware after verifying the authenticated service/user and brand assignment. Use transaction-local configuration (`SET LOCAL` / `set_config(..., true)`) so pooled connections cannot retain a previous request's tenant.
+8. Never accept tenant ID, object prefix, channel scope or brand ID from browser request JSON as an authorization decision.
+
+## Run policy tests
+
+From the repository root:
+
+```sh
+node --test IZA-TV/services/policy.test.mjs
+```
+
+The tests exercise pure policy logic only. They do not prove PostgreSQL RLS, object-store isolation, queue isolation, CDN isolation or production playback.
+
+## Required database negative tests before integration
+
+Run as the non-owner application role, never as a superuser or table owner:
+
+- With no `app.tenant_id`, tenant-owned reads return no rows and writes are denied.
+- With IZA-TV tenant A selected, a seeded tenant B row cannot be selected, updated, deleted or inserted under tenant B.
+- A composite FK rejects an IZA-TV schedule referencing another tenant's channel, asset or schedule version.
+- Changing `app.tenant_id` in one transaction does not leak into the next pooled transaction.
+- The application role has no `BYPASSRLS`, schema ownership, superuser or unrestricted object-store credentials.
+- Repeat negative tests against search, caches, queues, analytics, signed playback tokens, CDN/object URLs and admin tools.
+
+## Publication and playback rule
+
+A catalogue item or schedule entry is not publishable merely because its row exists. The application must call the rights policy with the actual tenant-owned asset, cleared agreement, active rights window, territory and requested delivery mode at publication and again immediately before playback. Rights expiry/revocation must invalidate cached authorizations and future schedule entries.
+
+## Schedule and playout rule
+
+The policy module rejects overlaps, gaps and entries whose rights callback fails. The scheduler must add channel timezone handling, UTC persistence, recurrence expansion, schedule version approval and a 24/48/72-hour simulation. A playout worker must preflight the next item, use only a pre-approved fallback slate/playlist, persist idempotent as-run events and recover from durable checkpoints.
+
+## Release status
+
+The migration and pure policy tests are source artifacts only. No database was provisioned, migration applied, test executed, media encoded, channel started or public endpoint verified by this commit. Production connection remains blocked until owned runtime and database health are independently confirmed.
