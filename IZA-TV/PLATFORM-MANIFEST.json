@@ -105,6 +105,24 @@
       "candidate": "IZA-TV PLAYOUT WORKERS",
       "reuseMode": "BUILD_ON_OWNED_QUEUE_AND_OBJECT_SERVICES",
       "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "capability": "tenant_scoped_catalogue_and_schedule_data",
+      "candidate": "IZA-TV PostgreSQL migration",
+      "reuseMode": "DEDICATED_DATABASE_ONLY",
+      "status": "SCHEMA_AUTHORED_NOT_APPLIED"
+    },
+    {
+      "capability": "tenant_and_rights_policy",
+      "candidate": "IZA-TV policy module",
+      "reuseMode": "SERVER_SIDE_GUARD",
+      "status": "IMPLEMENTED_SOURCE_TESTS_PENDING_CI"
+    },
+    {
+      "capability": "schedule_preflight_policy",
+      "candidate": "IZA-TV policy module",
+      "reuseMode": "PURE_VALIDATION_PRIMITIVES",
+      "status": "IMPLEMENTED_SOURCE_TESTS_PENDING_CI"
     }
   ],
   "monetisationModels": [
@@ -152,7 +170,12 @@
     "publicLaunchVerified": false,
     "integrationContract": "IZA-TV/INTEGRATION-CONTRACT.md",
     "catalogueSchema": "IZA-TV/contracts/catalog-item.schema.json",
-    "broadcastPlan": "IZA-TV/OWNED-MEDIA-AND-24-7-PLAYOUT-PLAN.md"
+    "broadcastPlan": "IZA-TV/OWNED-MEDIA-AND-24-7-PLAYOUT-PLAN.md",
+    "dataPlane": "IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql",
+    "policyModule": "IZA-TV/services/policy.mjs",
+    "policyTests": "IZA-TV/services/policy.test.mjs",
+    "databaseApplied": false,
+    "policyTestsPassed": false
   },
   "paymentGatewayPolicy": {
     "approved": [
@@ -171,6 +194,8 @@
     "iKhokha payment path requires IZA-TV-specific merchant, webhook, refund and reconciliation acceptance.",
     "IZA-TV-owned media pipeline and continuous video playout workers are not implemented; ALLEGRO stream is audio-radio only.",
     "Owned OBJECT/DATA/QUEUE/NODE01/EDGE code exists in the repository, but production installation, health, capacity and runtime binding have not been verified.",
-    "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed."
+    "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed.",
+    "Dedicated IZA-TV PostgreSQL database and non-owner runtime role have not been provisioned; migration remains unapplied.",
+    "Tenant-isolation database negative tests, object/queue/cache/CDN isolation tests and playout worker tests remain outstanding."
   ]
 }
