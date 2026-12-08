@@ -1,0 +1,90 @@
+{
+  "schema": "izakhono.iza-tv.platform-manifest/v1",
+  "product": {
+    "id": "iza-tv",
+    "name": "IZA-TV",
+    "owner": "IZAKHONO AFRICA (PTY) LTD",
+    "status": "FOUNDATION_BUILD_IN_PROGRESS",
+    "publicLaunchVerified": false,
+    "positioning": "African-origin global entertainment and streaming network"
+  },
+  "brandBoundaries": {
+    "independentBrands": [
+      "KORA Network",
+      "KORA TV",
+      "YHVH Gospel TV",
+      "Allegro Vibez",
+      "Allegro Studios",
+      "Ubuntu Folk Creativity Economics of South Africa NPC"
+    ],
+    "crossBrandPublishingRequiresExplicitRights": true,
+    "crossBrandRevenueRequiresSeparateAccounting": true
+  },
+  "infrastructurePolicy": {
+    "primaryAuthority": "IZAKHONO_INFRASTRUCTURE",
+    "laptopRuntimeDependency": false,
+    "node01IdentityType": "software-runtime",
+    "externalFallbacksReplaceable": true,
+    "publicLaunchRequiresIndependentVerification": true
+  },
+  "integrations": [
+    {
+      "capability": "ott_viewer_and_playback",
+      "candidate": "IZAKHONO OTT / KORA OTT contracts",
+      "reuseMode": "AUDIT_THEN_ADAPT",
+      "status": "NOT_YET_ACCEPTANCE_TESTED"
+    },
+    {
+      "capability": "media_ingest_and_processing",
+      "candidate": "IZAKHONO Media Engine",
+      "reuseMode": "AUDIT_THEN_ADAPT",
+      "status": "NOT_YET_ACCEPTANCE_TESTED"
+    },
+    {
+      "capability": "video_catalogue_and_distribution",
+      "candidate": "VIDEONOMY",
+      "reuseMode": "AUDIT_THEN_ADAPT",
+      "status": "NOT_YET_ACCEPTANCE_TESTED"
+    },
+    {
+      "capability": "channel_control_and_schedule",
+      "candidate": "KORA TV / KORA Master Control",
+      "reuseMode": "SHARED_SERVICE_WITH_TENANT_ISOLATION",
+      "status": "SCHEDULE_EDITOR_FOUND_PLAYOUT_NOT_VERIFIED"
+    },
+    {
+      "capability": "live_contribution_and_failover",
+      "candidate": "KORA LIVE / KORA CONNECT",
+      "reuseMode": "VENDOR_NEUTRAL_ADAPTER",
+      "status": "PACKAGE_LEVEL_ONLY"
+    },
+    {
+      "capability": "gospel_channel_schedule",
+      "candidate": "YHVH Gospel Engine",
+      "reuseMode": "SEPARATE_BRAND_ADAPTER_ONLY",
+      "status": "SCHEDULE_CONFIGURATION_FOUND"
+    },
+    {
+      "capability": "payments",
+      "candidate": "IZAKHONO payment engine / iKhokha adapter",
+      "reuseMode": "EXTEND_EXISTING",
+      "status": "PRODUCT_SPECIFIC_GATE_REQUIRED"
+    },
+    {
+      "capability": "security",
+      "candidate": "FORTRESS",
+      "reuseMode": "POLICY_AND_AUDIT_INTEGRATION",
+      "status": "SECURITY_ACCEPTANCE_REQUIRED"
+    }
+  ],
+  "monetisationModels": ["AVOD", "SVOD", "TVOD", "FAST", "PPV", "LICENSING", "PRODUCTION_SERVICES"],
+  "viewerClients": ["WEB", "PWA", "ANDROID", "IOS", "ANDROID_TV", "GOOGLE_TV", "FIRE_TV", "APPLE_TV", "SMART_TV"],
+  "releaseGates": {
+    "rightsCleared": true,
+    "publicPlaybackVerified": false,
+    "continuousPlayoutVerified": false,
+    "paymentsVerified": false,
+    "backupRestoreVerified": false,
+    "independentPublicRouteVerified": false
+  }
+}
