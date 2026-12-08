@@ -77,8 +77,26 @@
       "status": "SECURITY_ACCEPTANCE_REQUIRED"
     }
   ],
-  "monetisationModels": ["AVOD", "SVOD", "TVOD", "FAST", "PPV", "LICENSING", "PRODUCTION_SERVICES"],
-  "viewerClients": ["WEB", "PWA", "ANDROID", "IOS", "ANDROID_TV", "GOOGLE_TV", "FIRE_TV", "APPLE_TV", "SMART_TV"],
+  "monetisationModels": [
+    "AVOD",
+    "SVOD",
+    "TVOD",
+    "FAST",
+    "PPV",
+    "LICENSING",
+    "PRODUCTION_SERVICES"
+  ],
+  "viewerClients": [
+    "WEB",
+    "PWA",
+    "ANDROID",
+    "IOS",
+    "ANDROID_TV",
+    "GOOGLE_TV",
+    "FIRE_TV",
+    "APPLE_TV",
+    "SMART_TV"
+  ],
   "releaseGates": {
     "rightsCleared": true,
     "publicPlaybackVerified": false,
@@ -86,5 +104,21 @@
     "paymentsVerified": false,
     "backupRestoreVerified": false,
     "independentPublicRouteVerified": false
+  },
+  "viewerExperience": {
+    "path": "IZA-TV/viewer/",
+    "status": "BUILT_NOT_CONNECTED",
+    "features": [
+      "responsive_viewer_shell",
+      "discovery_navigation",
+      "catalogue_empty_states",
+      "live_tv_and_epg_status",
+      "search_interaction"
+    ],
+    "authenticationConnected": false,
+    "catalogueConnected": false,
+    "playbackConnected": false,
+    "livePlayoutVerified": false,
+    "publicLaunchVerified": false
   }
 }
