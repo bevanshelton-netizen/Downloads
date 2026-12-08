@@ -1,0 +1,30 @@
+/* CROWNE HAIR BY NETTY — international editorial retail layer
+   Uses the existing approved product and campaign imagery; no catalogue claims are added. */
+:root{--crowne-motion:cubic-bezier(.2,.75,.25,1)}
+html{scroll-padding-top:100px}
+body{font-family:"Plus Jakarta Sans",Inter,Arial,sans-serif;letter-spacing:-.012em}
+.announcement{min-height:42px;background:linear-gradient(100deg,#21072f,#5d176f 36%,#7c163e 72%,#b8862f);box-shadow:0 5px 24px rgba(0,0,0,.14)}
+.site-header{background:rgba(18,5,29,.86);border-bottom:1px solid rgba(242,210,124,.34);box-shadow:0 14px 42px rgba(0,0,0,.2)}
+.brand-mark{background:radial-gradient(circle at 32% 24%,#fff4d2,#f2d27c 38%,#8c6121 76%,#43105d);color:#2a1230;border:1px solid #fff0bf;box-shadow:0 0 0 4px rgba(242,210,124,.08),0 8px 22px rgba(0,0,0,.2)}
+.brand-copy strong{letter-spacing:.105em;background:linear-gradient(95deg,#fffaf0,#f2d27c 42%,#fff4d6 68%,#c18a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 12% 18%,rgba(242,210,124,.22),transparent 30%),radial-gradient(ellipse at 88% 20%,rgba(24,60,112,.22),transparent 30%),linear-gradient(130deg,#12051d,#35104e 45%,#5d176f 72%,#761942)}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(90deg,transparent,black)}
+.hero h1{font-weight:500;text-wrap:balance;text-shadow:0 12px 45px rgba(0,0,0,.2)}
+.hero h1 em{background:linear-gradient(100deg,#fff0bd,#f2d27c 48%,#fff9e9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-lede{max-width:650px;line-height:1.78;color:#f0e4ed}
+.hero-image{border-color:rgba(246,214,129,.48);box-shadow:0 32px 95px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.06) inset}
+.hero-image img{transition:transform 1.2s var(--crowne-motion);filter:saturate(.92) contrast(1.04)}
+.hero-image:hover img{transform:scale(1.045)}
+.hero-seal{border:1px solid rgba(255,244,210,.45);box-shadow:0 18px 55px rgba(0,0,0,.38),0 0 0 6px rgba(242,210,124,.08)}
+.button-gold{background:linear-gradient(110deg,#b8862f,#f2d27c 52%,#fff0bd);color:#241326;box-shadow:0 10px 28px rgba(184,134,47,.22);transition:transform .25s var(--crowne-motion),box-shadow .25s}
+.button-gold:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(184,134,47,.3)}
+.product-card{border-color:#e5d2df;box-shadow:0 12px 36px rgba(91,23,111,.12);transition:transform .3s var(--crowne-motion),box-shadow .3s}
+.product-card:hover{transform:translateY(-5px);box-shadow:0 24px 54px rgba(91,23,111,.18)}
+.product-card figure{background:linear-gradient(145deg,#f8efe8,#eadbe7)}
+.product-card figure img{transition:transform .85s var(--crowne-motion),filter .85s}
+.product-card:hover figure img{filter:saturate(1.06)}
+.section h2,.texture-section h2,.concierge-section h2{text-wrap:balance}
+:focus-visible{outline:3px solid #f2d27c!important;outline-offset:4px!important}
+@media(max-width:800px){.hero{min-height:unset;padding-top:64px;padding-bottom:54px}.hero-image{border-radius:120px 120px 24px 24px}}
+@media(max-width:560px){.announcement{gap:8px;flex-wrap:wrap;font-size:9px;letter-spacing:.1em}.brand-copy strong{font-size:19px}.brand-mark{width:42px;height:42px}.hero h1{font-size:clamp(48px,14vw,68px)}}
+@media(prefers-reduced-motion:reduce){.hero-image img,.product-card,.product-card figure img,.button-gold{transition:none!important}.hero-image:hover img,.product-card:hover,.button-gold:hover{transform:none!important}}
