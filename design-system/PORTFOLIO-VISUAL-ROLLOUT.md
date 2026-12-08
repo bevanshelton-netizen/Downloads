@@ -20,6 +20,16 @@
 |---|---|---|
 | DOXA-SURE | Added a product-specific international visual layer: refined green/gold visual system, editorial hero treatment, grid/lighting effects, responsive spacing, interaction polish and reduced-motion handling. Existing product flows and legal copy are preserved. | Code committed; application tests and visual review pending |
 | CROWNE HAIR BY NETTY | Added a luxury plum/garnet/gold editorial layer using existing approved product and campaign assets; refined hero, image treatment, product cards, focus states and responsive typography. | Code committed; application tests and visual review pending |
+| FAISReady | Added fintech-specific visual refinement with responsive hero, cards, focus states and reduced-motion handling. Existing pricing, practice and checkout flows were not intentionally changed. | Code committed; app/checkout verification pending |
+| IZAKHONO STUDIO | Added a premium creative-suite visual layer with responsive layouts and accessible interaction states. | Code committed; app and visual verification pending |
+| YHVH Gospel TV | Added a separate cinematic worship visual layer; brand identity kept distinct from KORA and Allegro. | Code committed; viewer/runtime verification pending |
+| ALLEGRO VIBEZ | Added a distinct music-radio visual layer and responsive player/card treatments. | Code committed; playback verification pending |
+| THE BUSINESS OF MUSIC | Added editorial gold/black visual refinement. | Code committed; app verification pending |
+| WorkNow | Added marketplace-specific visual refinement and responsive professional hero/cards. | Code committed; workflow verification pending |
+| Memory Mania | Added neon arcade visual refinement and responsive share/control treatments. | Code committed; app verification pending |
+| AUTO AI | Added automotive-intelligence visual refinement with responsive layout and interaction states. | Code committed; app verification pending |
+| Learner Driver SA | Added responsive road-learning visual refinement while retaining existing route and learning logic. | Code committed; route and learning-flow verification pending |
+| Matric Study AI | Added learner-first teal/green/gold visual refinement without changing the existing learning logic. | Code committed; content and learning-flow verification pending |
 | IZA-TV | Added a dedicated cinematic visual identity and viewer-experience specification covering home, discovery, title details, playback, live guide, rights-cleared artwork, accessibility and operator surfaces. | Specification committed in separate IZA-TV PR #577; viewer UI still requires implementation |
 | Shared visual engine | Added seven portfolio visual profiles and reusable image/hero primitives in IZAKHONO Builder PR #976. | Draft PR; integration/build/visual tests pending |
 
@@ -65,4 +75,4 @@ For each product, record:
 
 ## Current limitation
 
-This programme is a staged rollout, not a claim that every product has already been redesigned. The current branch contains product-specific visual code for DOXA-SURE and CROWNE HAIR BY NETTY. IZA-TV and the shared visual engine have separate pull requests. Further product waves must be implemented and tested independently.
+This programme is a staged rollout, not a claim that every product has already been redesigned. The current branch contains product-specific visual code for DOXA-SURE, CROWNE HAIR BY NETTY, FAISReady, IZAKHONO STUDIO, YHVH Gospel TV, ALLEGRO VIBEZ, THE BUSINESS OF MUSIC, WorkNow, Memory Mania, AUTO AI, Learner Driver SA and Matric Study AI. IZA-TV and the shared visual engine have separate pull requests. All changes remain draft/unpromoted pending product-level tests, visual review and release gates.
