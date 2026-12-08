@@ -1,6 +1,6 @@
 # IZA-TV — International Visual Identity & Viewer Experience
 
-**Status:** Design specification for implementation; not evidence of a public launch.  
+**Status:** Viewer shell implemented at `IZA-TV/viewer/`; service integration, content publication and release acceptance remain outstanding. This is not evidence of a public launch.  
 **Product promise:** Africa. Our Stories. Our Screens. Our World.
 
 ## 1. Creative direction
@@ -121,15 +121,21 @@ Core workspaces:
 
 Dangerous actions (publish, schedule, remove, rights override, emergency slate, commercial change) require explicit confirmation, role checks and audit history.
 
-## 8. Implementation acceptance checklist
+## 8. Current implementation snapshot
+
+The first responsive IZA-TV viewer shell has been committed in `viewer/index.html`, `viewer.css` and `viewer.js`. It includes the IZA-TV wordmark, cinematic abstract hero artwork, discovery category tiles, Films/Series/Music sections, Live TV and channel-guide status panels, responsive navigation, accessible search dialog and empty catalogue states. No real title artwork or programme cards are fabricated. The abstract visual artwork is original CSS composition, not a claim to depict a real film, performer or production.
+
+The shell is not yet connected to identity, a rights-filtered catalogue, playback authorisation, media manifests, EPG or payments. Existing KORA OTT services are potential shared technical providers only; they must first demonstrate tenant/brand isolation and an approved IZA-TV adapter. KORA remains a separate brand and its customer/catalogue records must not leak into IZA-TV.
+
+## 9. Implementation acceptance checklist
 
 - [ ] IZA-TV logo and visual identity are used consistently without borrowing another portfolio brand.
-- [ ] Home page has a distinctive cinematic hero and responsive content rails.
+- [x] Initial viewer shell has a distinctive cinematic hero and responsive editorial sections; real content rails remain gated on approved catalogue integration.
 - [ ] Film, series, documentary, music, live-event and channel cards use appropriate aspect ratios.
 - [ ] All artwork has a rights/asset-register reference and expiry handling.
 - [ ] No fabricated catalogue entries, awards, reviews, ratings or availability claims.
-- [ ] Mobile, desktop and TV navigation are tested.
-- [ ] Keyboard, screen-reader, contrast and reduced-motion checks pass.
+- [x] Responsive web and mobile navigation implemented; desktop/TV browser testing remains outstanding.
+- [ ] Keyboard, screen-reader, contrast and reduced-motion checks pass (implementation includes focus and reduced-motion support; formal audit pending).
 - [ ] Image loading does not cause material layout shift.
 - [ ] Viewer playback and linear channel status are driven by real service state, not static design labels.
 - [ ] Operator controls are role-protected and audited.
