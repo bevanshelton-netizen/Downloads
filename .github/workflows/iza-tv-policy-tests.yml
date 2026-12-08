@@ -1,0 +1,30 @@
+name: IZA-TV Policy Tests
+
+on:
+  pull_request:
+    paths:
+      - "IZA-TV/**"
+      - ".github/workflows/iza-tv-policy-tests.yml"
+  push:
+    branches:
+      - "feature/iza-tv-entertainment-network"
+    paths:
+      - "IZA-TV/**"
+      - ".github/workflows/iza-tv-policy-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  policy-tests:
+    name: Tenant, rights and schedule policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run isolated policy tests
+        run: node --test IZA-TV/services/policy.test.mjs
