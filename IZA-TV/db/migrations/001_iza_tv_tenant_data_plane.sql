@@ -127,14 +127,15 @@ CREATE TABLE IF NOT EXISTS iza_tv.playout_events (
 );
 
 CREATE TABLE IF NOT EXISTS iza_tv.audit_events (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id uuid NOT NULL,
   tenant_id uuid NOT NULL REFERENCES iza_tv.tenants(id),
   actor_id text NOT NULL,
   action text NOT NULL,
   entity_type text NOT NULL,
   entity_id text NOT NULL,
   occurred_at timestamptz NOT NULL DEFAULT now(),
-  metadata jsonb NOT NULL DEFAULT '{}'::jsonb
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  PRIMARY KEY (tenant_id,id)
 );
 
 CREATE INDEX IF NOT EXISTS media_assets_tenant_qc_idx ON iza_tv.media_assets(tenant_id,qc_status,editorial_status);
@@ -148,6 +149,12 @@ CREATE INDEX IF NOT EXISTS audit_events_tenant_time_idx ON iza_tv.audit_events(t
 DO $$
 DECLARE t text;
 BEGIN
+  ALTER TABLE iza_tv.tenants ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE iza_tv.tenants FORCE ROW LEVEL SECURITY;
+  CREATE POLICY tenant_registry_isolation ON iza_tv.tenants
+    USING (id = nullif(current_setting('app.tenant_id', true), '')::uuid)
+    WITH CHECK (id = nullif(current_setting('app.tenant_id', true), '')::uuid);
+
   FOREACH t IN ARRAY ARRAY[
     'channels','media_assets','rights_grants','catalogue_items',
     'schedule_versions','schedule_entries','playout_events','audit_events'
