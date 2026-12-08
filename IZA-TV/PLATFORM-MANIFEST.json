@@ -181,9 +181,16 @@
     "policyModule": "IZA-TV/services/policy.mjs",
     "policyTests": "IZA-TV/services/policy.test.mjs",
     "databaseApplied": false,
-    "policyTestsPassed": false,
+    "policyTestsPassed": true,
     "playoutController": "IZA-TV/services/playout.mjs",
-    "playoutTests": "IZA-TV/services/playout.test.mjs"
+    "playoutTests": "IZA-TV/services/playout.test.mjs",
+    "policyTestEvidence": {
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48163935801",
+      "result": "PASS",
+      "tests": 9,
+      "failed": 0,
+      "scope": "Node unit tests for tenant context, rights windows, schedule overlap/gap validation, deterministic transition IDs and playout continuity fallback"
+    }
   },
   "paymentGatewayPolicy": {
     "approved": [
