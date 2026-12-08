@@ -27,4 +27,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run isolated policy tests
-        run: node --test IZA-TV/services/policy.test.mjs
+        run: node --test IZA-TV/services/*.test.mjs
