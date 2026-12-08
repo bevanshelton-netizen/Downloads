@@ -123,6 +123,12 @@
       "candidate": "IZA-TV policy module",
       "reuseMode": "PURE_VALIDATION_PRIMITIVES",
       "status": "IMPLEMENTED_SOURCE_TESTS_PENDING_CI"
+    },
+    {
+      "capability": "continuous_playout_preflight_controller",
+      "candidate": "IZA-TV playout decision core",
+      "reuseMode": "RIGHTS_GATED_SCHEDULED_SELECTION_AND_CONTINUITY",
+      "status": "IMPLEMENTED_SOURCE_WORKER_OUTPUT_NOT_CONNECTED"
     }
   ],
   "monetisationModels": [
@@ -175,7 +181,9 @@
     "policyModule": "IZA-TV/services/policy.mjs",
     "policyTests": "IZA-TV/services/policy.test.mjs",
     "databaseApplied": false,
-    "policyTestsPassed": false
+    "policyTestsPassed": false,
+    "playoutController": "IZA-TV/services/playout.mjs",
+    "playoutTests": "IZA-TV/services/playout.test.mjs"
   },
   "paymentGatewayPolicy": {
     "approved": [
@@ -196,6 +204,7 @@
     "Owned OBJECT/DATA/QUEUE/NODE01/EDGE code exists in the repository, but production installation, health, capacity and runtime binding have not been verified.",
     "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed.",
     "Dedicated IZA-TV PostgreSQL database and non-owner runtime role have not been provisioned; migration remains unapplied.",
-    "Tenant-isolation database negative tests, object/queue/cache/CDN isolation tests and playout worker tests remain outstanding."
+    "Tenant-isolation database negative tests, object/queue/cache/CDN isolation tests and playout worker tests remain outstanding.",
+    "Playout controller currently produces a deterministic rights-gated decision only; no supervised worker, encoder, HLS packager, origin or public media output is connected."
   ]
 }
