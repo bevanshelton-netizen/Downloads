@@ -57,6 +57,12 @@ A READY Vercel deployment is not proof of a working video stream or a public lau
 
 A first IZA-TV-branded responsive viewer shell now exists at `IZA-TV/viewer/` (`index.html`, `viewer.css`, `viewer.js`). It provides the public-facing navigation, cinematic editorial hero, discovery categories, catalogue empty states, Live TV/EPG status surfaces, music section, responsive mobile navigation and search interaction. It is a front-end foundation only: it does not yet authenticate viewers, fetch the KORA catalogue, authorise playback, show licensed titles, process payments or emit a live channel. Catalogue and channel areas intentionally show preparation states instead of fabricated content or 24/7 claims. The viewer must connect only through a brand/tenant-isolated API adapter after the existing shared OTT services pass the audit and cross-tenant access tests.
 
+## Owned media and 24/7 playout plan
+
+See [OWNED-MEDIA-AND-24-7-PLAYOUT-PLAN.md](OWNED-MEDIA-AND-24-7-PLAYOUT-PLAN.md). It maps IZA-TV onto the existing IZAKHONO OBJECT, DATA, QUEUE, NODE01 and EDGE components, defines the isolated tenant boundary, media lifecycle, continuous scheduler/playout model, EPG, as-run records, iKhokha-only commercial boundary and release acceptance gates.
+
+Repository inspection confirms reusable owned service software exists, but does not prove that the owner runtime is currently online or that object, data, queue, edge or media workers are installed and healthy. The ALLEGRO VIBEZ Icecast/Liquidsoap stack is audio-radio only; it is not a video FAST-channel engine. KORA's schedule editor is not a 24/7 playout engine. Do not connect KORA catalogue, customer, entitlement, playback or payment records to IZA-TV without independently tested tenant isolation.
+
 ## First release objective
 
 Deliver a real IZA-TV-branded web experience connected to a verified catalogue and playback path, with a separate operator control plane for content, rights, schedules and revenue. Start with web/mobile playback and one verified linear channel; expand device apps and channel count after operational acceptance.
