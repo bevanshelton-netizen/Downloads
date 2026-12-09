@@ -97,7 +97,7 @@ export function createIzaTvPaymentStore({ pool, now = () => new Date() } = {}) {
           "(id,tenant_id,provider,external_transaction_id,product_code,subject_id,entitlement_seconds,amount_cents,currency,state) " +
           "VALUES ($1::uuid,$2::uuid,'ikhokha',$3,$4,$5,$6,$7,'ZAR','pending') " +
           "ON CONFLICT (tenant_id,provider,external_transaction_id) DO NOTHING " +
-          "RETURNING id,tenant_id,provider,external_transaction_id,paylink_id,product_code,subject_id,entitlement_seconds,amount_cents,currency,state,paid_at",
+          "RETURNING id,tenant_id,provider,external_transaction_id,paylink_id,paylink_url,product_code,subject_id,entitlement_seconds,amount_cents,currency,state,paid_at",
           [id, tenantId, transactionId, product, subject, term, amount]
         );
         if (inserted.rowCount === 1) return mapOrder(inserted.rows[0]);
@@ -125,7 +125,7 @@ export function createIzaTvPaymentStore({ pool, now = () => new Date() } = {}) {
           "UPDATE iza_tv.payment_orders SET paylink_id=$3,paylink_url=$4,updated_at=$5::timestamptz " +
           "WHERE tenant_id=$1::uuid AND provider='ikhokha' AND external_transaction_id=$2 " +
           "AND state='pending' AND (paylink_id IS NULL OR (paylink_id=$3 AND paylink_url=$4)) " +
-          "RETURNING id,tenant_id,provider,external_transaction_id,paylink_id,product_code,subject_id,entitlement_seconds,amount_cents,currency,state,paid_at",
+          "RETURNING id,tenant_id,provider,external_transaction_id,paylink_id,paylink_url,product_code,subject_id,entitlement_seconds,amount_cents,currency,state,paid_at",
           [tenantId, transactionId, linkId, linkUrl, now().toISOString()]
         );
         if (updated.rowCount === 1) return mapOrder(updated.rows[0]);
