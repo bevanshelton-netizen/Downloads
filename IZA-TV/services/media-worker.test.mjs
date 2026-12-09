@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createQueueWorkerAdapter, createObjectNodeWorkerAdapter, processOneMediaJob } from "./media-worker.mjs";
+import { createQueueWorkerAdapter, createObjectNodeWorkerAdapter, processOneMediaJob, runMediaWorker } from "./media-worker.mjs";
 import { createHash } from "node:crypto";
 
 const source = Buffer.from("source-video-bytes");
@@ -85,4 +85,33 @@ test("queue and object adapters follow owned node API contracts", async () => {
   assert.equal(calls[0].options.headers["x-izakhono-key"], "secret");
   assert.match(calls[1].url, /tenant\/tenant-a\/assets\/asset-01\/source$/);
   assert.equal(calls[2].options.method, "PUT");
+});
+
+
+test("supervised worker poller stops cleanly on abort and reports activity", async () => {
+  const controller = new AbortController();
+  let calls = 0;
+  const running = runMediaWorker({
+    signal: controller.signal,
+    idlePollMs: 250,
+    processJob: async () => { calls += 1; return { state: "idle" }; }
+  });
+  await new Promise(resolve => setTimeout(resolve, 20));
+  controller.abort();
+  const stats = await running;
+  assert.ok(calls >= 1);
+  assert.equal(stats.idlePolls, calls);
+  assert.equal(stats.infrastructureErrors, 0);
+});
+
+test("worker rejects tenant path prefix tricks in queued jobs", async () => {
+  const { calls, config } = setup({
+    queue: { ...setup().config.queue, lease: async () => ({
+      id: "job-evil",
+      payload_json: JSON.stringify({ ...payload, source: { ...payload.source, key: payload.source.key + "-other" } })
+    }) }
+  });
+  const result = await processOneMediaJob(config);
+  assert.match(result.error, /INVALID_IZA_TV_MEDIA_JOB/);
+  assert.equal(calls[0][0], "fail");
 });
