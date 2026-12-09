@@ -135,12 +135,13 @@ export function buildMasterPlaylist(renditions) {
   if (!Array.isArray(renditions) || renditions.length < 1) throw new Error("HLS_RENDITIONS_REQUIRED");
   const lines = ["#EXTM3U", "#EXT-X-VERSION:3"];
   for (const rendition of renditions) {
+    const bandwidth = rendition.peakBandwidth ?? rendition.bandwidth;
     if (!/^[0-9]+p$/.test(rendition.name) ||
         !Number.isSafeInteger(rendition.width) || !Number.isSafeInteger(rendition.height) ||
-        !Number.isSafeInteger(rendition.peakBandwidth) || rendition.peakBandwidth < 1) {
+        !Number.isSafeInteger(bandwidth) || bandwidth < 1) {
       throw new Error("HLS_RENDITION_METADATA_INVALID");
     }
-    lines.push("#EXT-X-STREAM-INF:BANDWIDTH=" + rendition.peakBandwidth +
+    lines.push("#EXT-X-STREAM-INF:BANDWIDTH=" + bandwidth +
       ",RESOLUTION=" + rendition.width + "x" + rendition.height);
     lines.push(rendition.name + "/index.m3u8");
   }
