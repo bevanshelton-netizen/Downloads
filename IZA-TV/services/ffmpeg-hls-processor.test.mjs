@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { writeFile } from "node:fs/promises";
-import { runMediaTool, createFfmpegHlsProcessor, buildRenditionLadder, buildMasterPlaylist } from "./ffmpeg-hls-processor.mjs";
+import { runMediaTool, createFfmpegHlsProcessor, buildRenditionLadder, buildMasterPlaylist, validateAlignedRenditionTimelines } from "./ffmpeg-hls-processor.mjs";
 
 function fakeSpawn({ stdout = "", stderr = "", code = 0, hold = false } = {}) {
   const calls = [];
@@ -163,4 +163,15 @@ test("processor packages every supported rendition and a complete private object
   assert.ok(result.objects.some(item => item.key.includes("/1080p/segment00000.ts")));
   const master = result.objects.find(item => item.key.endsWith("/master.m3u8"));
   assert.match(Buffer.from(master.bytes).toString("utf8"), /BANDWIDTH=5542000,RESOLUTION=1920x1080/);
+});
+
+
+test("adaptive renditions must have aligned segment counts and boundaries", () => {
+  assert.equal(validateAlignedRenditionTimelines([[6, 6, 2], [6.1, 5.95, 1.95]]), true);
+  assert.throws(() => validateAlignedRenditionTimelines([[6, 6], [6]]),
+    /RENDITION_ALIGNMENT_FAILED/);
+  assert.throws(() => validateAlignedRenditionTimelines([[6, 6], [6, 5.5]]),
+    /RENDITION_ALIGNMENT_FAILED/);
+  assert.throws(() => validateAlignedRenditionTimelines([[6], [0]]),
+    /RENDITION_TIMELINE_INVALID/);
 });
