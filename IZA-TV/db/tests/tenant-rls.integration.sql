@@ -133,6 +133,36 @@ BEGIN
   GET DIAGNOSTICS changed = ROW_COUNT; IF changed <> 0 THEN RAISE EXCEPTION 'cross-tenant audit update succeeded'; END IF;
 END $rls$;
 
+-- Exercise UPDATE and DELETE isolation uniformly across every tenant-owned table.
+DO $rls$
+DECLARE
+  table_name text;
+  affected integer;
+BEGIN
+  FOREACH table_name IN ARRAY ARRAY[
+    'tenants','channels','media_assets','rights_grants','catalogue_items',
+    'schedule_versions','schedule_entries','playout_events','audit_events'
+  ] LOOP
+    EXECUTE format(
+      'UPDATE iza_tv.%I SET tenant_id = tenant_id WHERE tenant_id = $1',
+      table_name
+    ) USING '22222222-2222-4222-8222-222222222222'::uuid;
+    GET DIAGNOSTICS affected = ROW_COUNT;
+    IF affected <> 0 THEN
+      RAISE EXCEPTION 'Cross-tenant UPDATE exposed rows in %', table_name;
+    END IF;
+
+    EXECUTE format(
+      'DELETE FROM iza_tv.%I WHERE tenant_id = $1',
+      table_name
+    ) USING '22222222-2222-4222-8222-222222222222'::uuid;
+    GET DIAGNOSTICS affected = ROW_COUNT;
+    IF affected <> 0 THEN
+      RAISE EXCEPTION 'Cross-tenant DELETE exposed rows in %', table_name;
+    END IF;
+  END LOOP;
+END $rls$;
+
 -- A tenant A session cannot insert a row attributed to tenant B.
 DO $rls$
 BEGIN
