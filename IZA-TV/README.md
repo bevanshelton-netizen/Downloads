@@ -98,3 +98,6 @@ A deterministic tenant-scoped UTC EPG generator emits programme records and XMLT
 ## Leased media worker and private HLS packaging
 
 Added a QUEUE NODE lease/ack/fail worker, source hash verification, tenant/asset output isolation, rights checks before processing and metadata commit, and private HLS object upload. The FFmpeg processor uses installed `ffprobe`/`ffmpeg` binaries to probe and package a 1280×720 H.264/AAC HLS VOD rendition, with playlist/segment validation. See [worker and pipeline details](MEDIA-PIPELINE-AND-EPG.md). These are authored source components: no worker runtime or encoder binaries are verified as installed, and catalogue persistence still requires the dedicated IZA-TV database adapter. Output remains private and non-publishable until separate rights/editorial release.
+
+
+The worker includes a supervised sequential polling loop with graceful shutdown and bounded retry delay. Current CI verification: [26 tests passed, 0 failed](https://github.com/bevanshelton-netizen/Downloads/actions/runs/48269072519).
