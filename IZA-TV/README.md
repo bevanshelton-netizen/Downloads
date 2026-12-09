@@ -43,15 +43,15 @@ External hosting and media delivery may remain as reversible adapters or resilie
 
 | Existing asset | Evidence found | IZA-TV treatment |
 |---|---|---|
-| IZAKHONO OTT Vercel project | Latest deployment record READY; project metadata says live=false | Inspect and reuse only after application, playback and public-route tests |
-| IZAKHONO Media Engine | Latest deployment record READY; project metadata says live=false | Inspect media processing and storage contracts before integration |
+| `izakhono-ott` Vercel project | Latest deployment READY, but project metadata says `live=false`; inspected deployment contains one static `src/index.html` landing page titled `PRIME — Africa to the World`, with no video/HLS player code in that source | Not a verified OTT service or IZA-TV frontend; preserve as an existing candidate asset, but do not route IZA-TV viewers to it |
+| `izakhono-media-engine` Vercel project | Latest deployment READY, but project metadata says `live=false`; deployed API source is KORA Creator Studio shot-list generation (KORA TV ident, presenter intro, creator montage), not FFmpeg/FFprobe, transcoding or HLS packaging | KORA-branded service; do not reuse as IZA-TV media processing. Build an independent IZA-TV adapter or a neutral shared engine with explicit tenant isolation and written service boundaries |
 | VIDEONOMY | Latest deployment record READY; linked to Downloads repo | Inspect video platform and owned-runtime gates |
 | KORA OTT application | Existing catalogue, search, home and playback API routes; device roadmap | Reuse suitable neutral OTT contracts; preserve KORA brand boundary |
 | KORA Master Control | Existing channel and schedule editor | Reuse or extend shared scheduling capability; current editor is not itself a 24/7 playout engine |
 | KORA TV / KORA LIVE | Channel schema, source routing and live-session state package | Reuse vendor-neutral patterns/adapters where technically suitable |
 | YHVH Gospel Engine | Separate daily schedule JSON and Gospel TV operations plan | Keep YHVH brand, editorial policy and rights separate; integrate only through an approved adapter |
 
-A READY Vercel deployment is not proof of a working video stream or a public launch. The existing KORA schedule editor is a programme/EPG administration surface; it must not be described as autonomous 24/7 playout until a separate runtime demonstrates continuous output, transitions, fallback and monitoring.
+A READY Vercel deployment is not proof of a working video stream or a public launch. Source inspection of the current `izakhono-ott` deployment found only a single static PRIME landing page (no player/HLS implementation); source inspection of `izakhono-media-engine` found a KORA Creator Studio shot-list API, not a transcoding engine. These are not production OTT/video services for IZA-TV and must not be treated as such. The existing KORA schedule editor is a programme/EPG administration surface; it must not be described as autonomous 24/7 playout until a separate runtime demonstrates continuous output, transitions, fallback and monitoring.
 
 ## Viewer experience implementation
 
