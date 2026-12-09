@@ -38,3 +38,18 @@ No NODE01 runtime, OBJECT NODE capacity, QUEUE NODE health, storage backup, work
 ## Security boundary
 
 The object and queue credentials are server-only secrets. Never send service keys to browser clients or put them in job payloads. Queue payloads carry tenant, asset and object references, not media bytes or signed public URLs. Every worker query and write must include the IZA-TV tenant identity. Shared KORA/YHVH/Allegro/Ubuntu datasets and customer identities are out of scope.
+
+
+## Leased worker and HLS packaging implementation
+
+The next source layer is now present:
+
+- `services/media-worker.mjs` implements the QUEUE NODE lease/ack/fail contract, source-object retrieval, SHA-256 and byte-count verification, tenant/asset output-prefix enforcement, private rendition upload, rights re-check before catalogue commit, and ACK only after the injected catalogue persistence adapter succeeds.
+- `services/ffmpeg-processor.mjs` invokes installed `ffprobe` and `ffmpeg` binaries without a shell, validates video presence and duration, creates a 1280×720 H.264/AAC HLS VOD rendition, checks the playlist ENDLIST, segment references and durations, and returns private package objects for upload.
+- Worker tests use injected adapters and do not claim that ffmpeg, the worker process, or production dependencies are installed.
+
+The worker requires an explicit tenant-aware `rightsCheck` and `recordAsset` database adapter. It marks output `processed-private` and `publishable: false`; publication is deliberately a separate rights/editorial release decision. If metadata persistence fails, the queue job is not ACKed.
+
+## Runtime prerequisites still outstanding
+
+Install and pin compatible ffmpeg/ffprobe builds on an IZAKHONO-owned worker runtime; provide private OBJECT NODE and QUEUE NODE credentials; apply and test the dedicated IZA-TV database migration; implement the tenant-aware catalogue persistence adapter; provision scratch-disk capacity and job concurrency limits; configure monitoring, backups and restore drills; and perform real sample-file, segment, playback and failover acceptance. No production worker is claimed running.
