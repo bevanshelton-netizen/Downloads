@@ -62,7 +62,7 @@ function validatePackagedHls(packaged, { tenantId, assetId }) {
     const durations = [...playlistText.matchAll(/#EXTINF:([0-9.]+),/g)].map(x => Number(x[1]));
     if (segmentNames.length !== rendition.segmentCount || durations.length !== segmentNames.length ||
         durations.some(x => !Number.isFinite(x) || x <= 0) ||
-        segmentNames.some(name => name.includes("/") || name.includes("\\\\") || name.includes("..") ||
+        segmentNames.some(name => name.includes("/") || name.includes("\\") || name.includes("..") ||
           !/^[A-Za-z0-9_.-]+\\.ts$/.test(name) ||
           !byKey.has(prefix + rendition.name + "/" + name))) {
       throw new Error("RENDITION_SEGMENT_VALIDATION_FAILED");
