@@ -16,8 +16,8 @@ function healthyInput(overrides = {}) {
       tenantId, channelId, ok: true, manifestAvailable: true,
       segmentAt: "2026-12-09T11:59:58.000Z"
     },
-    schedule: { tenantId, channelId, gapDetected: false, currentEntryPublished: true },
-    rights: { tenantId, channelId, currentAssetCleared: true },
+    schedule: { tenantId, channelId, checkedAt: "2026-12-09T11:59:55.000Z", gapDetected: false, currentEntryPublished: true },
+    rights: { tenantId, channelId, checkedAt: "2026-12-09T11:59:55.000Z", currentAssetCleared: true },
     ...overrides
   };
 }
@@ -76,4 +76,31 @@ test("never treats a healthy instant as proof of 24/7 operation", () => {
   const result = evaluateBroadcastHealth(healthyInput());
   assert.equal(result.continuousOperationVerified, false);
   assert.match(result.requiredAcceptance, /72-hour unattended/);
+});
+
+test("degrades when schedule or rights evidence is stale", () => {
+  const result = evaluateBroadcastHealth(healthyInput({
+    schedule: { tenantId, channelId, checkedAt: "2026-12-09T11:58:00.000Z", gapDetected: false, currentEntryPublished: true },
+    rights: { tenantId, channelId, checkedAt: "2026-12-09T11:58:00.000Z", currentAssetCleared: true }
+  }));
+  assert.ok(result.alerts.includes("SCHEDULE_EVIDENCE_STALE"));
+  assert.ok(result.alerts.includes("RIGHTS_EVIDENCE_STALE"));
+});
+
+test("rejects future-dated schedule and rights evidence", () => {
+  const result = evaluateBroadcastHealth(healthyInput({
+    schedule: { tenantId, channelId, checkedAt: "2026-12-09T12:01:00.000Z", gapDetected: false, currentEntryPublished: true },
+    rights: { tenantId, channelId, checkedAt: "2026-12-09T12:01:00.000Z", currentAssetCleared: true }
+  }));
+  assert.ok(result.alerts.includes("SCHEDULE_EVIDENCE_FROM_FUTURE"));
+  assert.ok(result.alerts.includes("RIGHTS_EVIDENCE_FROM_FUTURE"));
+});
+
+test("fails closed when schedule or rights evidence timestamps are missing", () => {
+  assert.throws(() => evaluateBroadcastHealth(healthyInput({
+    schedule: { tenantId, channelId, gapDetected: false, currentEntryPublished: true }
+  })), /BROADCAST_HEALTH_SCHEDULE_TIME_INVALID/);
+  assert.throws(() => evaluateBroadcastHealth(healthyInput({
+    rights: { tenantId, channelId, currentAssetCleared: true }
+  })), /BROADCAST_HEALTH_RIGHTS_TIME_INVALID/);
 });
