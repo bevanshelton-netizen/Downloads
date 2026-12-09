@@ -24,6 +24,7 @@ function mapOrder(row) {
     provider: row.provider,
     externalTransactionID: row.external_transaction_id,
     paylinkID: row.paylink_id,
+    paylinkUrl: row.paylink_url,
     productCode: row.product_code,
     subjectId: row.subject_id,
     entitlementSeconds: Number(row.entitlement_seconds),
@@ -66,7 +67,7 @@ export function createIzaTvPaymentStore({ pool, now = () => new Date() } = {}) {
 
   async function selectOrder(client, tenantId, externalTransactionID, lock = false) {
     const result = await client.query(
-      "SELECT id,tenant_id,provider,external_transaction_id,paylink_id,product_code,subject_id," +
+      "SELECT id,tenant_id,provider,external_transaction_id,paylink_id,paylink_url,product_code,subject_id," +
       "entitlement_seconds,amount_cents,currency,state,paid_at " +
       "FROM iza_tv.payment_orders WHERE tenant_id=$1::uuid AND provider='ikhokha' " +
       "AND external_transaction_id=$2" + (lock ? " FOR UPDATE" : ""),
@@ -110,21 +111,26 @@ export function createIzaTvPaymentStore({ pool, now = () => new Date() } = {}) {
       });
     },
 
-    async attachPaylink({ tenantId, externalTransactionID, paylinkID } = {}) {
+    async attachPaylink({ tenantId, externalTransactionID, paylinkID, paylinkUrl } = {}) {
       uuid(tenantId, "TENANT");
       const transactionId = text(externalTransactionID, "EXTERNAL_TRANSACTION_ID", 128);
       const linkId = text(paylinkID, "PAYLINK_ID", 256);
+      const linkUrl = text(paylinkUrl, "PAYLINK_URL", 2048);
+      const parsedLink = new URL(linkUrl);
+      if (parsedLink.protocol !== "https:" || parsedLink.hostname !== "securepay.ikhokha.red" || parsedLink.username || parsedLink.password) {
+        throw new Error("PAYMENT_PAYLINK_URL_INVALID");
+      }
       return inTenantTransaction(tenantId, async client => {
         const updated = await client.query(
-          "UPDATE iza_tv.payment_orders SET paylink_id=$3,updated_at=$4::timestamptz " +
+          "UPDATE iza_tv.payment_orders SET paylink_id=$3,paylink_url=$4,updated_at=$5::timestamptz " +
           "WHERE tenant_id=$1::uuid AND provider='ikhokha' AND external_transaction_id=$2 " +
-          "AND state='pending' AND (paylink_id IS NULL OR paylink_id=$3) " +
+          "AND state='pending' AND (paylink_id IS NULL OR (paylink_id=$3 AND paylink_url=$4)) " +
           "RETURNING id,tenant_id,provider,external_transaction_id,paylink_id,product_code,subject_id,entitlement_seconds,amount_cents,currency,state,paid_at",
-          [tenantId, transactionId, linkId, now().toISOString()]
+          [tenantId, transactionId, linkId, linkUrl, now().toISOString()]
         );
         if (updated.rowCount === 1) return mapOrder(updated.rows[0]);
         const existing = await selectOrder(client, tenantId, transactionId, true);
-        if (existing?.paylink_id === linkId && existing.state === "pending") return mapOrder(existing);
+        if (existing?.paylink_id === linkId && existing.paylink_url === linkUrl && existing.state === "pending") return mapOrder(existing);
         throw new Error("PAYMENT_PAYLINK_ATTACH_CONFLICT");
       });
     },
