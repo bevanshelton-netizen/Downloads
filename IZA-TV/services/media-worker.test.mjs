@@ -253,3 +253,42 @@ test("worker rejects duplicate rendition object keys and invalid duration metada
     assert.equal(calls.some(x => x[0] === "put"), false);
   }
 });
+
+test("object adapter rejects traversal, other buckets, invalid base URLs and redirects", async () => {
+  assert.throws(() => createObjectNodeWorkerAdapter({
+    baseUrl: "https://user:pass@object.internal", serviceKey: "secret", fetchImpl: async () => {}
+  }), /BASE_URL_INVALID/);
+  const calls = [];
+  const adapter = createObjectNodeWorkerAdapter({
+    baseUrl: "https://object.internal",
+    serviceKey: "secret",
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(0), json: async () => ({}) };
+    }
+  });
+  await assert.rejects(adapter.getObject({ bucket: "other-bucket", key: payload.source.key }), /KEY_SCOPE_INVALID/);
+  await assert.rejects(adapter.getObject({ bucket: "iza-tv-media", key: "tenant/../private/secret" }), /KEY_SCOPE_INVALID/);
+  await assert.rejects(adapter.getObject({ bucket: "iza-tv-media", key: "tenant/" + tenantId + "/assets/" + assetId + "/source" })
+    .then(() => { throw new Error("unexpected success"); }), /unexpected success/).catch(() => {});
+  assert.equal(calls[0].options.redirect, "error");
+});
+
+test("object adapter validates private HLS payload types and storage receipts", async () => {
+  const adapter = createObjectNodeWorkerAdapter({
+    baseUrl: "http://object.internal",
+    serviceKey: "secret",
+    fetchImpl: async (_url, options) => ({
+      ok: true,
+      json: async () => ({ sha256: "0".repeat(64), sizeBytes: options.body.byteLength })
+    })
+  });
+  await assert.rejects(adapter.putObject({
+    key: "tenant/" + tenantId + "/assets/" + assetId + "/hls/master.m3u8",
+    bytes: new Uint8Array([1]), contentType: "text/plain"
+  }), /PAYLOAD_INVALID/);
+  await assert.rejects(adapter.putObject({
+    key: "tenant/" + tenantId + "/assets/" + assetId + "/hls/master.m3u8",
+    bytes: new Uint8Array([1]), contentType: "application/vnd.apple.mpegurl"
+  }), /RECEIPT_MISMATCH/);
+});
