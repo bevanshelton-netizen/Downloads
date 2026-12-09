@@ -65,7 +65,7 @@ Repository inspection confirms reusable owned service software exists, but does 
 
 ## Isolated data and policy foundation
 
-A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. **48 tests passed, 0 failed** on the latest verified code. [View the 48-test GitHub Actions run](https://github.com/bevanshelton-netizen/Downloads/actions/runs/48356980634). The [NODE01 architecture invariant also passed](https://github.com/bevanshelton-netizen/Downloads/actions/runs/48357010036). Coverage includes tenant policy, rights, schedules, UUID-validated media ingest, leased worker, rights recheck, no-ACK-on-database-failure, tenant object-path defence, adaptive HLS master playlist validation, UTC/XMLTV EPG, PostgreSQL transaction behaviour, published rights-cleared schedule reads, idempotent as-run ledger and linear playout transition coordination. These are source artifacts only: the migration has not been applied and the database role has not been provisioned. See [database deployment and negative-test runbook](db/README.md).
+A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. **62 tests passed, 0 failed** on the latest verified code. [View the 62-test GitHub Actions run](https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367194680). The [NODE01 architecture invariant also passed](https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367194619). Coverage includes tenant policy, rights, schedules, UUID-validated media ingest, leased worker, rights recheck, no-ACK-on-database-failure, tenant object-path defence, adaptive HLS master playlist validation, UTC/XMLTV EPG, PostgreSQL transaction behaviour, published rights-cleared schedule reads, idempotent as-run ledger and linear playout transition coordination. These are source artifacts only: the migration has not been applied and the database role has not been provisioned. See [database deployment and negative-test runbook](db/README.md).
 
 ## First release objective
 
@@ -92,7 +92,7 @@ The media pipeline now includes bounded private source ingest, UUID-aligned tena
 
 A deterministic tenant-scoped UTC EPG generator emits programme records and XMLTV for published schedule snapshots. The new media-pipeline and EPG unit tests run in the existing IZA-TV CI workflow. These components are not yet connected to the IZA-TV database or production services.
 
-**Not yet built:** ffprobe/media validation, malware scanning, editorial QC automation, transcoding, HLS/DASH packaging, rendition and segment validation, playback probing, a supervised continuous playout worker, live EPG API, or verified 24/7 output. The OBJECT NODE and QUEUE NODE code is present, but runtime health, capacity, backup/restore and service credentials remain unverified.
+**Not yet accepted in production:** malware scanning, editorial QC automation, real-media FFmpeg/FFprobe execution, device playback probing, live EPG API, continuous channel output and verified 24/7 operation. Source-level media probing, adaptive HLS packaging, segment validation and supervised media-worker logic exist, but no real media has been processed on the owned runtime. OBJECT NODE and QUEUE NODE runtime health, capacity, backup/restore and service credentials remain unverified.
 
 
 ## Leased media worker and private HLS packaging
@@ -100,7 +100,7 @@ A deterministic tenant-scoped UTC EPG generator emits programme records and XMLT
 Added a QUEUE NODE lease/ack/fail worker, source hash verification, tenant/asset output isolation, rights checks before processing and metadata commit, and private HLS object upload. The FFmpeg processor uses installed `ffprobe`/`ffmpeg` binaries to probe and package a 1280×720 H.264/AAC HLS VOD rendition, with playlist/segment validation. See [worker and pipeline details](MEDIA-PIPELINE-AND-EPG.md). These are authored source components: no worker runtime or encoder binaries are verified as installed, and catalogue persistence still requires the dedicated IZA-TV database adapter. Output remains private and non-publishable until separate rights/editorial release.
 
 
-The worker includes a supervised sequential polling loop with graceful shutdown and bounded retry delay. Current CI verification: [26 tests passed, 0 failed](https://github.com/bevanshelton-netizen/Downloads/actions/runs/48269072519).
+The worker includes a supervised sequential polling loop with graceful shutdown and bounded retry delay. Current overall CI verification is recorded in the 62-test run linked above.
 
 
 ## Dedicated PostgreSQL persistence adapter
