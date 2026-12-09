@@ -5,9 +5,11 @@ import { createHash } from "node:crypto";
 
 const source = Buffer.from("source-video-bytes");
 const digest = createHash("sha256").update(source).digest("hex");
+const tenantId = "11111111-1111-4111-8111-111111111111";
+const assetId = "22222222-2222-4222-8222-222222222222";
 const payload = {
-  type: "iza-tv.media.process.v1", brandId: "iza-tv", tenantId: "tenant-a", assetId: "asset-01",
-  source: { bucket: "iza-tv-media", key: "tenant/tenant-a/assets/asset-01/source", sha256: digest, sizeBytes: source.length }
+  type: "iza-tv.media.process.v1", brandId: "iza-tv", tenantId, assetId,
+  source: { bucket: "iza-tv-media", key: "tenant/${tenantId}/assets/${assetId}/source", sha256: digest, sizeBytes: source.length }
 };
 function setup(overrides = {}) {
   const calls = [];
@@ -22,8 +24,8 @@ function setup(overrides = {}) {
   };
   const processor = async () => ({
     probe: { durationSeconds: 42, videoCodec: "h264" },
-    masterPlaylistKey: "tenant/tenant-a/assets/asset-01/hls/master.m3u8",
-    objects: [{ key: "tenant/tenant-a/assets/asset-01/hls/master.m3u8", bytes: Buffer.from("#EXTM3U"), contentType: "application/vnd.apple.mpegurl" }],
+    masterPlaylistKey: "tenant/${tenantId}/assets/${assetId}/hls/master.m3u8",
+    objects: [{ key: "tenant/${tenantId}/assets/${assetId}/hls/master.m3u8", bytes: Buffer.from("#EXTM3U"), contentType: "application/vnd.apple.mpegurl" }],
     renditions: [{ name: "source-test" }]
   });
   const config = {
@@ -61,8 +63,8 @@ test("worker rejects source hash mismatch and does not commit", async () => {
 
 test("worker rejects rendition keys outside the tenant asset prefix", async () => {
   const { calls, config } = setup({ processor: async () => ({
-    probe: { durationSeconds: 1, videoCodec: "h264" }, masterPlaylistKey: "tenant/tenant-b/assets/asset-01/hls/master.m3u8",
-    objects: [{ key: "tenant/tenant-b/assets/asset-01/hls/master.m3u8", bytes: Buffer.from("x"), contentType: "x" }]
+    probe: { durationSeconds: 1, videoCodec: "h264" }, masterPlaylistKey: `tenant/11111111-1111-4111-8111-111111111112/assets/${assetId}/hls/master.m3u8`,
+    objects: [{ key: `tenant/11111111-1111-4111-8111-111111111112/assets/${assetId}/hls/master.m3u8`, bytes: Buffer.from("x"), contentType: "x" }]
   }) });
   const result = await processOneMediaJob(config);
   assert.match(result.error, /INVALID_RENDITION_OBJECT/);
@@ -81,7 +83,7 @@ test("queue and object adapters follow owned node API contracts", async () => {
   assert.equal(await queue.lease(), null);
   const object = createObjectNodeWorkerAdapter({ baseUrl: "http://object", serviceKey: "secret", fetchImpl });
   await object.getObject(payload.source);
-  await object.putObject({ key: "tenant/tenant-a/assets/asset-01/hls/a.ts", bytes: source, contentType: "video/mp2t" });
+  await object.putObject({ key: "tenant/${tenantId}/assets/${assetId}/hls/a.ts", bytes: source, contentType: "video/mp2t" });
   assert.equal(calls[0].options.headers["x-izakhono-key"], "secret");
   assert.match(calls[1].url, /tenant\/tenant-a\/assets\/asset-01\/source$/);
   assert.equal(calls[2].options.method, "PUT");
@@ -102,6 +104,21 @@ test("supervised worker poller stops cleanly on abort and reports activity", asy
   assert.ok(calls >= 1);
   assert.equal(stats.idlePolls, calls);
   assert.equal(stats.infrastructureErrors, 0);
+});
+
+test("worker rejects non-UUID tenant and asset IDs in queued jobs", async () => {
+  for (const patch of [{ tenantId: "tenant-a" }, { assetId: "asset-01" }]) {
+    const { calls, config } = setup({
+      queue: {
+        lease: async () => ({ id: "job-invalid", payload_json: JSON.stringify({ ...payload, ...patch }) }),
+        ack: async id => calls.push(["ack", id]),
+        fail: async (id, error) => calls.push(["fail", id, error.message])
+      }
+    });
+    const result = await processOneMediaJob(config);
+    assert.match(result.error, /INVALID_IZA_TV_MEDIA_JOB/);
+    assert.equal(calls[0][0], "fail");
+  }
 });
 
 test("worker rejects tenant path prefix tricks in queued jobs", async () => {
