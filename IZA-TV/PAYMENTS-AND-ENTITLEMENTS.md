@@ -2,7 +2,7 @@
 
 **Provider:** iKhokha iK Pay API only  
 **Currency:** ZAR  
-**Status:** adapter source and tests in progress; no merchant credentials, production callback, database ledger or live checkout has been connected.
+**Status:** adapter, checkout orchestration and tenant-scoped ledger source are implemented and CI-verified; no merchant credentials, production database, public callback or live checkout is connected.
 
 ## Integration boundary
 
@@ -23,7 +23,7 @@ Official provider documentation: https://developer.ikhokha.com/overview
 - Failure callbacks are recorded only after signature and order matching.
 - No entitlement is granted by the browser return URL or an unverified callback.
 
-The adapter is dependency-injected. A production backend must supply the merchant credentials, secure URLs, fetch implementation, order lookup and durable payment recorder.
+The adapter is dependency-injected. The production runtime must supply merchant credentials, secure URLs, a network fetch implementation and the dedicated IZA-TV PostgreSQL pool.
 
 ## Implemented tenant-scoped persistence foundation
 
@@ -68,7 +68,7 @@ Generate the iK Pay API application key and secret in the IZA-TV merchant's iK D
 ## Not implemented or verified
 
 - Production payment API credentials and merchant approval.
-- Dedicated database order/payment ledger and idempotent entitlement transaction.
+- Production provisioning, migration and operational verification of the dedicated order/payment ledger and idempotent entitlement transaction.
 - Public HTTPS callback route with request-size limits, rate controls and operational alerting.
 - A real iKhokha test/live transaction and verified callback.
 - Refund, chargeback and reconciliation operations.
