@@ -8,7 +8,7 @@ const record = {
   tenantId, brandId: "iza-tv", assetId,
   sourceSha256: "a".repeat(64),
   masterPlaylistKey: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
-  renditions: [{ name: "720p", playlist: "720p/index.m3u8" }],
+  renditions: [{ name: "720p", playlistKey: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8` }],
   probe: { durationSeconds: 90, videoCodec: "h264" },
   processedAt: "2026-12-09T10:00:00.000Z",
   state: "processed-private", publishable: false
