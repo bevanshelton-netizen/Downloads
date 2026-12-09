@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, writeFile, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, readFile, readdir, rm, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, basename } from "node:path";
 
@@ -81,11 +81,11 @@ export function createFfmpegHlsProcessor({
       if (!video || !Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > maxDurationSeconds) {
         throw new Error("MEDIA_PROBE_REJECTED");
       }
-      await import("node:fs/promises").then(fs => fs.mkdir(outputDir, { recursive: true }));
+      await mkdir(outputDir, { recursive: true });
       await runBinary(ffmpegPath, [
         "-hide_banner", "-nostdin", "-y", "-i", inputPath,
         "-map", "0:v:0", ...(audio ? ["-map", "0:a:0"] : ["-an"]),
-        "-vf", "scale=w='min(1280,iw)':h=-2",
+        "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
         ...(audio ? ["-c:a", "aac", "-b:a", "128k"] : []),
         "-f", "hls", "-hls_time", "6", "-hls_playlist_type", "vod",
