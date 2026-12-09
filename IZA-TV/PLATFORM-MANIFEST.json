@@ -200,10 +200,10 @@
     "ffmpegProcessorTests": "IZA-TV/services/ffmpeg-processor.test.mjs",
     "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
-      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367194680",
-      "architectureWorkflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367194619",
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367410447",
+      "architectureWorkflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367410449",
       "result": "PASS",
-      "tests": 62,
+      "tests": 70,
       "failed": 0,
       "scope": "Tenant and rights policy, schedule policy, UUID-aligned media ingest and worker, source provenance, rights recheck, private object path defence, adaptive HLS master playlist, PostgreSQL persistence transactions, rights-cleared published-schedule reads, idempotent as-run ledger, deterministic linear playout transition coordinator, continuity fallback and output confirmation tests. Complete HLS rendition graph validation before upload, including master/rendition playlist references, segment presence/durations, duplicate object keys, MIME types and private tenant path integrity."
     },
