@@ -11,7 +11,7 @@ function parsePayload(job) {
   try { payload = JSON.parse(job.payload_json); }
   catch { throw new Error("INVALID_MEDIA_JOB_JSON"); }
   if (payload?.type !== "iza-tv.media.process.v1" || payload.brandId !== "iza-tv" ||
-      ! /^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$/.test(payload.tenantId || "") ||
+      !/^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$/.test(payload.tenantId || "") ||
       !/^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$/.test(payload.assetId || "") || payload.source?.bucket !== BUCKET ||
       typeof payload.source?.key !== "string" || payload.source.key !== `tenant/${payload.tenantId}/assets/${payload.assetId}/source` ||
       !/^[a-f0-9]{64}$/.test(payload.source.sha256 || "")) {
