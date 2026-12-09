@@ -50,6 +50,8 @@ pg_dump --format=custom --no-owner --file=iza-tv-pre-migration.dump "$DATABASE_U
 pg_restore --list iza-tv-pre-migration.dump >/dev/null
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
   -f IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+  -f IZA-TV/db/migrations/002_iza_tv_commercial_ledger.sql
 ```
 
 Store the checksum, backup ID, operator, UTC start/end, database version and migration result in the change record. The example assumes the protected environment supplies `DATABASE_URL`; do not echo it or print it in diagnostics.
