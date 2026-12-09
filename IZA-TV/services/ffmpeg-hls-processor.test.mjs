@@ -152,6 +152,9 @@ test("processor packages every supported rendition and a complete private object
     scope: { tenantId: "tenant-a", assetId: "asset-a", brandId: "iza-tv" }
   });
   assert.equal(ffmpegCalls.length, 3);
+  assert.ok(ffmpegCalls.every(args =>
+    args.includes("-force_key_frames") && args.includes("expr:gte(t,n_forced*6)") &&
+    args.includes("-sc_threshold") && args.includes("0")));
   assert.deepEqual(result.renditions.map(item => item.name), ["360p", "720p", "1080p"]);
   assert.equal(result.objects.length, 7);
   assert.ok(result.objects.some(item => item.key.endsWith("/master.m3u8")));
