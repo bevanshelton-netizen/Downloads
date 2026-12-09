@@ -38,6 +38,7 @@ export function createIzaTvCatalogueStore({ store, tenantId } = {}) {
   const eligibility = `
     ci.tenant_id = $1::uuid
     AND ci.publication_status = 'published'
+    AND ci.published_at IS NOT NULL
     AND a.processing_state = 'processed-private'
     AND a.qc_status = 'passed'
     AND a.editorial_status = 'approved'
