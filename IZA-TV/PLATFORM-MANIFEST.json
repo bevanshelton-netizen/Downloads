@@ -197,11 +197,12 @@
     "ffmpegProcessorTests": "IZA-TV/services/ffmpeg-processor.test.mjs",
     "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
-      "workflow": null,
-      "result": "PENDING_CURRENT_COMMIT_CI",
-      "tests": null,
-      "failed": null,
-      "scope": "UUID-aligned ingest and queue worker validation; tenant-safe private object paths; adaptive HLS 360p/720p/1080p master playlist validation; worker rights recheck and no-ACK-on-database-failure; PostgreSQL adapter transaction and tenant-bound metadata unit tests."
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48355175072",
+      "architectureWorkflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48355175699",
+      "result": "PASS",
+      "tests": 38,
+      "failed": 0,
+      "scope": "Tenant and rights policy, schedule/planning, media ingest UUID validation, queue worker source hash verification, rights recheck, no-ACK-on-persistence-failure, tenant object-prefix/path-traversal defence, adaptive HLS master playlist validation, EPG and PostgreSQL transaction adapter unit tests."
     },
     "postgresPersistenceAdapter": "IZA-TV/services/postgres-store.mjs",
     "postgresPersistenceTests": "IZA-TV/services/postgres-store.test.mjs",
@@ -236,7 +237,6 @@
     "Media ingest adapters can store bounded private source objects and enqueue processing jobs through existing OBJECT/QUEUE NODE APIs, but service runtime health, secrets, capacity and actual worker execution are unverified.",
     "EPG generator emits tenant-scoped UTC/XMLTV from published schedule snapshots; database connection, rights-filtered schedule query and live guide endpoint are not connected.",
     "FFprobe/FFmpeg execution has not been verified on owned infrastructure; malware scanning, editorial QC, real-media transcode validation, playback probe and continuous 24/7 playout remain outstanding.",
-    "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding.",
-    "Latest UUID alignment and adaptive HLS changes require final CI completion; actual encoder execution and PostgreSQL integration remain release gates."
+    "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding."
   ]
 }
