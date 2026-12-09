@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ingestMedia, createObjectNodeAdapter, createQueueNodeAdapter } from "./media-pipeline.mjs";
 
-const auth = { authenticated: true, brandId: "iza-tv", tenantId: "tenant-a" };
+const tenantId = "11111111-1111-4111-8111-111111111111";
+const assetId = "22222222-2222-4222-8222-222222222222";
+const auth = { authenticated: true, brandId: "iza-tv", tenantId };
 
 test("ingest stores private source, verifies SHA-256 and queues processing", async () => {
   const calls = [];
@@ -14,12 +16,12 @@ test("ingest stores private source, verifies SHA-256 and queues processing", asy
     }
   };
   const queueNode = { async enqueue(job) { calls.push(job); return { job: { id: "job-1" } }; } };
-  const result = await ingestMedia({ authContext: auth, assetId: "asset-01", bytes: Buffer.from("abc"), contentType: "video/mp4", objectNode, queueNode });
+  const result = await ingestMedia({ authContext: auth, assetId, bytes: Buffer.from("abc"), contentType: "video/mp4", objectNode, queueNode });
   assert.equal(result.state, "ingested");
   assert.equal(result.processingState, "queued");
   assert.equal(result.publishable, false);
   assert.equal(result.queueJob, "job-1");
-  assert.equal(calls[1].key, "tenant/tenant-a/assets/asset-01/source");
+  assert.equal(calls[1].key, `tenant/${tenantId}/assets/${assetId}/source`);
   assert.equal(calls[2].type, "iza-tv.media.process.v1");
 });
 
@@ -48,4 +50,17 @@ test("object and queue adapters use private node contracts and auth header", asy
   assert.equal(requests[0].options.headers["x-izakhono-key"], "secret");
   assert.match(requests[1].url, /\/v1\/object\/iza-tv-media\/tenant\/t\/assets\/a\/source$/);
   assert.match(requests[2].url, /\/v1\/queues\/iza-tv-media\/jobs$/);
+});
+
+
+test("ingest rejects non-UUID tenant and asset identifiers before storage", async () => {
+  const deps = {
+    authContext: { ...auth, tenantId: "tenant-a" },
+    bytes: Buffer.from("abc"),
+    contentType: "video/mp4",
+    objectNode: { ensureBucket: async () => { throw new Error("MUST_NOT_REACH_STORAGE"); } },
+    queueNode: {}
+  };
+  await assert.rejects(ingestMedia(deps), /INVALID_TENANT_ID_UUID/);
+  await assert.rejects(ingestMedia({ ...deps, authContext: auth, assetId: "asset-1" }), /INVALID_ASSET_ID_UUID/);
 });
