@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TOKEN = /^[A-Za-z][A-Za-z0-9_-]{1,31}$/;
 
@@ -23,7 +25,7 @@ export function createIzaTvCataloguePublisher({ store, tenantId } = {}) {
 
       return store.withTenant(tenantId, async client => {
         const found = await client.query(
-          `SELECT ci.id, ci.publication_status, a.processing_state, a.qc_status, a.editorial_status
+          `SELECT ci.id, ci.media_asset_id, ci.publication_status, a.processing_state, a.qc_status, a.editorial_status
              FROM iza_tv.catalogue_items ci
              JOIN iza_tv.media_assets a
                ON a.tenant_id = ci.tenant_id AND a.id = ci.media_asset_id
@@ -46,7 +48,7 @@ export function createIzaTvCataloguePublisher({ store, tenantId } = {}) {
               AND territories @> ARRAY[$3]::text[]
               AND delivery_modes @> ARRAY[$4]::text[]
             LIMIT 1`,
-          [tenantId, catalogueItemId, territory, deliveryMode, instant.toISOString()]
+          [tenantId, item.media_asset_id, territory, deliveryMode, instant.toISOString()]
         );
         if (rights.rowCount !== 1) throw new Error("CATALOGUE_RIGHTS_NOT_CLEARED");
 
@@ -65,7 +67,7 @@ export function createIzaTvCataloguePublisher({ store, tenantId } = {}) {
              (id, tenant_id, actor_id, action, entity_type, entity_id, occurred_at, metadata)
            VALUES ($1::uuid, $2::uuid, $3, 'catalogue.publish', 'catalogue_item', $4, $5::timestamptz, $6::jsonb)`,
           [
-            crypto.randomUUID(), tenantId, actorId, catalogueItemId, instant.toISOString(),
+            randomUUID(), tenantId, actorId, catalogueItemId, instant.toISOString(),
             JSON.stringify({ territory, deliveryMode, publicationStatus: "published" })
           ]
         );
