@@ -7,7 +7,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA iza_tv TO iza_tv_ap
 
 INSERT INTO iza_tv.tenants (id, slug, display_name, status) VALUES
   ('11111111-1111-4111-8111-111111111111', 'iza-tv', 'IZA-TV tenant A', 'active'),
-  ('22222222-2222-4222-8222-222222222222', 'iza-tv', 'IZA-TV tenant B', 'active');
+  ('22222222-2222-4222-8222-222222222222', 'iza-tv-test-b', 'IZA-TV tenant B', 'active');
 
 INSERT INTO iza_tv.channels (id, tenant_id, slug, name) VALUES
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '11111111-1111-4111-8111-111111111111', 'channel-a', 'Channel A'),
