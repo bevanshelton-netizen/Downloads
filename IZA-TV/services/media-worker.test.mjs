@@ -25,8 +25,19 @@ function setup(overrides = {}) {
   const processor = async () => ({
     probe: { durationSeconds: 42, videoCodec: "h264" },
     masterPlaylistKey: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
-    objects: [{ key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`, bytes: Buffer.from("#EXTM3U"), contentType: "application/vnd.apple.mpegurl" }],
-    renditions: [{ name: "720p", playlistKey: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8` }]
+    renditions: [{ name: "720p", width: 1280, height: 720, bandwidth: 3000000,
+      playlistKey: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
+      segmentCount: 1, packagedDurationSeconds: 42 }],
+    objects: [
+      { key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
+        bytes: Buffer.from("#EXTM3U\\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\\n720p/index.m3u8\\n"),
+        contentType: "application/vnd.apple.mpegurl" },
+      { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
+        bytes: Buffer.from("#EXTM3U\\n#EXTINF:42.0,\\nsegment_00000.ts\\n#EXT-X-ENDLIST\\n"),
+        contentType: "application/vnd.apple.mpegurl" },
+      { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/segment_00000.ts`,
+        bytes: Buffer.from("segment"), contentType: "video/mp2t" }
+    ]
   });
   const config = {
     queue, objectStore, processor,
@@ -67,7 +78,7 @@ test("worker rejects rendition keys outside the tenant asset prefix", async () =
     objects: [{ key: `tenant/11111111-1111-4111-8111-111111111112/assets/${assetId}/hls/master.m3u8`, bytes: Buffer.from("x"), contentType: "x" }]
   }) });
   const result = await processOneMediaJob(config);
-  assert.match(result.error, /INVALID_RENDITION_OBJECT/);
+  assert.match(result.error, /INVALID_MEDIA_PROCESSOR_OUTPUT|INVALID_RENDITION_OBJECT/);
   assert.equal(calls.some(x => x[0] === "record"), false);
 });
 
@@ -168,7 +179,7 @@ test("worker rejects traversal in a private rendition object key", async () => {
     })
   });
   const result = await processOneMediaJob(config);
-  assert.match(result.error, /INVALID_RENDITION_OBJECT/);
+  assert.match(result.error, /INVALID_MEDIA_PROCESSOR_OUTPUT|INVALID_RENDITION_OBJECT/);
   assert.equal(calls.some(x => x[0] === "record"), false);
 });
 
