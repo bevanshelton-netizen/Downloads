@@ -23,7 +23,7 @@ function setup({ entries = [entry], rights = true, fallback = null, outputState 
   const output = {
     async transition(input) { calls.push(["output", input]); return { state: outputState, metadata: { engine: "adapter" } }; }
   };
-  const rightsCheck = async () => rights;
+  const rightsCheck = async ({ assetId }) => typeof rights === "function" ? rights(assetId) : rights;
   const continuityProvider = async () => fallback;
   return { calls, tick: createLinearPlayoutTick({ store, output, rightsCheck, continuityProvider }) };
 }
@@ -45,7 +45,7 @@ test("scheduled rights recheck failure uses only a separately rights-cleared ten
     masterPlaylistKey: "tenant/" + tenantId + "/assets/" + fallbackId + "/hls/master.m3u8",
     continuitySessionId: "77777777-7777-4777-8777-777777777777"
   };
-  const { calls, tick } = setup({ rights: false, fallback });
+  const { calls, tick } = setup({ rights: checkedAssetId => checkedAssetId === fallbackId, fallback });
   const result = await tick({ tenantId, channelId, territory: "ZA", at: "2026-12-09T10:15:00Z" });
   assert.equal(result.mode, "continuity");
   assert.equal(calls[1][0], "output");
