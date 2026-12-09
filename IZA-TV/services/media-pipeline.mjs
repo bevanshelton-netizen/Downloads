@@ -11,52 +11,86 @@ function safeUuid(value, label) {
   return value;
 }
 
-async function requestJson(fetchImpl, url, options) {
-  const response = await fetchImpl(url, options);
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(`NODE_REQUEST_FAILED_${response.status}`);
-  return body;
+function parseNodeBaseUrl(baseUrl, label) {
+  let parsed;
+  try { parsed = new URL(baseUrl); } catch { throw new Error(label + "_BASE_URL_INVALID"); }
+  if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password ||
+      parsed.search || parsed.hash) throw new Error(label + "_BASE_URL_INVALID");
+  return parsed.toString().replace(/\/$/, "");
+}
+
+function safeSourceKey(key) {
+  const match = typeof key === "string" && key.match(/^tenant\/([0-9a-f-]{36})\/assets\/([0-9a-f-]{36})\/source$/i);
+  if (!match ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(match[1]) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(match[2])) {
+    throw new Error("OBJECT_NODE_SOURCE_KEY_SCOPE_INVALID");
+  }
+  return key.split("/").map(encodeURIComponent).join("/");
 }
 
 /** Adapter for the existing private IZAKHONO OBJECT NODE API. */
 export function createObjectNodeAdapter({ baseUrl, serviceKey, fetchImpl = fetch }) {
-  if (!baseUrl || !serviceKey) throw new Error("OBJECT_NODE_CONFIGURATION_REQUIRED");
-  const root = baseUrl.replace(/\/$/, "");
+  if (typeof serviceKey !== "string" || !serviceKey.trim() || typeof fetchImpl !== "function") {
+    throw new Error("OBJECT_NODE_CONFIGURATION_REQUIRED");
+  }
+  const root = parseNodeBaseUrl(baseUrl, "OBJECT_NODE");
   const headers = { "x-izakhono-key": serviceKey };
   return {
     async ensureBucket() {
-      return requestJson(fetchImpl, `${root}/v1/buckets`, {
-        method: "POST",
-        headers: { ...headers, "content-type": "application/json" },
-        body: JSON.stringify({ name: BUCKET })
+      const response = await fetchImpl(`${root}/v1/buckets`, {
+        method: "POST", headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ name: BUCKET }), redirect: "error"
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(`OBJECT_NODE_BUCKET_HTTP_${response.status}`);
+      return result;
     },
     async putSource({ key, bytes, contentType }) {
-      const encodedKey = key.split("/").map(encodeURIComponent).join("/");
-      return requestJson(fetchImpl, `${root}/v1/object/${BUCKET}/${encodedKey}`, {
-        method: "PUT",
-        headers: { ...headers, "content-type": contentType },
-        body: bytes
+      const encodedKey = safeSourceKey(key);
+      if (!(bytes instanceof Uint8Array) || bytes.byteLength < 1 || bytes.byteLength > MAX_INGEST_BYTES ||
+          !/^video\/(mp4|webm|quicktime|x-matroska)$/.test(contentType || "")) {
+        throw new Error("OBJECT_NODE_SOURCE_PAYLOAD_INVALID");
+      }
+      const response = await fetchImpl(`${root}/v1/object/${BUCKET}/${encodedKey}`, {
+        method: "PUT", headers: { ...headers, "content-type": contentType },
+        body: bytes, redirect: "error"
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(`OBJECT_NODE_SOURCE_PUT_HTTP_${response.status}`);
+      const digest = createHash("sha256").update(bytes).digest("hex");
+      if (result.sha256 !== digest || Number(result.sizeBytes) !== bytes.byteLength) {
+        throw new Error("OBJECT_NODE_SOURCE_RECEIPT_MISMATCH");
+      }
+      return result;
     }
   };
 }
 
 /** Adapter for IZAKHONO QUEUE NODE; payloads contain references, never media bytes. */
 export function createQueueNodeAdapter({ baseUrl, serviceKey, fetchImpl = fetch }) {
-  if (!baseUrl || !serviceKey) throw new Error("QUEUE_NODE_CONFIGURATION_REQUIRED");
-  const root = baseUrl.replace(/\/$/, "");
+  if (typeof serviceKey !== "string" || !serviceKey.trim() || typeof fetchImpl !== "function") {
+    throw new Error("QUEUE_NODE_CONFIGURATION_REQUIRED");
+  }
+  const root = parseNodeBaseUrl(baseUrl, "QUEUE_NODE");
   return {
-    enqueue(job) {
-      return requestJson(fetchImpl, `${root}/v1/queues/${QUEUE}/jobs`, {
+    async enqueue(job) {
+      const response = await fetchImpl(`${root}/v1/queues/${QUEUE}/jobs`, {
         method: "POST",
         headers: { "x-izakhono-key": serviceKey, "content-type": "application/json" },
         body: JSON.stringify({
           uniqueKey: job.uniqueKey,
           maxAttempts: 8,
           payload: job
-        })
+        }),
+        redirect: "error"
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(`QUEUE_NODE_ENQUEUE_HTTP_${response.status}`);
+      if (!result.job || typeof result.job.id !== "string" || !result.job.id.trim()) {
+        throw new Error("QUEUE_NODE_ENQUEUE_RECEIPT_INVALID");
+      }
+      return result;
     }
   };
 }
@@ -80,6 +114,9 @@ export async function ingestMedia({
   }
   if (typeof contentType !== "string" || !/^video\/(mp4|webm|quicktime|x-matroska)$/.test(contentType)) {
     throw new Error("UNSUPPORTED_VIDEO_CONTENT_TYPE");
+  }
+  if (!objectNode?.ensureBucket || !objectNode?.putSource || !queueNode?.enqueue) {
+    throw new Error("MEDIA_INGEST_ADAPTERS_REQUIRED");
   }
   const digest = createHash("sha256").update(bytes).digest("hex");
   const objectKey = `tenant/${tenantId}/assets/${id}/source`;
