@@ -31,7 +31,7 @@ test("media tool uses argv without a shell and captures bounded output", async (
 });
 
 test("media tool rejects invalid arguments and failed processes", async () => {
-  await assert.rejects(runMediaTool("ffmpeg", ["bad\0arg"]), /ARGUMENTS_INVALID/);
+  assert.throws(() => runMediaTool("ffmpeg", ["bad\\0arg"]), /ARGUMENTS_INVALID/);
   const failed = fakeSpawn({ code: 1, stderr: "bad input" });
   await assert.rejects(runMediaTool("ffmpeg", ["-version"], { spawnImpl: failed.spawn }), /MEDIA_TOOL_EXIT_1/);
 });
