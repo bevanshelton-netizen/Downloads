@@ -4,9 +4,9 @@ const MAX_INGEST_BYTES = 256 * 1024 * 1024;
 const BUCKET = "iza-tv-media";
 const QUEUE = "iza-tv-media";
 
-function safeSegment(value, label) {
-  if (typeof value !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{1,79}$/.test(value)) {
-    throw new Error(`INVALID_${label.toUpperCase()}`);
+function safeUuid(value, label) {
+  if (typeof value !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
+    throw new Error(`INVALID_${label.toUpperCase()}_UUID`);
   }
   return value;
 }
@@ -73,8 +73,8 @@ export async function ingestMedia({
   if (authContext?.authenticated !== true || authContext?.brandId !== "iza-tv" || !authContext?.tenantId) {
     throw new Error("IZA_TV_AUTHENTICATED_TENANT_REQUIRED");
   }
-  const tenantId = safeSegment(authContext.tenantId, "tenant_id");
-  const id = safeSegment(assetId, "asset_id");
+  const tenantId = safeUuid(authContext.tenantId, "tenant_id");
+  const id = safeUuid(assetId, "asset_id");
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < 1 || bytes.byteLength > MAX_INGEST_BYTES) {
     throw new Error("INGEST_SIZE_OUT_OF_RANGE");
   }
