@@ -184,6 +184,12 @@
     "policyTestsPassed": true,
     "playoutController": "IZA-TV/services/playout.mjs",
     "playoutTests": "IZA-TV/services/playout.test.mjs",
+    "mediaPipeline": "IZA-TV/services/media-pipeline.mjs",
+    "mediaPipelineTests": "IZA-TV/services/media-pipeline.test.mjs",
+    "epgGenerator": "IZA-TV/services/epg.mjs",
+    "epgTests": "IZA-TV/services/epg.test.mjs",
+    "mediaPipelineStatus": "SOURCE_ADAPTERS_AUTHORED_WORKER_NOT_IMPLEMENTED",
+    "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
       "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48163935801",
       "result": "PASS",
@@ -212,6 +218,9 @@
     "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed.",
     "Dedicated IZA-TV PostgreSQL database and non-owner runtime role have not been provisioned; migration remains unapplied.",
     "Tenant-isolation database negative tests, object/queue/cache/CDN isolation tests and playout worker tests remain outstanding.",
-    "Playout controller currently produces a deterministic rights-gated decision only; no supervised worker, encoder, HLS packager, origin or public media output is connected."
+    "Playout controller currently produces a deterministic rights-gated decision only; no supervised worker, encoder, HLS packager, origin or public media output is connected.",
+    "Media ingest adapters can store bounded private source objects and enqueue processing jobs through existing OBJECT/QUEUE NODE APIs, but service runtime health, secrets, capacity and actual worker execution are unverified.",
+    "EPG generator emits tenant-scoped UTC/XMLTV from published schedule snapshots; database connection, rights-filtered schedule query and live guide endpoint are not connected.",
+    "No ffprobe, malware scan, QC, transcoding, HLS/DASH packaging, rendition validation, playback probe or 24/7 playout worker has been implemented."
   ]
 }
