@@ -26,7 +26,7 @@ function setup(overrides = {}) {
     probe: { durationSeconds: 42, videoCodec: "h264" },
     masterPlaylistKey: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
     objects: [{ key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`, bytes: Buffer.from("#EXTM3U"), contentType: "application/vnd.apple.mpegurl" }],
-    renditions: [{ name: "source-test" }]
+    renditions: [{ name: "720p", playlistKey: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8` }]
   });
   const config = {
     queue, objectStore, processor,
