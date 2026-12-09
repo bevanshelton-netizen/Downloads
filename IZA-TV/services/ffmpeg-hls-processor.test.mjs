@@ -102,9 +102,9 @@ test("adaptive master playlist carries each rendition's measured geometry and ba
   assert.match(playlist, /BANDWIDTH=952000,RESOLUTION=640x360/);
   assert.match(playlist, /BANDWIDTH=2803000,RESOLUTION=1280x720/);
   assert.match(playlist, /BANDWIDTH=5542000,RESOLUTION=1920x1080/);
-  assert.match(playlist, /360p\\/index\\.m3u8/);
-  assert.match(playlist, /720p\\/index\\.m3u8/);
-  assert.match(playlist, /1080p\\/index\\.m3u8/);
+  assert.match(playlist, /360p\/index\.m3u8/);
+  assert.match(playlist, /720p\/index\.m3u8/);
+  assert.match(playlist, /1080p\/index\.m3u8/);
 });
 
 test("adaptive master playlist rejects missing or malformed rendition metadata", () => {
