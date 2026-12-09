@@ -49,15 +49,15 @@ test("public catalogue lists only through configured tenant and current rights q
 });
 
 test("catalogue cursor uses stable published_at/id keyset and configured tenant", async () => {
-  const { catalogue, calls, tenants } = setup([rows[2]]);
+  const { catalogue, calls, tenants } = setup(rows);
   const first = await catalogue.listPublished({ territory: "ZA", deliveryMode: "vod", limit: 1 });
   const next = await catalogue.listPublished({ territory: "ZA", deliveryMode: "vod", cursor: first.nextCursor, limit: 1 });
   assert.equal(tenants.length, 2);
   assert.ok(calls[1].sql.includes("(ci.published_at, ci.id) < ($5::timestamptz, $6::uuid)"));
-  assert.equal(calls[1].params[4], "2026-12-06T12:00:00.000Z");
-  assert.equal(calls[1].params[5], rows[2].id);
+  assert.equal(calls[1].params[4], "2026-12-08T12:00:00.000Z");
+  assert.equal(calls[1].params[5], rows[0].id);
   assert.equal(calls[1].params[6], 2);
-  assert.equal(next.items[0].slug, "film-three");
+  assert.equal(next.items[0].slug, "film-one");
 });
 
 test("catalogue detail returns null for unavailable, unapproved or rights-ineligible title", async () => {
