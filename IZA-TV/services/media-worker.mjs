@@ -131,22 +131,47 @@ export function createQueueWorkerAdapter({ baseUrl, serviceKey, workerId, fetchI
 }
 
 export function createObjectNodeWorkerAdapter({ baseUrl, serviceKey, fetchImpl = fetch }) {
-  if (!baseUrl || !serviceKey) throw new Error("OBJECT_NODE_CONFIGURATION_REQUIRED");
-  const root = baseUrl.replace(/\/$/, "");
+  if (!baseUrl || typeof serviceKey !== "string" || !serviceKey.trim() || typeof fetchImpl !== "function") {
+    throw new Error("OBJECT_NODE_CONFIGURATION_REQUIRED");
+  }
+  let parsedRoot;
+  try { parsedRoot = new URL(baseUrl); } catch { throw new Error("OBJECT_NODE_BASE_URL_INVALID"); }
+  if (!["http:", "https:"].includes(parsedRoot.protocol) || parsedRoot.username || parsedRoot.password ||
+      parsedRoot.search || parsedRoot.hash) {
+    throw new Error("OBJECT_NODE_BASE_URL_INVALID");
+  }
+  const root = parsedRoot.toString().replace(/\/$/, "");
   const headers = { "x-izakhono-key": serviceKey };
-  const objectUrl = (bucket, key) => `${root}/v1/object/${encodeURIComponent(bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`;
+  function objectUrl(bucket, key) {
+    if (bucket !== BUCKET || typeof key !== "string" ||
+        !key.startsWith("tenant/") || key.includes("\\\\") ||
+        key.split("/").some(part => !part || part === "." || part === ".." ||
+          !/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(part))) {
+      throw new Error("OBJECT_NODE_KEY_SCOPE_INVALID");
+    }
+    return `${root}/v1/object/${encodeURIComponent(bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`;
+  }
   return {
     async getObject({ bucket, key }) {
-      const response = await fetchImpl(objectUrl(bucket, key), { headers });
+      const response = await fetchImpl(objectUrl(bucket, key), { headers, redirect: "error" });
       if (!response.ok) throw new Error(`OBJECT_NODE_GET_HTTP_${response.status}`);
       return new Uint8Array(await response.arrayBuffer());
     },
     async putObject({ bucket = BUCKET, key, bytes, contentType }) {
+      if (!(bytes instanceof Uint8Array) || bytes.byteLength < 1 ||
+          !["application/vnd.apple.mpegurl", "video/mp2t"].includes(contentType)) {
+        throw new Error("OBJECT_NODE_PUT_PAYLOAD_INVALID");
+      }
       const response = await fetchImpl(objectUrl(bucket, key), {
-        method: "PUT", headers: { ...headers, "content-type": contentType || "application/octet-stream" }, body: bytes
+        method: "PUT", headers: { ...headers, "content-type": contentType },
+        body: bytes, redirect: "error"
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(`OBJECT_NODE_PUT_HTTP_${response.status}`);
+      if ((result.sha256 !== undefined && result.sha256 !== createHash("sha256").update(bytes).digest("hex")) ||
+          (result.sizeBytes !== undefined && result.sizeBytes !== bytes.byteLength)) {
+        throw new Error("OBJECT_NODE_PUT_RECEIPT_MISMATCH");
+      }
       return result;
     }
   };
