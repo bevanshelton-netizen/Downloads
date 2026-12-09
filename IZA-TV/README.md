@@ -65,7 +65,7 @@ Repository inspection confirms reusable owned service software exists, but does 
 
 ## Isolated data and policy foundation
 
-A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. The nine pure Node policy/playout tests now pass in GitHub Actions. These are source artifacts only: the migration has not been applied and the database role has not been provisioned. See [database deployment and negative-test runbook](db/README.md).
+A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. Sixteen pure Node policy, playout, media-ingest adapter and EPG tests now pass in GitHub Actions (16 passed, 0 failed). These are source artifacts only: the migration has not been applied and the database role has not been provisioned. See [database deployment and negative-test runbook](db/README.md).
 
 ## First release objective
 
