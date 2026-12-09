@@ -56,6 +56,24 @@ VALUES
   ('a7000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'operator-a', 'created', 'channel', 'channel-a'),
   ('b7000000-0000-4000-8000-000000000002', '22222222-2222-4222-8222-222222222222', 'operator-b', 'created', 'channel', 'channel-b');
 
+INSERT INTO iza_tv.payment_orders
+  (id,tenant_id,provider,external_transaction_id,paylink_id,product_code,amount_cents,currency,state,paid_at)
+VALUES
+  ('a8000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','ikhokha','order_A_12345678','paylink-a','monthly-basic',12900,'ZAR','paid',now()),
+  ('b8000000-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','ikhokha','order_B_12345678','paylink-b','monthly-basic',12900,'ZAR','paid',now());
+
+INSERT INTO iza_tv.payment_events
+  (id,tenant_id,payment_order_id,provider,event_key,provider_status,response_code,signature_verified,status_confirmed,amount_cents,payload_sha256)
+VALUES
+  ('a9000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','a8000000-0000-4000-8000-000000000001','ikhokha','paylink-a:success','SUCCESS','00',true,true,12900,repeat('a',64)),
+  ('b9000000-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','b8000000-0000-4000-8000-000000000002','ikhokha','paylink-b:success','SUCCESS','00',true,true,12900,repeat('b',64));
+
+INSERT INTO iza_tv.entitlements
+  (id,tenant_id,payment_order_id,subject_id,product_code,state,starts_at,ends_at)
+VALUES
+  ('aa000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','a8000000-0000-4000-8000-000000000001','subject-a','monthly-basic','active',now(),now()+interval '30 days'),
+  ('bb000000-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','b8000000-0000-4000-8000-000000000002','subject-b','monthly-basic','active',now(),now()+interval '30 days');
+
 -- Every tenant-owned relation must have both RLS and FORCE RLS enabled.
 DO $rls$
 DECLARE missing text;
@@ -71,8 +89,8 @@ BEGIN
     RAISE EXCEPTION 'RLS or FORCE RLS missing on: %', missing;
   END IF;
 
-  IF (SELECT count(*) FROM pg_policies WHERE schemaname = 'iza_tv') <> 9 THEN
-    RAISE EXCEPTION 'Expected RLS policies on all 9 tenant-owned tables';
+  IF (SELECT count(*) FROM pg_policies WHERE schemaname = 'iza_tv') <> 12 THEN
+    RAISE EXCEPTION 'Expected RLS policies on all 12 tenant-owned tables';
   END IF;
 END $rls$;
 
@@ -90,7 +108,10 @@ BEGIN
      OR EXISTS (SELECT 1 FROM iza_tv.schedule_versions)
      OR EXISTS (SELECT 1 FROM iza_tv.schedule_entries)
      OR EXISTS (SELECT 1 FROM iza_tv.playout_events)
-     OR EXISTS (SELECT 1 FROM iza_tv.audit_events) THEN
+     OR EXISTS (SELECT 1 FROM iza_tv.audit_events)
+     OR EXISTS (SELECT 1 FROM iza_tv.payment_orders)
+     OR EXISTS (SELECT 1 FROM iza_tv.payment_events)
+     OR EXISTS (SELECT 1 FROM iza_tv.entitlements) THEN
     RAISE EXCEPTION 'RLS leaked rows without tenant context';
   END IF;
 END $rls$;
@@ -111,6 +132,9 @@ BEGIN
   SELECT count(*) INTO n FROM iza_tv.schedule_entries; IF n <> 1 THEN RAISE EXCEPTION 'schedule entry isolation failed'; END IF;
   SELECT count(*) INTO n FROM iza_tv.playout_events; IF n <> 1 THEN RAISE EXCEPTION 'playout event isolation failed'; END IF;
   SELECT count(*) INTO n FROM iza_tv.audit_events; IF n <> 1 THEN RAISE EXCEPTION 'audit event isolation failed'; END IF;
+  SELECT count(*) INTO n FROM iza_tv.payment_orders; IF n <> 1 THEN RAISE EXCEPTION 'payment order isolation failed'; END IF;
+  SELECT count(*) INTO n FROM iza_tv.payment_events; IF n <> 1 THEN RAISE EXCEPTION 'payment event isolation failed'; END IF;
+  SELECT count(*) INTO n FROM iza_tv.entitlements; IF n <> 1 THEN RAISE EXCEPTION 'entitlement isolation failed'; END IF;
 END $rls$;
 
 -- Cross-tenant updates/deletes are invisible and cannot mutate tenant B rows.
@@ -141,7 +165,8 @@ DECLARE
 BEGIN
   FOREACH table_name IN ARRAY ARRAY[
     'tenants','channels','media_assets','rights_grants','catalogue_items',
-    'schedule_versions','schedule_entries','playout_events','audit_events'
+    'schedule_versions','schedule_entries','playout_events','audit_events',
+    'payment_orders','payment_events','entitlements'
   ] LOOP
     IF table_name = 'tenants' THEN
       EXECUTE 'UPDATE iza_tv.tenants SET id = id WHERE id = $1'
@@ -261,6 +286,31 @@ BEGIN
     VALUES
       ('e7000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','operator','forbidden','channel','channel-b');
     RAISE EXCEPTION 'Cross-tenant audit-event insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    INSERT INTO iza_tv.payment_orders
+      (id,tenant_id,provider,external_transaction_id,product_code,amount_cents,currency)
+    VALUES
+      ('e8000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','ikhokha','forbidden_12345678','basic',100,'ZAR');
+    RAISE EXCEPTION 'Cross-tenant payment-order insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.payment_events
+      (id,tenant_id,payment_order_id,provider,event_key,provider_status,response_code,signature_verified,payload_sha256)
+    VALUES
+      ('e9000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','b8000000-0000-4000-8000-000000000002','ikhokha','forbidden-event','FAILURE','00',true,repeat('e',64));
+    RAISE EXCEPTION 'Cross-tenant payment-event insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.entitlements
+      (id,tenant_id,payment_order_id,subject_id,product_code,state,starts_at,ends_at)
+    VALUES
+      ('ee000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','b8000000-0000-4000-8000-000000000002','forbidden-subject','basic','active',now(),now()+interval '1 day');
+    RAISE EXCEPTION 'Cross-tenant entitlement insert unexpectedly succeeded';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 END $rls$;
