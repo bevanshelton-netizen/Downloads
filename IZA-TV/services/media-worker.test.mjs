@@ -30,10 +30,10 @@ function setup(overrides = {}) {
       segmentCount: 1, packagedDurationSeconds: 42 }],
     objects: [
       { key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
-        bytes: Buffer.from("#EXTM3U\\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\\n720p/index.m3u8\\n"),
+        bytes: Buffer.from("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\n720p/index.m3u8\n"),
         contentType: "application/vnd.apple.mpegurl" },
       { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
-        bytes: Buffer.from("#EXTM3U\\n#EXTINF:42.0,\\nsegment_00000.ts\\n#EXT-X-ENDLIST\\n"),
+        bytes: Buffer.from("#EXTM3U\n#EXTINF:42.0,\nsegment_00000.ts\n#EXT-X-ENDLIST\n"),
         contentType: "application/vnd.apple.mpegurl" },
       { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/segment_00000.ts`,
         bytes: Buffer.from("segment"), contentType: "video/mp2t" }
@@ -194,10 +194,10 @@ test("worker validates the complete HLS rendition graph before uploading any obj
         segmentCount: 1, packagedDurationSeconds: 6 }],
       objects: [
         { key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
-          bytes: Buffer.from("#EXTM3U\\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\\n720p/index.m3u8\\n"),
+          bytes: Buffer.from("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\n720p/index.m3u8\n"),
           contentType: "application/vnd.apple.mpegurl" },
         { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
-          bytes: Buffer.from("#EXTM3U\\n#EXTINF:6.0,\\nsegment_00000.ts\\n#EXT-X-ENDLIST\\n"),
+          bytes: Buffer.from("#EXTM3U\n#EXTINF:6.0,\nsegment_00000.ts\n#EXT-X-ENDLIST\n"),
           contentType: "application/vnd.apple.mpegurl" },
         { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/segment_00000.ts`,
           bytes: Buffer.from("segment"), contentType: "video/mp2t" }
@@ -219,10 +219,10 @@ test("worker rejects missing HLS segment before uploading any rendition object",
         segmentCount: 1, packagedDurationSeconds: 6 }],
       objects: [
         { key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
-          bytes: Buffer.from("#EXTM3U\\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\\n720p/index.m3u8\\n"),
+          bytes: Buffer.from("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\n720p/index.m3u8\n"),
           contentType: "application/vnd.apple.mpegurl" },
         { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
-          bytes: Buffer.from("#EXTM3U\\n#EXTINF:6.0,\\nsegment_00000.ts\\n#EXT-X-ENDLIST\\n"),
+          bytes: Buffer.from("#EXTM3U\n#EXTINF:6.0,\nsegment_00000.ts\n#EXT-X-ENDLIST\n"),
           contentType: "application/vnd.apple.mpegurl" }
       ]
     })
