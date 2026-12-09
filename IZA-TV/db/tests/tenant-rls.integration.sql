@@ -57,10 +57,10 @@ VALUES
   ('b7000000-0000-4000-8000-000000000002', '22222222-2222-4222-8222-222222222222', 'operator-b', 'created', 'channel', 'channel-b');
 
 INSERT INTO iza_tv.payment_orders
-  (id,tenant_id,provider,external_transaction_id,paylink_id,product_code,subject_id,entitlement_seconds,amount_cents,currency,state,paid_at)
+  (id,tenant_id,provider,external_transaction_id,paylink_id,paylink_url,product_code,subject_id,entitlement_seconds,amount_cents,currency,state,paid_at)
 VALUES
-  ('a8000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','ikhokha','order_A_12345678','paylink-a','monthly-basic','subject-a',2592000,12900,'ZAR','paid',now()),
-  ('b8000000-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','ikhokha','order_B_12345678','paylink-b','monthly-basic','subject-b',2592000,12900,'ZAR','paid',now());
+  ('a8000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','ikhokha','order_A_12345678','paylink-a','https://securepay.ikhokha.red/paylink-a','monthly-basic','subject-a',2592000,12900,'ZAR','paid',now()),
+  ('b8000000-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','ikhokha','order_B_12345678','paylink-b','https://securepay.ikhokha.red/paylink-b','monthly-basic','subject-b',2592000,12900,'ZAR','paid',now());
 
 INSERT INTO iza_tv.payment_events
   (id,tenant_id,payment_order_id,provider,event_key,provider_status,response_code,signature_verified,status_confirmed,amount_cents,payload_sha256)
