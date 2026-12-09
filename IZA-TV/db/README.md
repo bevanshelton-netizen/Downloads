@@ -73,9 +73,9 @@ The authenticated tenant and asset identifiers must be UUIDs corresponding to ro
 
 The adapter does not provision PostgreSQL, create tenants/assets, apply migrations, run the required live RLS negative tests, or establish runtime credentials. Do not point it at the general DATA NODE SQLite database or any other brand's database.
 
-## Adaptive HLS rendition policy
+## HLS rendition policy
 
-The FFmpeg source implementation creates private 360p, 720p and 1080p HLS VOD variants and a master playlist. Each media playlist is checked for ENDLIST, segment presence and duration consistency. The master records bandwidth, resolution and codec metadata. These are source-level implementation and unit-test guarantees only; actual FFmpeg/FFprobe binaries, codec execution, real sample-file QC, device playback and output capacity are not verified.
+The current FFmpeg source implementation creates **one** private H.264/AAC HLS VOD rendition per source, scaled to a maximum 1280×720 frame, plus a master playlist. It does not yet create an adaptive 360p/720p/1080p ladder; any older reference to three renditions is a future target, not delivered functionality. The worker validates ENDLIST, segment presence, tenant-bound object keys and duration consistency before upload. These are source-level implementation and CI guarantees only; actual FFmpeg/FFprobe binaries, codec execution, real sample-file QC, device playback and output capacity are not verified.
 
 ## Schedule and as-run adapters
 
