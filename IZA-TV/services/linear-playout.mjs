@@ -54,6 +54,7 @@ export function createLinearPlayoutTick({ store, output, rightsCheck, continuity
       const fallback = await continuityProvider({ tenantId, territory, deliveryMode, at: nowIso });
       if (!fallback || fallback.tenantId !== tenantId ||
           !UUID.test(fallback.assetId || "") ||
+          !UUID.test(fallback.continuitySessionId || "") ||
           typeof fallback.masterPlaylistKey !== "string" ||
           fallback.masterPlaylistKey !== "tenant/" + tenantId + "/assets/" + fallback.assetId + "/hls/master.m3u8") {
         return { state: "blocked", tenantId, channelId, reason: reason + "; no tenant-bound continuity asset" };
@@ -67,7 +68,7 @@ export function createLinearPlayoutTick({ store, output, rightsCheck, continuity
         schedule_entry_id: null,
         media_asset_id: fallback.assetId,
         master_playlist_key: fallback.masterPlaylistKey,
-        continuitySessionId: fallback.continuitySessionId || null,
+        continuitySessionId: fallback.continuitySessionId,
         starts_at: nowIso,
         ends_at: null
       };
@@ -80,7 +81,7 @@ export function createLinearPlayoutTick({ store, output, rightsCheck, continuity
       return { state: "blocked", tenantId, channelId, reason: "selected asset failed tenant-bound playback preflight" };
     }
 
-    const entryIdentity = candidate.schedule_entry_id || ("continuity:" + candidate.media_asset_id + ":" + (candidate.continuitySessionId || "channel-session"));
+    const entryIdentity = candidate.schedule_entry_id || ("continuity:" + candidate.media_asset_id + ":" + (candidate.continuitySessionId || "missing-session"));
     const transitionKey = [tenantId, channelId, candidate.schedule_version_id || "continuity", entryIdentity, mode].join(":");
     const eventId = stableEventUuid(transitionKey);
     const started = await output.transition({
