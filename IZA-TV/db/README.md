@@ -8,7 +8,9 @@ This migration and policy module are an IZA-TV-only implementation package. They
 
 - `db/migrations/001_iza_tv_tenant_data_plane.sql` — PostgreSQL tables, composite tenant keys, tenant registry and row-level security.
 - `services/policy.mjs` — authenticated tenant context, rights-window checks, schedule validation and deterministic playout transition identity.
-- `services/*.test.mjs` — Node built-in test suite for the policy module.
+- `services/postgres-store.mjs` — dedicated PostgreSQL adapter with transaction-local tenant scope and source-hash-bound private asset persistence.
+- `services/postgres-store.test.mjs` — transaction ordering, rollback, connection release and tenant-bound metadata tests.
+- `services/*.test.mjs` — Node built-in policy, media worker, pipeline, EPG and packaging tests.
 
 ## Database prerequisites
 
@@ -29,7 +31,7 @@ From the repository root:
 node --test IZA-TV/services/policy.test.mjs
 ```
 
-The tests exercise pure tenant, rights, schedule and playout decision logic only. They do not start a worker or emit a stream. They do not prove PostgreSQL RLS, object-store isolation, queue isolation, CDN isolation or production playback.
+The automated tests exercise tenant, rights, schedule and playout logic, media worker and ingest adapters, HLS playlist/master validation, and mocked PostgreSQL transaction behaviour. They do not connect to a real PostgreSQL instance, prove live RLS enforcement, start a production worker or emit a stream. They do not prove object-store, queue, CDN or production playback isolation.
 
 ## Required database negative tests before integration
 
@@ -59,6 +61,11 @@ The migration and pure policy tests are source artifacts only. No database was p
 
 The IZA-TV media worker can receive `recordAsset` as `store.recordProcessedAsset` from `createIzaTvPostgresStore({ pool })`. The adapter expects a dedicated PostgreSQL-compatible pool (for example, a separately provisioned `pg` Pool) supplied by the runtime; no database client dependency or credentials are bundled into this repository.
 
-The authenticated tenant and asset identifiers must be UUIDs corresponding to rows already provisioned in `iza_tv.tenants` and `iza_tv.media_assets`. Each write begins a transaction, sets `app.tenant_id` with transaction-local `set_config(..., true)`, and updates only the matching tenant, asset UUID and source SHA-256. A missing row or hash mismatch rolls back; the worker therefore cannot ACK the queue job after a failed metadata commit. Rendition metadata remains private and `publishable=false`.
+The authenticated tenant and asset identifiers must be UUIDs corresponding to rows already provisioned in `iza_tv.tenants` and `iza_tv.media_assets`. The media ingest boundary and queue worker now enforce UUID identifiers to prevent the earlier slug-versus-UUID mismatch. The worker also validates the exact source key, positive byte count, tenant-bound rendition object paths and exact master-playlist key. Each write begins a transaction, sets `app.tenant_id` with transaction-local `set_config(..., true)`, and updates only the matching tenant, asset UUID and source SHA-256. A missing row or hash mismatch rolls back; the worker therefore cannot ACK the queue job after a failed metadata commit. Rendition metadata remains private and `publishable=false`.
 
 The adapter does not provision PostgreSQL, create tenants/assets, apply migrations, run the required live RLS negative tests, or establish runtime credentials. Do not point it at the general DATA NODE SQLite database or any other brand's database.
+
+
+## Adaptive HLS rendition policy
+
+The FFmpeg source implementation creates private 360p, 720p and 1080p HLS VOD variants and a master playlist. Each media playlist is checked for ENDLIST, segment presence and duration consistency. The master records bandwidth, resolution and codec metadata. These are source-level implementation and unit-test guarantees only; actual FFmpeg/FFprobe binaries, codec execution, real sample-file QC, device playback and output capacity are not verified.
