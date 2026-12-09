@@ -52,7 +52,7 @@ test("object and queue adapters use private node contracts and auth header", asy
   assert.equal(requests[0].options.redirect, "error");
   assert.equal(requests[1].options.redirect, "error");
   assert.equal(requests[2].options.redirect, "error");
-  assert.match(requests[1].url, /\/v1\/object\/iza-tv-media\/tenant\/t\/assets\/a\/source$/);
+  assert.match(requests[1].url, /\/v1\/object\/iza-tv-media\/tenant\/11111111-1111-4111-8111-111111111111\/assets\/22222222-2222-4222-8222-222222222222\/source$/);
   assert.match(requests[2].url, /\/v1\/queues\/iza-tv-media\/jobs$/);
 });
 
