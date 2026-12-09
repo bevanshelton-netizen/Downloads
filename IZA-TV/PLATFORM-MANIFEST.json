@@ -197,12 +197,14 @@
     "ffmpegProcessorTests": "IZA-TV/services/ffmpeg-processor.test.mjs",
     "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
-      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48269072519",
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48281676764",
       "result": "PASS",
-      "tests": 26,
+      "tests": 31,
       "failed": 0,
-      "scope": "Node unit tests for tenant context, rights, schedules, playout continuity, OBJECT/QUEUE adapters, private media ingest, SHA-256 provenance, UTC/XMLTV EPG, leased worker, rights re-check, HLS playlist validation and supervised poller"
-    }
+      "scope": "Node unit tests for tenant context, rights, schedules, playout continuity, OBJECT/QUEUE adapters, private media ingest, SHA-256 provenance, UTC/XMLTV EPG, leased worker, HLS validation and transaction-scoped PostgreSQL persistence adapter rollback/tenant isolation"
+    },
+    "postgresPersistenceAdapter": "IZA-TV/services/postgres-store.mjs",
+    "postgresPersistenceTests": "IZA-TV/services/postgres-store.test.mjs"
   },
   "paymentGatewayPolicy": {
     "approved": [
@@ -222,11 +224,11 @@
     "IZA-TV-owned media pipeline and continuous video playout workers are not implemented; ALLEGRO stream is audio-radio only.",
     "Owned OBJECT/DATA/QUEUE/NODE01/EDGE code exists in the repository, but production installation, health, capacity and runtime binding have not been verified.",
     "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed.",
-    "Dedicated IZA-TV PostgreSQL database and non-owner runtime role have not been provisioned; migration remains unapplied.",
     "Tenant-isolation database negative tests, object/queue/cache/CDN isolation tests and playout worker tests remain outstanding.",
     "Playout controller currently produces a deterministic rights-gated decision only; no supervised worker, encoder, HLS packager, origin or public media output is connected.",
     "Media ingest adapters can store bounded private source objects and enqueue processing jobs through existing OBJECT/QUEUE NODE APIs, but service runtime health, secrets, capacity and actual worker execution are unverified.",
     "EPG generator emits tenant-scoped UTC/XMLTV from published schedule snapshots; database connection, rights-filtered schedule query and live guide endpoint are not connected.",
-    "No ffprobe, malware scan, QC, transcoding, HLS/DASH packaging, rendition validation, playback probe or 24/7 playout worker has been implemented."
+    "No ffprobe, malware scan, QC, transcoding, HLS/DASH packaging, rendition validation, playback probe or 24/7 playout worker has been implemented.",
+    "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding."
   ]
 }
