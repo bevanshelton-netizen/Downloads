@@ -53,7 +53,7 @@ export function createIkhokhaPaymentAdapter({
   failurePageUrl,
   cancelUrl,
   externalEntityId,
-  mode = "live",
+  mode,
   fetchImpl = fetch
 } = {}) {
   const applicationId = requiredText(appId, "IKHOKHA_APP_ID", 256);
