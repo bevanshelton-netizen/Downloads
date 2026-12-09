@@ -200,12 +200,12 @@
     "ffmpegProcessorTests": "IZA-TV/services/ffmpeg-processor.test.mjs",
     "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
-      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48356980634",
-      "architectureWorkflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48357010036",
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367194680",
+      "architectureWorkflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367194619",
       "result": "PASS",
-      "tests": 48,
+      "tests": 62,
       "failed": 0,
-      "scope": "Tenant and rights policy, schedule policy, UUID-aligned media ingest and worker, source provenance, rights recheck, private object path defence, adaptive HLS master playlist, PostgreSQL persistence transactions, rights-cleared published-schedule reads, idempotent as-run ledger, deterministic linear playout transition coordinator, continuity fallback and output confirmation tests."
+      "scope": "Tenant and rights policy, schedule policy, UUID-aligned media ingest and worker, source provenance, rights recheck, private object path defence, adaptive HLS master playlist, PostgreSQL persistence transactions, rights-cleared published-schedule reads, idempotent as-run ledger, deterministic linear playout transition coordinator, continuity fallback and output confirmation tests. Complete HLS rendition graph validation before upload, including master/rendition playlist references, segment presence/durations, duplicate object keys, MIME types and private tenant path integrity."
     },
     "postgresPersistenceAdapter": "IZA-TV/services/postgres-store.mjs",
     "postgresPersistenceTests": "IZA-TV/services/postgres-store.test.mjs",
@@ -221,7 +221,8 @@
     "linearPlayoutCoordinator": "IZA-TV/services/linear-playout.mjs",
     "linearPlayoutTests": "IZA-TV/services/linear-playout.test.mjs",
     "linearPlayoutStatus": "SCHEDULE_ROWS_AND_TENANT_PATHS_VALIDATED; OUTPUT_ADAPTER_CONTRACT_DEFINED; CONTINUOUS_ENGINE_NOT_CONNECTED",
-    "outputAdapterContract": "IZA-TV/contracts/playout-output-adapter.schema.json"
+    "outputAdapterContract": "IZA-TV/contracts/playout-output-adapter.schema.json",
+    "mediaWorkerPackageValidation": "COMPLETE_HLS_GRAPH_PREFLIGHT_BEFORE_ANY_OBJECT_UPLOAD"
   },
   "paymentGatewayPolicy": {
     "approved": [
