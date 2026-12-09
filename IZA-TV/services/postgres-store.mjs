@@ -41,7 +41,7 @@ export function createIzaTvPostgresStore({ pool }) {
       if (record?.brandId !== "iza-tv" || record?.publishable !== false ||
           record?.state !== "processed-private" ||
           !UUID.test(record?.tenantId || "") ||
-          !/^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$/.test(record?.assetId || "") ||
+          !UUID.test(record?.assetId || "") ||
           !/^[a-f0-9]{64}$/.test(record?.sourceSha256 || "") ||
           typeof record?.masterPlaylistKey !== "string" ||
           record.masterPlaylistKey !== `tenant/${record.tenantId}/assets/${record.assetId}/hls/master.m3u8` ||
