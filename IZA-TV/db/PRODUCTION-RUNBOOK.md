@@ -25,7 +25,7 @@ Create a database named for IZA-TV in the approved owned PostgreSQL service. Use
 - limited to the IZA-TV database and schema;
 - granted only required table operations and sequence access (if sequences are added later).
 
-The current migration uses UUID primary keys and does not create sequences. Apply privileges explicitly after reviewing the application queries. Avoid broad grants to PUBLIC.
+The current migrations use UUID primary keys and do not create sequences. Migration 002 adds tenant-scoped iKhokha payment orders, verified payment events and term-based entitlements. Apply privileges explicitly after reviewing the application queries. Avoid broad grants to PUBLIC.
 
 Example role creation (run as a controlled database administrator; set the password through an interactive secure prompt or secret manager, not inline SQL):
 
@@ -45,7 +45,7 @@ From a protected deployment shell, with `DATABASE_URL` injected securely:
 
 ```sh
 set -euo pipefail
-sha256sum IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql
+sha256sum IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql IZA-TV/db/migrations/002_iza_tv_commercial_ledger.sql
 pg_dump --format=custom --no-owner --file=iza-tv-pre-migration.dump "$DATABASE_URL"
 pg_restore --list iza-tv-pre-migration.dump >/dev/null
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
@@ -78,7 +78,7 @@ Run the disposable PostgreSQL CI integration test and then an expanded productio
 - backup restore and point-in-time recovery are demonstrated;
 - audit logs contain no credentials or sensitive playback tokens.
 
-The PostgreSQL 17 CI integration seeds tenant A/B fixtures across all nine tenant-owned tables and executes checks as the restricted non-owner application role. It verifies RLS and FORCE RLS configuration, deny-by-default reads, one-tenant-only visibility across all nine tables, cross-tenant UPDATE and DELETE invisibility across all nine tables, and explicit cross-tenant INSERT rejection against all nine tables. It also attempts a composite foreign-key reference using another tenant's media asset, verifies transaction-local tenant-scope reset and checks no superuser/BYPASSRLS privileges. This is disposable CI evidence only; repeat the negative suite against the dedicated production-equivalent database and pooled runtime before connection.
+The PostgreSQL 17 CI integration seeds tenant A/B fixtures across all twelve tenant-owned tables and executes checks as the restricted non-owner application role. It verifies RLS and FORCE RLS configuration, deny-by-default reads, one-tenant-only visibility across all twelve tables, cross-tenant UPDATE and DELETE invisibility across all nine tables, and explicit cross-tenant INSERT rejection against all twelve tables. It also attempts a composite foreign-key reference using another tenant's media asset, verifies transaction-local tenant-scope reset and checks no superuser/BYPASSRLS privileges. This is disposable CI evidence only; repeat the negative suite against the dedicated production-equivalent database and pooled runtime before connection.
 
 ## 6. Rollback and recovery
 
