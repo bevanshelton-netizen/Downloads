@@ -182,6 +182,7 @@
     "policyTests": "IZA-TV/services/policy.test.mjs",
     "databaseApplied": false,
     "policyTestsPassed": true,
+    "automatedTestsPassed": true,
     "playoutController": "IZA-TV/services/playout.mjs",
     "playoutTests": "IZA-TV/services/playout.test.mjs",
     "mediaPipeline": "IZA-TV/services/media-pipeline.mjs",
@@ -191,11 +192,11 @@
     "mediaPipelineStatus": "SOURCE_ADAPTERS_AUTHORED_WORKER_NOT_IMPLEMENTED",
     "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
-      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48163935801",
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48267982383",
       "result": "PASS",
-      "tests": 9,
+      "tests": 16,
       "failed": 0,
-      "scope": "Node unit tests for tenant context, rights windows, schedule overlap/gap validation, deterministic transition IDs and playout continuity fallback"
+      "scope": "Node unit tests for tenant context, rights, schedules, playout continuity, OBJECT/QUEUE adapters, private media ingest, SHA-256 provenance and UTC/XMLTV EPG generation"
     }
   },
   "paymentGatewayPolicy": {
