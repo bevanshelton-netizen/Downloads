@@ -52,7 +52,7 @@ test("worker verifies source, stores private HLS objects, commits metadata, then
   const { calls, config } = setup();
   const result = await processOneMediaJob(config);
   assert.equal(result.state, "processed-private");
-  assert.deepEqual(calls.map(x => x[0]), ["put", "record", "ack"]);
+  assert.deepEqual(calls.map(x => x[0]), ["put", "put", "put", "record", "ack"]);
   assert.equal(calls[1][1], "processed-private");
   assert.equal(calls[1][2], false);
 });
