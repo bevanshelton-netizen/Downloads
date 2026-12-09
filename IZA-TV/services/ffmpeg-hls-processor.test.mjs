@@ -65,3 +65,15 @@ test("processor requires IZA-TV tenant scope and bounded video bytes", async () 
 test("processor requires an absolute private temporary root", () => {
   assert.throws(() => createFfmpegHlsProcessor({ tempRoot: "relative/path" }), /ABSOLUTE/);
 });
+
+test("real child process execution captures output without a shell", async () => {
+  const result = await runMediaTool(process.execPath, ["-e", "process.stdout.write('child-ok')"]);
+  assert.equal(result.stdout.toString(), "child-ok");
+});
+
+test("real child process is killed when the execution deadline expires", async () => {
+  await assert.rejects(
+    runMediaTool(process.execPath, ["-e", "setTimeout(() => {}, 10000)"], { timeoutMs: 1000 }),
+    /MEDIA_TOOL_TIMEOUT/
+  );
+});
