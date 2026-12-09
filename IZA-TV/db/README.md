@@ -33,6 +33,11 @@ node --test IZA-TV/services/policy.test.mjs
 
 The automated tests exercise tenant, rights, schedule and playout logic, media worker and ingest adapters, HLS playlist/master validation, and mocked PostgreSQL transaction behaviour. They do not connect to a real PostgreSQL instance, prove live RLS enforcement, start a production worker or emit a stream. They do not prove object-store, queue, CDN or production playback isolation.
 
+
+## PostgreSQL integration checks
+
+The GitHub Actions workflow `.github/workflows/iza-tv-postgres-rls.yml` starts a disposable PostgreSQL 17 service, applies the migration, and runs `db/tests/tenant-rls.integration.sql` as a restricted non-owner role. It checks deny-by-default behaviour, tenant A/B row isolation, cross-tenant write rejection, transaction-local tenant context reset and the runtime role's lack of superuser/RLS-bypass privileges. This validates the migration against an ephemeral CI database only; it does not provision or certify the production database.
+
 ## Required database negative tests before integration
 
 Run as the non-owner application role, never as a superuser or table owner:
