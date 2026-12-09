@@ -58,12 +58,12 @@ function validatePackagedHls(packaged, { tenantId, assetId }) {
     if (!playlistText.startsWith("#EXTM3U") || !playlistText.includes("#EXT-X-ENDLIST")) {
       throw new Error("RENDITION_PLAYLIST_INCOMPLETE");
     }
-    const segmentNames = playlistText.split(/\\r?\\n/).map(x => x.trim()).filter(x => x && !x.startsWith("#"));
+    const segmentNames = playlistText.split(/\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith("#"));
     const durations = [...playlistText.matchAll(/#EXTINF:([0-9.]+),/g)].map(x => Number(x[1]));
     if (segmentNames.length !== rendition.segmentCount || durations.length !== segmentNames.length ||
         durations.some(x => !Number.isFinite(x) || x <= 0) ||
         segmentNames.some(name => name.includes("/") || name.includes("\\") || name.includes("..") ||
-          !/^[A-Za-z0-9_.-]+\\.ts$/.test(name) ||
+          !/^[A-Za-z0-9_.-]+\.ts$/.test(name) ||
           !byKey.has(prefix + rendition.name + "/" + name))) {
       throw new Error("RENDITION_SEGMENT_VALIDATION_FAILED");
     }
@@ -71,11 +71,11 @@ function validatePackagedHls(packaged, { tenantId, assetId }) {
     if (Math.abs(total - rendition.packagedDurationSeconds) > 0.25) {
       throw new Error("RENDITION_DURATION_MISMATCH");
     }
-    if (!masterText.split(/\\r?\\n/).includes(rendition.name + "/index.m3u8")) {
+    if (!masterText.split(/\r?\n/).includes(rendition.name + "/index.m3u8")) {
       throw new Error("MASTER_RENDITION_REFERENCE_MISSING");
     }
   }
-  const referenced = masterText.split(/\\r?\\n/).filter(line => line && !line.startsWith("#"));
+  const referenced = masterText.split(/\r?\n/).filter(line => line && !line.startsWith("#"));
   if (referenced.length !== expectedPlaylists.size ||
       referenced.some(path => !expectedPlaylists.has(prefix + path))) {
     throw new Error("MASTER_RENDITION_SET_MISMATCH");
