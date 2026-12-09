@@ -34,9 +34,34 @@ export function createLinearPlayoutTick({ store, output, rightsCheck, continuity
     const entries = await store.listRightsClearedSchedule({
       tenantId, channelId, territory, deliveryMode, from: nowIso, to: horizonIso
     });
+    if (!Array.isArray(entries)) throw new Error("LINEAR_PLAYOUT_SCHEDULE_RESULT_INVALID");
+
+    // Treat the schedule adapter as an untrusted boundary. Validate every row,
+    // not only the row selected for this tick, so a poisoned future row cannot
+    // remain latent until a later transition.
+    let previousEnd = null;
+    for (const entry of entries) {
+      if (!entry || entry.tenant_id !== tenantId ||
+          !UUID.test(entry.schedule_version_id || "") ||
+          !UUID.test(entry.schedule_entry_id || "") ||
+          !UUID.test(entry.media_asset_id || "") ||
+          typeof entry.starts_at !== "string" || typeof entry.ends_at !== "string" ||
+          !Number.isFinite(Date.parse(entry.starts_at)) ||
+          !Number.isFinite(Date.parse(entry.ends_at)) ||
+          Date.parse(entry.ends_at) <= Date.parse(entry.starts_at) ||
+          typeof entry.master_playlist_key !== "string" ||
+          entry.master_playlist_key !== "tenant/" + tenantId + "/assets/" + entry.media_asset_id + "/hls/master.m3u8") {
+        return { state: "blocked", tenantId, channelId, reason: "schedule row failed tenant, identity, time or media-path validation" };
+      }
+      if (previousEnd !== null && Date.parse(entry.starts_at) < previousEnd) {
+        return { state: "blocked", tenantId, channelId, reason: "published schedule contains overlapping or unordered entries" };
+      }
+      previousEnd = Date.parse(entry.ends_at);
+    }
+
     let candidate = entries.find(entry =>
-      new Date(entry.starts_at).getTime() <= now.getTime() &&
-      new Date(entry.ends_at).getTime() > now.getTime()
+      Date.parse(entry.starts_at) <= now.getTime() &&
+      Date.parse(entry.ends_at) > now.getTime()
     );
     let mode = "scheduled";
     let reason = null;
@@ -91,7 +116,10 @@ export function createLinearPlayoutTick({ store, output, rightsCheck, continuity
       mode,
       idempotencyKey: transitionKey
     });
-    if (started?.state !== "started") throw new Error("PLAYOUT_OUTPUT_TRANSITION_NOT_CONFIRMED");
+    if (started?.state !== "started" ||
+        (started.metadata !== undefined && (!started.metadata || typeof started.metadata !== "object" || Array.isArray(started.metadata)))) {
+      throw new Error("PLAYOUT_OUTPUT_TRANSITION_NOT_CONFIRMED");
+    }
 
     await store.recordAsRunEvent({
       tenantId,
