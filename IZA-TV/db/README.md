@@ -53,3 +53,12 @@ The policy module rejects overlaps, gaps and entries whose rights callback fails
 ## Release status
 
 The migration and pure policy tests are source artifacts only. No database was provisioned, migration applied, test executed, media encoded, channel started or public endpoint verified by this commit. Production connection remains blocked until owned runtime and database health are independently confirmed.
+
+
+## Media worker persistence adapter
+
+The IZA-TV media worker can receive `recordAsset` as `store.recordProcessedAsset` from `createIzaTvPostgresStore({ pool })`. The adapter expects a dedicated PostgreSQL-compatible pool (for example, a separately provisioned `pg` Pool) supplied by the runtime; no database client dependency or credentials are bundled into this repository.
+
+The authenticated tenant and asset identifiers must be UUIDs corresponding to rows already provisioned in `iza_tv.tenants` and `iza_tv.media_assets`. Each write begins a transaction, sets `app.tenant_id` with transaction-local `set_config(..., true)`, and updates only the matching tenant, asset UUID and source SHA-256. A missing row or hash mismatch rolls back; the worker therefore cannot ACK the queue job after a failed metadata commit. Rendition metadata remains private and `publishable=false`.
+
+The adapter does not provision PostgreSQL, create tenants/assets, apply migrations, run the required live RLS negative tests, or establish runtime credentials. Do not point it at the general DATA NODE SQLite database or any other brand's database.
