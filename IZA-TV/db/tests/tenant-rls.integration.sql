@@ -18,7 +18,7 @@ SET ROLE iza_tv_app;
 
 -- Every tenant-owned relation must have both RLS and FORCE RLS enabled.
 RESET ROLE;
-DO $
+DO $rls$
 DECLARE missing text;
 BEGIN
   SELECT string_agg(c.relname, ', ' ORDER BY c.relname)
@@ -40,13 +40,13 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Tenant registry policy missing';
   END IF;
-END $;
+END $rls$;
 
 SET ROLE iza_tv_app;
 
 -- No tenant context must expose no tenant-owned records.
 BEGIN;
-DO $$
+DO $rls$$
 BEGIN
   IF EXISTS (SELECT 1 FROM iza_tv.channels) OR EXISTS (SELECT 1 FROM iza_tv.tenants) THEN
     RAISE EXCEPTION 'RLS leaked rows without tenant context';
@@ -57,7 +57,7 @@ COMMIT;
 -- Tenant A sees only its own tenant registry and channel.
 BEGIN;
 SELECT set_config('app.tenant_id', '11111111-1111-4111-8111-111111111111', true);
-DO $$
+DO $rls$$
 DECLARE channel_count integer; tenant_count integer; changed integer;
 BEGIN
   SELECT count(*) INTO channel_count FROM iza_tv.channels;
@@ -75,7 +75,7 @@ BEGIN
 END $$;
 
 -- A tenant A session cannot insert a row attributed to tenant B.
-DO $$
+DO $rls$$
 BEGIN
   BEGIN
     INSERT INTO iza_tv.channels (id, tenant_id, slug, name)
@@ -90,7 +90,7 @@ COMMIT;
 
 -- Transaction-local tenant context must not survive into the next transaction.
 BEGIN;
-DO $$
+DO $rls$$
 BEGIN
   IF EXISTS (SELECT 1 FROM iza_tv.channels) THEN
     RAISE EXCEPTION 'Transaction-local tenant context leaked into a new transaction';
@@ -100,7 +100,7 @@ COMMIT;
 
 -- The runtime role must not have owner or RLS-bypass powers.
 RESET ROLE;
-DO $$
+DO $rls$$
 DECLARE bypass boolean; superuser boolean;
 BEGIN
   SELECT rolbypassrls, rolsuper INTO bypass, superuser
