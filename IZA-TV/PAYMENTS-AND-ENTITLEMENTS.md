@@ -56,6 +56,7 @@ Store these values only in the dedicated server runtime's secret manager:
 
 - `IKHOKHA_APP_ID`
 - `IKHOKHA_APP_SECRET`
+- `IKHOKHA_MODE` (set explicitly; do not rely on an implicit live default)
 - `IZA_TV_REQUESTER_URL`
 - `IZA_TV_CALLBACK_URL`
 - `IZA_TV_PAYMENT_SUCCESS_URL`
