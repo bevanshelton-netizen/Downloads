@@ -106,10 +106,14 @@ test("supervised worker poller stops cleanly on abort and reports activity", asy
 
 test("worker rejects tenant path prefix tricks in queued jobs", async () => {
   const { calls, config } = setup({
-    queue: { ...setup().config.queue, lease: async () => ({
-      id: "job-evil",
-      payload_json: JSON.stringify({ ...payload, source: { ...payload.source, key: payload.source.key + "-other" } })
-    }) }
+    queue: {
+      lease: async () => ({
+        id: "job-evil",
+        payload_json: JSON.stringify({ ...payload, source: { ...payload.source, key: payload.source.key + "-other" } })
+      }),
+      ack: async id => calls.push(["ack", id]),
+      fail: async (id, error) => calls.push(["fail", id, error.message])
+    }
   });
   const result = await processOneMediaJob(config);
   assert.match(result.error, /INVALID_IZA_TV_MEDIA_JOB/);
