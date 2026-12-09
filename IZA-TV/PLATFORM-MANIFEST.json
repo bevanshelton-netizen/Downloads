@@ -189,7 +189,7 @@
     "mediaPipelineTests": "IZA-TV/services/media-pipeline.test.mjs",
     "epgGenerator": "IZA-TV/services/epg.mjs",
     "epgTests": "IZA-TV/services/epg.test.mjs",
-    "mediaPipelineStatus": "WORKER_AND_FFMPEG_HLS_SOURCE_AUTHORED_RUNTIME_NOT_VERIFIED",
+    "mediaPipelineStatus": "UUID_ALIGNED_INGEST_AND_ADAPTIVE_HLS_SOURCE_AUTHORED_RUNTIME_NOT_VERIFIED",
     "mediaWorkerPoller": "IMPLEMENTED_SOURCE_SUPERVISED_PROCESS_REQUIRED",
     "mediaWorker": "IZA-TV/services/media-worker.mjs",
     "mediaWorkerTests": "IZA-TV/services/media-worker.test.mjs",
@@ -197,14 +197,21 @@
     "ffmpegProcessorTests": "IZA-TV/services/ffmpeg-processor.test.mjs",
     "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
-      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48281676764",
-      "result": "PASS",
-      "tests": 31,
-      "failed": 0,
-      "scope": "Node unit tests for tenant context, rights, schedules, playout continuity, OBJECT/QUEUE adapters, private media ingest, SHA-256 provenance, UTC/XMLTV EPG, leased worker, HLS validation and transaction-scoped PostgreSQL persistence adapter rollback/tenant isolation"
+      "workflow": null,
+      "result": "PENDING_CURRENT_COMMIT_CI",
+      "tests": null,
+      "failed": null,
+      "scope": "UUID-aligned ingest and queue worker validation; tenant-safe private object paths; adaptive HLS 360p/720p/1080p master playlist validation; worker rights recheck and no-ACK-on-database-failure; PostgreSQL adapter transaction and tenant-bound metadata unit tests."
     },
     "postgresPersistenceAdapter": "IZA-TV/services/postgres-store.mjs",
-    "postgresPersistenceTests": "IZA-TV/services/postgres-store.test.mjs"
+    "postgresPersistenceTests": "IZA-TV/services/postgres-store.test.mjs",
+    "adaptiveHlsRenditions": [
+      "360p",
+      "720p",
+      "1080p"
+    ],
+    "ffmpegMasterPlaylist": "BANDWIDTH_RESOLUTION_CODEC_VALIDATED",
+    "uuidTenantAssetEnforcement": true
   },
   "paymentGatewayPolicy": {
     "approved": [
@@ -221,14 +228,15 @@
     "Do not consume KORA catalogue, subscriptions, watch history or EPG as IZA-TV until tenant-isolation and cross-tenant negative tests pass.",
     "Identify and verify IZAKHONO-owned data/runtime services before connecting the viewer.",
     "iKhokha payment path requires IZA-TV-specific merchant, webhook, refund and reconciliation acceptance.",
-    "IZA-TV-owned media pipeline and continuous video playout workers are not implemented; ALLEGRO stream is audio-radio only.",
+    "Media ingest, supervised worker source, PostgreSQL persistence adapter and adaptive 360p/720p/1080p HLS packaging source are implemented; malware/editorial QC, real runtime execution, continuous video playout and public media output remain outstanding.",
     "Owned OBJECT/DATA/QUEUE/NODE01/EDGE code exists in the repository, but production installation, health, capacity and runtime binding have not been verified.",
     "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed.",
     "Tenant-isolation database negative tests, object/queue/cache/CDN isolation tests and playout worker tests remain outstanding.",
     "Playout controller currently produces a deterministic rights-gated decision only; no supervised worker, encoder, HLS packager, origin or public media output is connected.",
     "Media ingest adapters can store bounded private source objects and enqueue processing jobs through existing OBJECT/QUEUE NODE APIs, but service runtime health, secrets, capacity and actual worker execution are unverified.",
     "EPG generator emits tenant-scoped UTC/XMLTV from published schedule snapshots; database connection, rights-filtered schedule query and live guide endpoint are not connected.",
-    "No ffprobe, malware scan, QC, transcoding, HLS/DASH packaging, rendition validation, playback probe or 24/7 playout worker has been implemented.",
-    "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding."
+    "FFprobe/FFmpeg execution has not been verified on owned infrastructure; malware scanning, editorial QC, real-media transcode validation, playback probe and continuous 24/7 playout remain outstanding.",
+    "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding.",
+    "Latest UUID alignment and adaptive HLS changes require final CI completion; actual encoder execution and PostgreSQL integration remain release gates."
   ]
 }
