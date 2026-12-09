@@ -143,22 +143,38 @@ BEGIN
     'tenants','channels','media_assets','rights_grants','catalogue_items',
     'schedule_versions','schedule_entries','playout_events','audit_events'
   ] LOOP
-    EXECUTE format(
-      'UPDATE iza_tv.%I SET tenant_id = tenant_id WHERE tenant_id = $1',
-      table_name
-    ) USING '22222222-2222-4222-8222-222222222222'::uuid;
-    GET DIAGNOSTICS affected = ROW_COUNT;
-    IF affected <> 0 THEN
-      RAISE EXCEPTION 'Cross-tenant UPDATE exposed rows in %', table_name;
-    END IF;
+    IF table_name = 'tenants' THEN
+      EXECUTE 'UPDATE iza_tv.tenants SET id = id WHERE id = $1'
+        USING '22222222-2222-4222-8222-222222222222'::uuid;
+      GET DIAGNOSTICS affected = ROW_COUNT;
+      IF affected <> 0 THEN
+        RAISE EXCEPTION 'Cross-tenant UPDATE exposed rows in %', table_name;
+      END IF;
 
-    EXECUTE format(
-      'DELETE FROM iza_tv.%I WHERE tenant_id = $1',
-      table_name
-    ) USING '22222222-2222-4222-8222-222222222222'::uuid;
-    GET DIAGNOSTICS affected = ROW_COUNT;
-    IF affected <> 0 THEN
-      RAISE EXCEPTION 'Cross-tenant DELETE exposed rows in %', table_name;
+      EXECUTE 'DELETE FROM iza_tv.tenants WHERE id = $1'
+        USING '22222222-2222-4222-8222-222222222222'::uuid;
+      GET DIAGNOSTICS affected = ROW_COUNT;
+      IF affected <> 0 THEN
+        RAISE EXCEPTION 'Cross-tenant DELETE exposed rows in %', table_name;
+      END IF;
+    ELSE
+      EXECUTE format(
+        'UPDATE iza_tv.%I SET tenant_id = tenant_id WHERE tenant_id = $1',
+        table_name
+      ) USING '22222222-2222-4222-8222-222222222222'::uuid;
+      GET DIAGNOSTICS affected = ROW_COUNT;
+      IF affected <> 0 THEN
+        RAISE EXCEPTION 'Cross-tenant UPDATE exposed rows in %', table_name;
+      END IF;
+
+      EXECUTE format(
+        'DELETE FROM iza_tv.%I WHERE tenant_id = $1',
+        table_name
+      ) USING '22222222-2222-4222-8222-222222222222'::uuid;
+      GET DIAGNOSTICS affected = ROW_COUNT;
+      IF affected <> 0 THEN
+        RAISE EXCEPTION 'Cross-tenant DELETE exposed rows in %', table_name;
+      END IF;
     END IF;
   END LOOP;
 END $rls$;
