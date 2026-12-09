@@ -40,6 +40,11 @@ CREATE TABLE IF NOT EXISTS iza_tv.media_assets (
   qc_status text NOT NULL DEFAULT 'pending' CHECK (qc_status IN ('pending','passed','failed','quarantined')),
   editorial_status text NOT NULL DEFAULT 'draft' CHECK (editorial_status IN ('draft','review','approved','rejected','withdrawn')),
   duration_seconds integer CHECK (duration_seconds IS NULL OR duration_seconds > 0),
+  processing_state text NOT NULL DEFAULT 'awaiting-source' CHECK (processing_state IN ('awaiting-source','queued','processed-private','failed')),
+  master_playlist_key text,
+  rendition_manifest jsonb NOT NULL DEFAULT '[]'::jsonb,
+  media_probe jsonb,
+  processed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id,id),
   UNIQUE (tenant_id,source_object_key)
