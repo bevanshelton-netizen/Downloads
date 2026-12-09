@@ -18,6 +18,7 @@ This migration and policy module are an IZA-TV-only implementation package. They
 - `services/ikhokha-payments.mjs` and `services/ikhokha-checkout.mjs` — server-side payment link, signed callback and checkout orchestration.
 - `services/catalogue-store.mjs` — tenant-bound public catalogue reader that filters publication, media readiness and current territory/delivery rights.
 - `services/payment-store.mjs` — idempotent tenant-scoped payment ledger and entitlement activation.
+- `services/catalogue-store.mjs` — tenant-bound public catalogue queries, keyset pagination and current rights filtering.
 - `services/*payment*.test.mjs` — mocked signing, callback, checkout and ledger transition tests.
 - `services/*.test.mjs` — Node built-in policy, media worker, pipeline, EPG and packaging tests.
 
