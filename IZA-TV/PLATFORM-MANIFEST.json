@@ -190,17 +190,18 @@
     "epgGenerator": "IZA-TV/services/epg.mjs",
     "epgTests": "IZA-TV/services/epg.test.mjs",
     "mediaPipelineStatus": "WORKER_AND_FFMPEG_HLS_SOURCE_AUTHORED_RUNTIME_NOT_VERIFIED",
+    "mediaWorkerPoller": "IMPLEMENTED_SOURCE_SUPERVISED_PROCESS_REQUIRED",
     "mediaWorker": "IZA-TV/services/media-worker.mjs",
     "mediaWorkerTests": "IZA-TV/services/media-worker.test.mjs",
     "ffmpegProcessor": "IZA-TV/services/ffmpeg-processor.mjs",
     "ffmpegProcessorTests": "IZA-TV/services/ffmpeg-processor.test.mjs",
     "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
-      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48267982383",
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48269072519",
       "result": "PASS",
-      "tests": 16,
+      "tests": 26,
       "failed": 0,
-      "scope": "Node unit tests for tenant context, rights, schedules, playout continuity, OBJECT/QUEUE adapters, private media ingest, SHA-256 provenance and UTC/XMLTV EPG generation"
+      "scope": "Node unit tests for tenant context, rights, schedules, playout continuity, OBJECT/QUEUE adapters, private media ingest, SHA-256 provenance, UTC/XMLTV EPG, leased worker, rights re-check, HLS playlist validation and supervised poller"
     }
   },
   "paymentGatewayPolicy": {
