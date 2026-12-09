@@ -53,8 +53,8 @@ test("worker verifies source, stores private HLS objects, commits metadata, then
   const result = await processOneMediaJob(config);
   assert.equal(result.state, "processed-private");
   assert.deepEqual(calls.map(x => x[0]), ["put", "put", "put", "record", "ack"]);
-  assert.equal(calls[1][1], "processed-private");
-  assert.equal(calls[1][2], false);
+  assert.equal(calls[3][1], "processed-private");
+  assert.equal(calls[3][2], false);
 });
 
 test("worker fails closed when rights are not cleared", async () => {
