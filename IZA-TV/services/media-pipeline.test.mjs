@@ -44,7 +44,7 @@ test("object and queue adapters use private node contracts and auth header", asy
   };
   const object = createObjectNodeAdapter({ baseUrl: "http://object", serviceKey: "secret", fetchImpl });
   await object.ensureBucket();
-  await object.putSource({ key: "tenant/t/assets/a/source", bytes: Buffer.from("abc"), contentType: "video/mp4" });
+  await object.putSource({ key: `tenant/${tenantId}/assets/${assetId}/source`, bytes: Buffer.from("abc"), contentType: "video/mp4" });
   const queue = createQueueNodeAdapter({ baseUrl: "http://queue", serviceKey: "secret", fetchImpl });
   await queue.enqueue({ uniqueKey: "k", assetId: "a" });
   assert.equal(requests.length, 3);
