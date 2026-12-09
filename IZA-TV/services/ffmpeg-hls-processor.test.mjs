@@ -135,7 +135,7 @@ test("processor packages every supported rendition and a complete private object
         const segmentName = pattern.split("/").at(-1).replace("%05d", "00000");
         await writeFile(pattern.replace("%05d", "00000"), Buffer.from("segment-data"));
         await writeFile(playlistPath,
-          "#EXTM3U\\n#EXTINF:6.0,\\n" + segmentName + "\\n#EXT-X-ENDLIST\\n");
+          "#EXTM3U\n#EXTINF:6.0,\n" + segmentName + "\n#EXT-X-ENDLIST\n");
         child.stdout.end();
       }
       child.stderr.end();
