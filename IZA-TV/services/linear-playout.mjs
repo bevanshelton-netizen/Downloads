@@ -67,6 +67,7 @@ export function createLinearPlayoutTick({ store, output, rightsCheck, continuity
         schedule_entry_id: null,
         media_asset_id: fallback.assetId,
         master_playlist_key: fallback.masterPlaylistKey,
+        continuitySessionId: fallback.continuitySessionId || null,
         starts_at: nowIso,
         ends_at: null
       };
