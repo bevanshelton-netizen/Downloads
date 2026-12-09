@@ -269,9 +269,17 @@ test("object adapter rejects traversal, other buckets, invalid base URLs and red
   });
   await assert.rejects(adapter.getObject({ bucket: "other-bucket", key: payload.source.key }), /KEY_SCOPE_INVALID/);
   await assert.rejects(adapter.getObject({ bucket: "iza-tv-media", key: "tenant/../private/secret" }), /KEY_SCOPE_INVALID/);
-  await assert.rejects(adapter.getObject({ bucket: "iza-tv-media", key: "tenant/" + tenantId + "/assets/" + assetId + "/source" })
-    .then(() => { throw new Error("unexpected success"); }), /unexpected success/).catch(() => {});
-  assert.equal(calls[0].options.redirect, "error");
+  assert.equal(calls.length, 0);
+  const redirectAdapter = createObjectNodeWorkerAdapter({
+    baseUrl: "https://object.internal", serviceKey: "secret",
+    fetchImpl: async (_url, options) => {
+      assert.equal(options.redirect, "error");
+      throw new Error("redirect blocked");
+    }
+  });
+  await assert.rejects(redirectAdapter.getObject({
+    bucket: "iza-tv-media", key: payload.source.key
+  }), /redirect blocked/);
 });
 
 test("object adapter validates private HLS payload types and storage receipts", async () => {
