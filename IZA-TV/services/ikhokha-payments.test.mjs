@@ -166,6 +166,8 @@ test("does not mark a callback successful when status or amount does not match",
 
 test("requires HTTPS callback URLs without query strings and rejects missing credentials", () => {
   assert.throws(() => createIkhokhaPaymentAdapter({ ...config, appSecret: "" }), /APP_SECRET_INVALID/);
+  const { mode: _explicitMode, ...withoutMode } = config;
+  assert.throws(() => createIkhokhaPaymentAdapter(withoutMode), /MODE_INVALID/);
   assert.throws(() => createIkhokhaPaymentAdapter({
     ...config, callbackUrl: "http://iza-tv.example/callback"
   }), /MUST_BE_HTTPS/);
