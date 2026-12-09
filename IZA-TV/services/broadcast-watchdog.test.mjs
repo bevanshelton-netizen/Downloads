@@ -58,8 +58,8 @@ test("rejects cross-tenant or cross-channel probe evidence", () => {
 
 test("degrades for schedule gaps and rights failures", () => {
   const result = evaluateBroadcastHealth(healthyInput({
-    schedule: { tenantId, channelId, gapDetected: true, currentEntryPublished: true },
-    rights: { tenantId, channelId, currentAssetCleared: false }
+    schedule: { tenantId, channelId, checkedAt: "2026-12-09T11:59:55.000Z", gapDetected: true, currentEntryPublished: true },
+    rights: { tenantId, channelId, checkedAt: "2026-12-09T11:59:55.000Z", currentAssetCleared: false }
   }));
   assert.ok(result.alerts.includes("SCHEDULE_GAP_DETECTED"));
   assert.ok(result.alerts.includes("CURRENT_ASSET_RIGHTS_NOT_CLEARED"));
