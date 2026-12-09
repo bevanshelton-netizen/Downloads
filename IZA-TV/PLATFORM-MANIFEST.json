@@ -212,7 +212,12 @@
       "1080p"
     ],
     "ffmpegMasterPlaylist": "BANDWIDTH_RESOLUTION_CODEC_VALIDATED",
-    "uuidTenantAssetEnforcement": true
+    "uuidTenantAssetEnforcement": true,
+    "playoutStore": "IZA-TV/services/playout-store.mjs",
+    "playoutStoreTests": "IZA-TV/services/playout-store.test.mjs",
+    "linearPlayoutCoordinator": "IZA-TV/services/linear-playout.mjs",
+    "linearPlayoutTests": "IZA-TV/services/linear-playout.test.mjs",
+    "linearPlayoutStatus": "RIGHTS_RECHECK_AND_AS_RUN_CONTROL_SOURCE_AUTHORED_OUTPUT_ADAPTER_NOT_CONNECTED"
   },
   "paymentGatewayPolicy": {
     "approved": [
@@ -233,10 +238,11 @@
     "Owned OBJECT/DATA/QUEUE/NODE01/EDGE code exists in the repository, but production installation, health, capacity and runtime binding have not been verified.",
     "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed.",
     "Tenant-isolation database negative tests, object/queue/cache/CDN isolation tests and playout worker tests remain outstanding.",
-    "Playout controller currently produces a deterministic rights-gated decision only; no supervised worker, encoder, HLS packager, origin or public media output is connected.",
+    "A rights-rechecked one-tick linear playout coordinator, published-schedule query and idempotent as-run ledger are implemented as source; no continuous encoder, live output adapter, channel supervisor or public HLS stream is connected.",
     "Media ingest adapters can store bounded private source objects and enqueue processing jobs through existing OBJECT/QUEUE NODE APIs, but service runtime health, secrets, capacity and actual worker execution are unverified.",
     "EPG generator emits tenant-scoped UTC/XMLTV from published schedule snapshots; database connection, rights-filtered schedule query and live guide endpoint are not connected.",
     "FFprobe/FFmpeg execution has not been verified on owned infrastructure; malware scanning, editorial QC, real-media transcode validation, playback probe and continuous 24/7 playout remain outstanding.",
-    "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding."
+    "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding.",
+    "Linear playout coordinator requires an injected output adapter and continuity provider; actual video output, segment continuity, monitoring and 72-hour soak test remain outstanding."
   ]
 }
