@@ -65,7 +65,7 @@ Repository inspection confirms reusable owned service software exists, but does 
 
 ## Isolated data and policy foundation
 
-A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. Sixteen pure Node policy, playout, media-ingest adapter and EPG tests now pass in GitHub Actions (16 passed, 0 failed). These are source artifacts only: the migration has not been applied and the database role has not been provisioned. See [database deployment and negative-test runbook](db/README.md).
+A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. The Node test suite covers tenant policy, rights, schedules, playout continuity, media ingest, UTC/XMLTV EPG, leased media processing, HLS packaging validation and PostgreSQL adapter transaction behavior. Check the latest linked CI run for the current count and result. These are source artifacts only: the migration has not been applied and the database role has not been provisioned. See [database deployment and negative-test runbook](db/README.md).
 
 ## First release objective
 
@@ -101,3 +101,10 @@ Added a QUEUE NODE lease/ack/fail worker, source hash verification, tenant/asset
 
 
 The worker includes a supervised sequential polling loop with graceful shutdown and bounded retry delay. Current CI verification: [26 tests passed, 0 failed](https://github.com/bevanshelton-netizen/Downloads/actions/runs/48269072519).
+
+
+## Dedicated PostgreSQL persistence adapter
+
+A dedicated IZA-TV PostgreSQL adapter now provides transaction-scoped tenant context for private media metadata commits. It uses a separately supplied PostgreSQL pool, sets `app.tenant_id` locally inside each transaction, and updates only a pre-registered tenant/asset UUID whose source SHA-256 matches. Missing rows, mismatched hashes and database errors roll back; the media worker ACK remains after successful persistence only. The adapter does not use the general IZAKHONO DATA NODE because that current SQLite service is not tenant-scoped for catalogue records.
+
+The migration now includes private processing state, master-playlist key, rendition manifest, probe metadata and processed timestamp fields. This remains code-only until a dedicated database, non-owner runtime role, migration and live RLS negative tests are provisioned and verified. See [database and persistence runbook](db/README.md).
