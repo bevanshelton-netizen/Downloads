@@ -45,7 +45,9 @@ export function createIzaTvPostgresStore({ pool }) {
           !/^[a-f0-9]{64}$/.test(record?.sourceSha256 || "") ||
           typeof record?.masterPlaylistKey !== "string" ||
           record.masterPlaylistKey !== `tenant/${record.tenantId}/assets/${record.assetId}/hls/master.m3u8` ||
-          !Array.isArray(record?.renditions) || !record?.probe ||
+          !Array.isArray(record?.renditions) || record.renditions.length === 0 ||
+          record.renditions.some(r => !r || !/^[0-9]+p$/.test(r.name || "") ||
+            r.playlistKey !== `tenant/${record.tenantId}/assets/${record.assetId}/hls/${r.name}/index.m3u8`) || !record?.probe ||
           !Number.isFinite(record.probe.durationSeconds) || record.probe.durationSeconds <= 0) {
         throw new Error("INVALID_IZA_TV_PRIVATE_ASSET_RECORD");
       }
