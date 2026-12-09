@@ -15,6 +15,36 @@ INSERT INTO iza_tv.channels (id, tenant_id, slug, name) VALUES
 
 SET ROLE iza_tv_app;
 
+
+-- Every tenant-owned relation must have both RLS and FORCE RLS enabled.
+RESET ROLE;
+DO $
+DECLARE missing text;
+BEGIN
+  SELECT string_agg(c.relname, ', ' ORDER BY c.relname)
+    INTO missing
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+   WHERE n.nspname = 'iza_tv'
+     AND c.relkind = 'r'
+     AND c.relname <> 'tenants'
+     AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity);
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION 'RLS or FORCE RLS missing on: %', missing;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+     WHERE schemaname = 'iza_tv'
+       AND tablename = 'tenants'
+       AND policyname = 'tenant_registry_isolation'
+  ) THEN
+    RAISE EXCEPTION 'Tenant registry policy missing';
+  END IF;
+END $;
+
+SET ROLE iza_tv_app;
+
 -- No tenant context must expose no tenant-owned records.
 BEGIN;
 DO $$
