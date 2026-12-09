@@ -9,6 +9,8 @@ This migration and policy module are an IZA-TV-only implementation package. They
 - `db/migrations/001_iza_tv_tenant_data_plane.sql` — PostgreSQL tables, composite tenant keys, tenant registry and row-level security.
 - `db/tests/tenant-rls.integration.sql` — disposable PostgreSQL integration test using a restricted runtime role.
 - `services/policy.mjs` — authenticated tenant context, rights-window checks, schedule validation and deterministic playout transition identity.
+- `services/playback-gate.mjs` — fail-closed VOD playback authorization; signed URL creation occurs only after tenant, publication, processing/QC/editorial, manifest scope, fresh output probe and rights checks.
+- `services/playback-gate.test.mjs` — playback authorization negative tests.
 - `services/postgres-store.mjs` — dedicated PostgreSQL adapter with transaction-local tenant scope and source-hash-bound private asset persistence.
 - `services/postgres-store.test.mjs` — transaction ordering, rollback, connection release and tenant-bound metadata tests.
 - `services/*.test.mjs` — Node built-in policy, media worker, pipeline, EPG and packaging tests.
