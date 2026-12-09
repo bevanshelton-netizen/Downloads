@@ -78,7 +78,7 @@ Run the disposable PostgreSQL CI integration test and then an expanded productio
 - backup restore and point-in-time recovery are demonstrated;
 - audit logs contain no credentials or sensitive playback tokens.
 
-The latest PostgreSQL 17 CI integration seeds tenant A/B fixtures across all nine tenant-owned tables and executes checks as the restricted non-owner application role. It verifies RLS and FORCE RLS configuration, deny-by-default reads, one-tenant-only visibility across all nine tables, cross-tenant update/delete invisibility across entity tables, cross-tenant insert rejection, a composite foreign-key attempt using another tenant's media asset, transaction-local tenant-scope reset and no superuser/BYPASSRLS privileges. This is disposable CI evidence only; repeat the negative suite against the dedicated production-equivalent database and pooled runtime before connection.
+The PostgreSQL 17 CI integration seeds tenant A/B fixtures across all nine tenant-owned tables and executes checks as the restricted non-owner application role. It verifies RLS and FORCE RLS configuration, deny-by-default reads, one-tenant-only visibility across all nine tables, cross-tenant UPDATE and DELETE invisibility across all nine tables, and explicit cross-tenant INSERT rejection against all nine tables. It also attempts a composite foreign-key reference using another tenant's media asset, verifies transaction-local tenant-scope reset and checks no superuser/BYPASSRLS privileges. This is disposable CI evidence only; repeat the negative suite against the dedicated production-equivalent database and pooled runtime before connection.
 
 ## 6. Rollback and recovery
 
