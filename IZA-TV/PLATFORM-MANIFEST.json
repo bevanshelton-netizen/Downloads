@@ -197,12 +197,12 @@
     "ffmpegProcessorTests": "IZA-TV/services/ffmpeg-processor.test.mjs",
     "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
     "policyTestEvidence": {
-      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48355175072",
-      "architectureWorkflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48355175699",
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48356980634",
+      "architectureWorkflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48357010036",
       "result": "PASS",
-      "tests": 38,
+      "tests": 48,
       "failed": 0,
-      "scope": "Tenant and rights policy, schedule/planning, media ingest UUID validation, queue worker source hash verification, rights recheck, no-ACK-on-persistence-failure, tenant object-prefix/path-traversal defence, adaptive HLS master playlist validation, EPG and PostgreSQL transaction adapter unit tests."
+      "scope": "Tenant and rights policy, schedule policy, UUID-aligned media ingest and worker, source provenance, rights recheck, private object path defence, adaptive HLS master playlist, PostgreSQL persistence transactions, rights-cleared published-schedule reads, idempotent as-run ledger, deterministic linear playout transition coordinator, continuity fallback and output confirmation tests."
     },
     "postgresPersistenceAdapter": "IZA-TV/services/postgres-store.mjs",
     "postgresPersistenceTests": "IZA-TV/services/postgres-store.test.mjs",
@@ -217,7 +217,7 @@
     "playoutStoreTests": "IZA-TV/services/playout-store.test.mjs",
     "linearPlayoutCoordinator": "IZA-TV/services/linear-playout.mjs",
     "linearPlayoutTests": "IZA-TV/services/linear-playout.test.mjs",
-    "linearPlayoutStatus": "RIGHTS_RECHECK_AND_AS_RUN_CONTROL_SOURCE_AUTHORED_OUTPUT_ADAPTER_NOT_CONNECTED"
+    "linearPlayoutStatus": "RIGHTS_RECHECKED_TRANSITION_AND_AS_RUN_CONTROL_SOURCE_AUTHORED_OUTPUT_ADAPTER_NOT_CONNECTED"
   },
   "paymentGatewayPolicy": {
     "approved": [
