@@ -53,3 +53,6 @@ The worker requires an explicit tenant-aware `rightsCheck` and `recordAsset` dat
 ## Runtime prerequisites still outstanding
 
 Install and pin compatible ffmpeg/ffprobe builds on an IZAKHONO-owned worker runtime; provide private OBJECT NODE and QUEUE NODE credentials; apply and test the dedicated IZA-TV database migration; implement the tenant-aware catalogue persistence adapter; provision scratch-disk capacity and job concurrency limits; configure monitoring, backups and restore drills; and perform real sample-file, segment, playback and failover acceptance. No production worker is claimed running.
+
+
+The worker module also exposes a sequential supervised poll loop with graceful abort handling and infrastructure-error backoff. The queue lease is capped at the owned QUEUE NODE's one-hour maximum; the FFmpeg processor timeout is bounded below that lease. Production supervision, lease-expiry monitoring and runtime deployment remain required.
