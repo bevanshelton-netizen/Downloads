@@ -92,7 +92,7 @@ test("adaptive ladder emits only source-supported renditions without upscaling",
     [item.name, item.width, item.height]), [["360p", 480, 360]]);
   assert.deepEqual(buildRenditionLadder({ width: 720, height: 1280 }).map(item =>
     [item.name, item.width, item.height]), [
-    ["360p", 202, 360], ["720p", 404, 720], ["1080p", 608, 1080]
+    ["360p", 202, 360], ["720p", 404, 720], ["1080p", 606, 1080]
   ]);
 });
 
