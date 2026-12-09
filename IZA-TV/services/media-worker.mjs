@@ -11,8 +11,9 @@ function parsePayload(job) {
   try { payload = JSON.parse(job.payload_json); }
   catch { throw new Error("INVALID_MEDIA_JOB_JSON"); }
   if (payload?.type !== "iza-tv.media.process.v1" || payload.brandId !== "iza-tv" ||
-      !payload.tenantId || !payload.assetId || payload.source?.bucket !== BUCKET ||
-      typeof payload.source?.key !== "string" || !payload.source.key.startsWith(`tenant/${payload.tenantId}/assets/${payload.assetId}/source`) ||
+      ! /^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$/.test(payload.tenantId || "") ||
+      !/^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$/.test(payload.assetId || "") || payload.source?.bucket !== BUCKET ||
+      typeof payload.source?.key !== "string" || payload.source.key !== `tenant/${payload.tenantId}/assets/${payload.assetId}/source` ||
       !/^[a-f0-9]{64}$/.test(payload.source.sha256 || "")) {
     throw new Error("INVALID_IZA_TV_MEDIA_JOB");
   }
@@ -34,7 +35,7 @@ export function createQueueWorkerAdapter({ baseUrl, serviceKey, workerId, fetchI
   if (!baseUrl || !serviceKey || !workerId) throw new Error("QUEUE_WORKER_CONFIGURATION_REQUIRED");
   const root = baseUrl.replace(/\/$/, "");
   return {
-    async lease({ leaseSeconds = 900 } = {}) {
+    async lease({ leaseSeconds = 3600 } = {}) {
       const result = await jsonRequest(fetchImpl, `${root}/v1/queues/${QUEUE}/lease`, serviceKey, { worker: workerId, leaseSeconds });
       return result.job || null;
     },
