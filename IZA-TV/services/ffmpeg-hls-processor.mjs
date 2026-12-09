@@ -1,7 +1,7 @@
 import { spawn as nodeSpawn } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve, isAbsolute } from "node:path";
+import { join, isAbsolute } from "node:path";
 
 const MAX_SOURCE_BYTES = 2 * 1024 * 1024 * 1024;
 const MAX_PROBE_OUTPUT = 2 * 1024 * 1024;
@@ -123,7 +123,7 @@ export function createFfmpegHlsProcessor({
 } = {}) {
   assertExecutable(ffmpegPath, "FFMPEG");
   assertExecutable(ffprobePath, "FFPROBE");
-  if (typeof tempRoot !== "string" || !isAbsolute(resolve(tempRoot))) {
+  if (typeof tempRoot !== "string" || !isAbsolute(tempRoot)) {
     throw new Error("MEDIA_TEMP_ROOT_MUST_BE_ABSOLUTE");
   }
 
