@@ -43,7 +43,7 @@ test("scheduled rights recheck failure uses only a separately rights-cleared ten
   const fallback = {
     tenantId, assetId: fallbackId,
     masterPlaylistKey: "tenant/" + tenantId + "/assets/" + fallbackId + "/hls/master.m3u8",
-    continuitySessionId: "session-01"
+    continuitySessionId: "77777777-7777-4777-8777-777777777777"
   };
   const { calls, tick } = setup({ rights: false, fallback });
   const result = await tick({ tenantId, channelId, territory: "ZA", at: "2026-12-09T10:15:00Z" });
