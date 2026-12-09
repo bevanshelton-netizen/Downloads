@@ -27,7 +27,6 @@ BEGIN
     JOIN pg_namespace n ON n.oid = c.relnamespace
    WHERE n.nspname = 'iza_tv'
      AND c.relkind = 'r'
-     AND c.relname <> 'tenants'
      AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity);
   IF missing IS NOT NULL THEN
     RAISE EXCEPTION 'RLS or FORCE RLS missing on: %', missing;
