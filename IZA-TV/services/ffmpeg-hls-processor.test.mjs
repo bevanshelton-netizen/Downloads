@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
+import { writeFile } from "node:fs/promises";
 import { runMediaTool, createFfmpegHlsProcessor, buildRenditionLadder, buildMasterPlaylist } from "./ffmpeg-hls-processor.mjs";
 
 function fakeSpawn({ stdout = "", stderr = "", code = 0, hold = false } = {}) {
@@ -111,4 +112,52 @@ test("adaptive master playlist rejects missing or malformed rendition metadata",
   assert.throws(() => buildMasterPlaylist([]), /RENDITIONS_REQUIRED/);
   assert.throws(() => buildMasterPlaylist([{ name: "../escape", width: 640, height: 360, peakBandwidth: 900000 }]),
     /RENDITION_METADATA_INVALID/);
+});
+
+
+test("processor packages every supported rendition and a complete private object graph", async () => {
+  const ffmpegCalls = [];
+  const spawnImpl = (executable, args, options) => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.kill = () => true;
+    queueMicrotask(async () => {
+      if (executable === "ffprobe-test") {
+        child.stdout.end(JSON.stringify({
+          format: { duration: "12" },
+          streams: [{ codec_type: "video", codec_name: "h264", width: 1920, height: 1080 }]
+        }));
+      } else {
+        ffmpegCalls.push(args);
+        const pattern = args[args.indexOf("-hls_segment_filename") + 1];
+        const playlistPath = args.at(-1);
+        const segmentName = pattern.split("/").at(-1).replace("%05d", "00000");
+        await writeFile(pattern.replace("%05d", "00000"), Buffer.from("segment-data"));
+        await writeFile(playlistPath,
+          "#EXTM3U\\n#EXTINF:6.0,\\n" + segmentName + "\\n#EXT-X-ENDLIST\\n");
+        child.stdout.end();
+      }
+      child.stderr.end();
+      child.emit("close", 0, null);
+    });
+    return child;
+  };
+  const processor = createFfmpegHlsProcessor({
+    ffmpegPath: "ffmpeg-test", ffprobePath: "ffprobe-test", spawnImpl
+  });
+  const result = await processor({
+    bytes: new Uint8Array([1, 2, 3]),
+    payload: { tenantId: "tenant-a", assetId: "asset-a" },
+    scope: { tenantId: "tenant-a", assetId: "asset-a", brandId: "iza-tv" }
+  });
+  assert.equal(ffmpegCalls.length, 3);
+  assert.deepEqual(result.renditions.map(item => item.name), ["360p", "720p", "1080p"]);
+  assert.equal(result.objects.length, 7);
+  assert.ok(result.objects.some(item => item.key.endsWith("/master.m3u8")));
+  assert.ok(result.objects.some(item => item.key.includes("/360p/segment00000.ts")));
+  assert.ok(result.objects.some(item => item.key.includes("/720p/segment00000.ts")));
+  assert.ok(result.objects.some(item => item.key.includes("/1080p/segment00000.ts")));
+  const master = result.objects.find(item => item.key.endsWith("/master.m3u8"));
+  assert.match(Buffer.from(master.bytes).toString("utf8"), /BANDWIDTH=5542000,RESOLUTION=1920x1080/);
 });
