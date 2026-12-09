@@ -112,6 +112,23 @@ function playlistDurations(text) {
   return [...text.matchAll(/#EXTINF:([0-9.]+),/g)].map(match => Number(match[1]));
 }
 
+export function validateAlignedRenditionTimelines(timelines, toleranceSeconds = 0.25) {
+  if (!Array.isArray(timelines) || timelines.length < 1 ||
+      !Number.isFinite(toleranceSeconds) || toleranceSeconds < 0 || toleranceSeconds > 2 ||
+      timelines.some(items => !Array.isArray(items) || items.length < 1 ||
+        items.some(value => !Number.isFinite(value) || value <= 0))) {
+    throw new Error("HLS_RENDITION_TIMELINE_INVALID");
+  }
+  const reference = timelines[0];
+  for (const timeline of timelines.slice(1)) {
+    if (timeline.length !== reference.length ||
+        timeline.some((duration, index) => Math.abs(duration - reference[index]) > toleranceSeconds)) {
+      throw new Error("FFMPEG_HLS_RENDITION_ALIGNMENT_FAILED");
+    }
+  }
+  return true;
+}
+
 function even(value) { return Math.max(2, Math.floor(value / 2) * 2); }
 
 const RENDITION_PROFILES = [
@@ -187,6 +204,7 @@ export function createFfmpegHlsProcessor({
       const ladder = buildRenditionLadder(source);
       if (!ladder.length) throw new Error("SOURCE_BELOW_MINIMUM_RENDITION");
       const renditions = [];
+      const renditionTimelines = [];
       const allObjects = [];
       const assetPrefix = "tenant/" + scope.tenantId + "/assets/" + scope.assetId + "/hls/";
 
@@ -237,6 +255,7 @@ export function createFfmpegHlsProcessor({
             contentType: "video/mp2t"
           });
         }
+        renditionTimelines.push(durations);
         renditions.push({
           name: rendition.name, width: rendition.width, height: rendition.height,
           bandwidth: rendition.peakBandwidth, segmentCount: segmentNames.length,
@@ -245,6 +264,7 @@ export function createFfmpegHlsProcessor({
         });
       }
 
+      validateAlignedRenditionTimelines(renditionTimelines);
       const masterKey = assetPrefix + "master.m3u8";
       const master = buildMasterPlaylist(renditions);
       allObjects.push({
