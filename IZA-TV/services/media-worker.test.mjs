@@ -25,7 +25,7 @@ function setup(overrides = {}) {
   const processor = async () => ({
     probe: { durationSeconds: 42, videoCodec: "h264" },
     masterPlaylistKey: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
-    objects: [{ key: "tenant/${tenantId}/assets/${assetId}/hls/master.m3u8", bytes: Buffer.from("#EXTM3U"), contentType: "application/vnd.apple.mpegurl" }],
+    objects: [{ key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`, bytes: Buffer.from("#EXTM3U"), contentType: "application/vnd.apple.mpegurl" }],
     renditions: [{ name: "source-test" }]
   });
   const config = {
