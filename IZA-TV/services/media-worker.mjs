@@ -140,3 +140,30 @@ export async function processOneMediaJob({
     return { state: "failed-or-retry-queued", jobId: leased.id, error: error.message };
   }
 }
+
+
+/** Sequential poller for a supervised NODE01 worker process. */
+export async function runMediaWorker({ processJob, signal, idlePollMs = 5000, onWorkerError = () => {} }) {
+  if (typeof processJob !== "function" || !Number.isFinite(idlePollMs) || idlePollMs < 250) {
+    throw new Error("MEDIA_WORKER_RUNNER_CONFIGURATION_INVALID");
+  }
+  const stats = { processed: 0, failed: 0, idlePolls: 0, infrastructureErrors: 0 };
+  while (!signal?.aborted) {
+    try {
+      const result = await processJob();
+      if (result?.state === "idle") {
+        stats.idlePolls += 1;
+        await new Promise(resolve => setTimeout(resolve, idlePollMs));
+      } else if (result?.state === "processed-private") {
+        stats.processed += 1;
+      } else if (result?.state === "failed-or-retry-queued") {
+        stats.failed += 1;
+      }
+    } catch (error) {
+      stats.infrastructureErrors += 1;
+      try { onWorkerError(error); } catch {}
+      await new Promise(resolve => setTimeout(resolve, idlePollMs));
+    }
+  }
+  return stats;
+}
