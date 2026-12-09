@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import { writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { runMediaTool, createFfmpegHlsProcessor, buildRenditionLadder, buildMasterPlaylist, validateAlignedRenditionTimelines } from "./ffmpeg-hls-processor.mjs";
 
 function fakeSpawn({ stdout = "", stderr = "", code = 0, hold = false } = {}) {
@@ -175,3 +178,49 @@ test("adaptive renditions must have aligned segment counts and boundaries", () =
   assert.throws(() => validateAlignedRenditionTimelines([[6], [0]]),
     /RENDITION_TIMELINE_INVALID/);
 });
+
+
+const realMediaToolsAvailable =
+  spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0 &&
+  spawnSync("ffprobe", ["-version"], { stdio: "ignore" }).status === 0;
+
+test("real FFmpeg and FFprobe produce aligned adaptive HLS variants from a generated fixture",
+  { skip: !realMediaToolsAvailable }, async () => {
+    const workspace = await mkdtemp(join(tmpdir(), "iza-tv-ffmpeg-integration-"));
+    try {
+      const sourcePath = join(workspace, "synthetic-source.mp4");
+      await runMediaTool("ffmpeg", [
+        "-nostdin", "-hide_banner", "-loglevel", "error",
+        "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=25",
+        "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=48000",
+        "-t", "8", "-c:v", "libx264", "-preset", "ultrafast",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
+        "-movflags", "+faststart", sourcePath
+      ], { timeoutMs: 120000 });
+
+      const bytes = new Uint8Array(await readFile(sourcePath));
+      const processor = createFfmpegHlsProcessor({ timeoutMs: 120000 });
+      const result = await processor({
+        bytes,
+        payload: { tenantId: "ci-tenant", assetId: "ci-asset" },
+        scope: { tenantId: "ci-tenant", assetId: "ci-asset", brandId: "iza-tv" }
+      });
+
+      assert.deepEqual(result.renditions.map(item => item.name), ["360p", "720p"]);
+      assert.equal(result.renditions.length, 2);
+      for (const rendition of result.renditions) {
+        const playlist = result.objects.find(item => item.key === rendition.playlistKey);
+        assert.ok(playlist);
+        const playlistText = Buffer.from(playlist.bytes).toString("utf8");
+        assert.ok(playlistText.includes("#EXT-X-ENDLIST"));
+        assert.equal([...playlistText.matchAll(/#EXTINF:([0-9.]+),/g)].length, rendition.segmentCount);
+        assert.ok(rendition.packagedDurationSeconds > 0);
+      }
+      const master = result.objects.find(item => item.key === result.masterPlaylistKey);
+      const masterText = Buffer.from(master.bytes).toString("utf8");
+      assert.match(masterText, /RESOLUTION=640x360/);
+      assert.match(masterText, /RESOLUTION=1280x720/);
+    } finally {
+      await rm(workspace, { recursive: true, force: true });
+    }
+  });
