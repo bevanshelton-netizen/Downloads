@@ -3,6 +3,13 @@ import { createHash } from "node:crypto";
 const QUEUE = "iza-tv-media";
 const BUCKET = "iza-tv-media";
 
+function isSafePrivateRenditionKey(key, prefix) {
+  if (typeof key !== "string" || !key.startsWith(prefix)) return false;
+  const relative = key.slice(prefix.length);
+  const parts = relative.split("/");
+  return parts.length >= 1 && parts.every(part => part !== "." && part !== ".." && /^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(part));
+}
+
 function parsePayload(job) {
   if (!job || typeof job.id !== "string" || typeof job.payload_json !== "string") {
     throw new Error("INVALID_QUEUE_JOB");
@@ -110,12 +117,12 @@ export async function processOneMediaJob({
     }
     const prefix = `tenant/${payload.tenantId}/assets/${payload.assetId}/hls/`;
     for (const item of packaged.objects) {
-      if (!item.key?.startsWith(prefix) || !(item.bytes instanceof Uint8Array) || !item.contentType) {
+      if (!isSafePrivateRenditionKey(item.key, prefix) || !(item.bytes instanceof Uint8Array) || !item.contentType) {
         throw new Error("INVALID_RENDITION_OBJECT");
       }
       await objectStore.putObject({ bucket: BUCKET, ...item });
     }
-    if (!packaged.masterPlaylistKey.startsWith(prefix) ||
+    if (packaged.masterPlaylistKey !== `${prefix}master.m3u8` ||
         !packaged.objects.some(item => item.key === packaged.masterPlaylistKey)) {
       throw new Error("MASTER_PLAYLIST_NOT_PACKAGED");
     }
