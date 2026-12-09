@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS iza_tv.payment_orders (
   PRIMARY KEY (tenant_id,id),
   UNIQUE (tenant_id,provider,external_transaction_id),
   UNIQUE (tenant_id,provider,paylink_id),
+  CHECK ((paylink_id IS NULL) = (paylink_url IS NULL)),
   CHECK (state NOT IN ('paid','refunded') OR paid_at IS NOT NULL)
 );
 
