@@ -8,6 +8,7 @@ This migration and policy module are an IZA-TV-only implementation package. They
 
 - `db/migrations/001_iza_tv_tenant_data_plane.sql` — core PostgreSQL tables, composite tenant keys, tenant registry and row-level security.
 - `db/migrations/002_iza_tv_commercial_ledger.sql` — tenant-isolated iKhokha payment orders, verified provider events and term-based entitlements.
+- `db/migrations/003_iza_tv_catalogue_index.sql` — indexes for rights-cleared public catalogue filtering and keyset pagination.
 - `db/tests/tenant-rls.integration.sql` — disposable PostgreSQL integration test using a restricted runtime role.
 - `services/policy.mjs` — authenticated tenant context, rights-window checks, schedule validation and deterministic playout transition identity.
 - `services/playback-gate.mjs` — fail-closed VOD playback authorization; signed URL creation occurs only after tenant, publication, processing/QC/editorial, manifest scope, fresh output probe and rights checks.
@@ -15,6 +16,7 @@ This migration and policy module are an IZA-TV-only implementation package. They
 - `services/postgres-store.mjs` — dedicated PostgreSQL adapter with transaction-local tenant scope and source-hash-bound private asset persistence.
 - `services/postgres-store.test.mjs` — transaction ordering, rollback, connection release and tenant-bound metadata tests.
 - `services/ikhokha-payments.mjs` and `services/ikhokha-checkout.mjs` — server-side payment link, signed callback and checkout orchestration.
+- `services/catalogue-store.mjs` — tenant-bound public catalogue reader that filters publication, media readiness and current territory/delivery rights.
 - `services/payment-store.mjs` — idempotent tenant-scoped payment ledger and entitlement activation.
 - `services/*payment*.test.mjs` — mocked signing, callback, checkout and ledger transition tests.
 - `services/*.test.mjs` — Node built-in policy, media worker, pipeline, EPG and packaging tests.
@@ -25,7 +27,7 @@ This migration and policy module are an IZA-TV-only implementation package. They
 2. Confirm backup, restore, private network access, encryption and monitoring.
 3. Create a dedicated runtime role such as `iza_tv_app`; it must not own the schema/tables and must not have `BYPASSRLS`.
 4. Grant only the minimum required schema/table privileges to that role. Do not grant access to other brands' schemas.
-5. Apply migrations `001_iza_tv_tenant_data_plane.sql` and `002_iza_tv_commercial_ledger.sql` in order as a controlled migration principal.
+5. Apply migrations `001_iza_tv_tenant_data_plane.sql`, `002_iza_tv_commercial_ledger.sql` and `003_iza_tv_catalogue_index.sql` in order as a controlled migration principal.
 6. Insert the IZA-TV tenant registry row with the UUID selected by the deployment authority and slug `iza-tv`.
 7. Set `app.tenant_id` only in trusted server middleware after verifying the authenticated service/user and brand assignment. Use transaction-local configuration (`SET LOCAL` / `set_config(..., true)`) so pooled connections cannot retain a previous request's tenant.
 8. Never accept tenant ID, object prefix, channel scope or brand ID from browser request JSON as an authorization decision.
@@ -42,7 +44,7 @@ The automated tests exercise tenant, rights, schedule and playout logic, media w
 
 ## PostgreSQL integration checks
 
-The GitHub Actions workflow `.github/workflows/iza-tv-policy-tests.yml` starts a disposable PostgreSQL 17 service, applies both migrations in order, and runs `IZA-TV/db/tests/tenant-rls.integration.sql` as a restricted non-owner role. It checks RLS/FORCE RLS on every tenant-owned table, tenant registry policy presence, deny-by-default access, tenant A/B isolation on the registry and channel fixtures, cross-tenant channel write rejection, transaction-local tenant context reset and the runtime role's lack of superuser/RLS-bypass privileges. This validates the migration against an ephemeral CI database only; it does not provision or certify the production database.
+The GitHub Actions workflow `.github/workflows/iza-tv-policy-tests.yml` starts a disposable PostgreSQL 17 service, applies all three migrations in order, and runs `IZA-TV/db/tests/tenant-rls.integration.sql` as a restricted non-owner role. It checks RLS/FORCE RLS on every tenant-owned table, tenant registry policy presence, deny-by-default access, tenant A/B isolation on the registry and channel fixtures, cross-tenant channel write rejection, transaction-local tenant context reset and the runtime role's lack of superuser/RLS-bypass privileges. This validates the migration against an ephemeral CI database only; it does not provision or certify the production database.
 
 The integration test seeds tenant A/B fixtures across all twelve tenant-owned tables and executes the checks as the restricted non-owner application role. It verifies deny-by-default reads, one-tenant-only visibility on every table, cross-tenant UPDATE and DELETE invisibility on every table, and explicitly attempts cross-tenant INSERTs against all twelve tables. It also attempts a composite foreign-key reference to another tenant's media asset, verifies transaction-local scope reset and checks the runtime role's lack of superuser/RLS-bypass privileges. These checks run against a disposable PostgreSQL 17 CI service only; production credentials, pooled runtime connections, storage/queue/cache/CDN boundaries and live backup/restore remain separate release gates.
 
