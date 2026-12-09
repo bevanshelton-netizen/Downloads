@@ -65,7 +65,7 @@ Repository inspection confirms reusable owned service software exists, but does 
 
 ## Isolated data and policy foundation
 
-A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. The latest verified GitHub Actions run completed successfully: **31 tests passed, 0 failed**. Coverage includes tenant policy, rights, schedules, playout continuity, media ingest, UTC/XMLTV EPG, leased media processing, HLS packaging validation and PostgreSQL adapter transaction/rollback behavior. [View the 31-test run](https://github.com/bevanshelton-netizen/Downloads/actions/runs/48281676764). These are source artifacts only: the migration has not been applied and the database role has not been provisioned. See [database deployment and negative-test runbook](db/README.md).
+A dedicated IZA-TV PostgreSQL schema migration and server-side policy module have been added under `IZA-TV/db/` and `IZA-TV/services/`. The schema uses tenant-scoped composite keys and row-level security; policy primitives enforce authenticated IZA-TV context, rights-window/territory/delivery-mode checks, schedule gap/overlap validation and deterministic playout transition IDs. A Node test suite and GitHub Actions workflow are included. A previous verified GitHub Actions run passed 31 tests; subsequent UUID-alignment, adaptive-rendition and worker-hardening changes are undergoing fresh CI verification. The latest verified count will be recorded after the current commit completes. The suite covers tenant policy, rights, schedules, playout continuity, media ingest, UTC/XMLTV EPG, leased media processing, HLS packaging and PostgreSQL adapter transaction/rollback behaviour. These are source artifacts only: the migration has not been applied and the database role has not been provisioned. See [database deployment and negative-test runbook](db/README.md).
 
 ## First release objective
 
@@ -88,7 +88,7 @@ No placeholder catalogue presented as licensed content, no fabricated audience o
 
 ## Media ingest and EPG foundation
 
-The next build stage adds [media pipeline and EPG documentation](MEDIA-PIPELINE-AND-EPG.md). Server-side adapters now target the existing private IZAKHONO OBJECT NODE and QUEUE NODE APIs: bounded source ingest, tenant-bound object keys, SHA-256/size verification and idempotent processing-job enqueue. No KORA video upload route or KORA customer/creator data is reused.
+The media pipeline now includes bounded private source ingest, UUID-aligned tenant/asset keys, SHA-256/size verification, idempotent processing jobs, a supervised worker source module, tenant-scoped PostgreSQL persistence and adaptive 360p/720p/1080p HLS VOD packaging source. Output remains private and not publishable. No KORA video upload route or KORA customer/creator data is reused. See [media pipeline and EPG documentation](MEDIA-PIPELINE-AND-EPG.md).
 
 A deterministic tenant-scoped UTC EPG generator emits programme records and XMLTV for published schedule snapshots. The new media-pipeline and EPG unit tests run in the existing IZA-TV CI workflow. These components are not yet connected to the IZA-TV database or production services.
 
@@ -108,3 +108,8 @@ The worker includes a supervised sequential polling loop with graceful shutdown 
 A dedicated IZA-TV PostgreSQL adapter now provides transaction-scoped tenant context for private media metadata commits. It uses a separately supplied PostgreSQL pool, sets `app.tenant_id` locally inside each transaction, and updates only a pre-registered tenant/asset UUID whose source SHA-256 matches. Missing rows, mismatched hashes and database errors roll back; the media worker ACK remains after successful persistence only. The adapter does not use the general IZAKHONO DATA NODE because that current SQLite service is not tenant-scoped for catalogue records.
 
 The migration now includes private processing state, master-playlist key, rendition manifest, probe metadata and processed timestamp fields. This remains code-only until a dedicated database, non-owner runtime role, migration and live RLS negative tests are provisioned and verified. See [database and persistence runbook](db/README.md).
+
+
+### Current implementation boundary
+
+The PostgreSQL adapter and adaptive HLS processor are source implementations with mocked/unit-test coverage. No dedicated PostgreSQL service has been provisioned or migrated; no live RLS negative tests have been executed; no FFmpeg/FFprobe binaries have been verified or run on NODE01; no real media has been transcoded; and no public playback origin or continuous 24/7 channel is connected. The worker remains a supervised process to be installed and verified on the owned runtime. The PR remains draft pending infrastructure and operational acceptance.
