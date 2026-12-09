@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS iza_tv.payment_orders (
     CHECK (external_transaction_id ~ '^[A-Za-z0-9_-]{8,128}$'),
   paylink_id text,
   product_code text NOT NULL CHECK (length(btrim(product_code)) BETWEEN 1 AND 96),
+  subject_id text NOT NULL CHECK (length(btrim(subject_id)) BETWEEN 1 AND 256),
+  entitlement_seconds bigint NOT NULL CHECK (entitlement_seconds > 0),
   amount_cents bigint NOT NULL CHECK (amount_cents > 0),
   currency char(3) NOT NULL DEFAULT 'ZAR' CHECK (currency = 'ZAR'),
   state text NOT NULL DEFAULT 'pending'
