@@ -144,7 +144,7 @@ export function createObjectNodeWorkerAdapter({ baseUrl, serviceKey, fetchImpl =
   const headers = { "x-izakhono-key": serviceKey };
   function objectUrl(bucket, key) {
     if (bucket !== BUCKET || typeof key !== "string" ||
-        !key.startsWith("tenant/") || key.includes("\\\\") ||
+        !key.startsWith("tenant/") || key.includes(String.fromCharCode(92)) ||
         key.split("/").some(part => !part || part === "." || part === ".." ||
           !/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(part))) {
       throw new Error("OBJECT_NODE_KEY_SCOPE_INVALID");
