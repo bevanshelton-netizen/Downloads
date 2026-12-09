@@ -63,3 +63,16 @@ The worker module also exposes a sequential supervised poll loop with graceful a
 The PostgreSQL schema uses UUID tenant and asset identifiers. Ingest now rejects non-UUID identifiers before writing to OBJECT NODE or enqueueing work, and the worker rejects malformed tenant/asset IDs and missing/invalid source byte counts. This closes the earlier mismatch between string-slug media keys and UUID database keys.
 
 The FFmpeg source now produces a 360p/720p/1080p VOD ladder and a master HLS playlist containing bandwidth, resolution and codec attributes. Each rendition is independently packaged and checked before the worker uploads its objects to the private tenant/asset path. The master playlist remains private. Actual FFmpeg execution and device playback remain unverified until the binaries and runtime are installed on owned infrastructure.
+
+
+## Tenant-scoped schedule reads and as-run ledger
+
+`services/playout-store.mjs` adds a dedicated PostgreSQL adapter for published channel schedules. It sets transaction-local `app.tenant_id` and returns only schedule rows whose channel is scheduled/on-air, schedule version is published, asset has passed QC and editorial approval, and a cleared rights grant covers the full schedule window, territory and delivery mode.
+
+The same adapter records `started`, `completed`, `failed`, `fallback`, `recovered` and `operator_override` events using tenant-scoped event UUIDs and `ON CONFLICT (tenant_id,id) DO NOTHING` idempotency. A repeated event ID returns the existing row instead of duplicating the as-run record.
+
+## Linear playout transition coordinator
+
+`services/linear-playout.mjs` adds a one-tick coordinator. It reads the currently active rights-cleared schedule entry, rechecks rights immediately before handoff, and otherwise asks an injected continuity provider for a tenant-bound, rights-cleared fallback asset. It validates the private master-playlist key, requires the injected output adapter to confirm the transition, then writes a deterministic UUID as-run event. The output adapter must support the supplied stable idempotency key; continuity sessions carry their own UUID identity.
+
+This is a control-plane coordinator, not a continuous video output engine. It does not launch FFmpeg as a live encoder, create a live HLS playlist, maintain segment sequence numbers, run a channel supervisor or publish public streams. Those remain separate runtime and acceptance gates.
