@@ -198,6 +198,7 @@ export function createFfmpegHlsProcessor({
           "-nostdin", "-hide_banner", "-y", "-i", input,
           "-map", "0:v:0", "-map", "0:a:0?",
           "-vf", "scale=" + rendition.width + ":" + rendition.height,
+          "-force_key_frames", "expr:gte(t,n_forced*6)", "-sc_threshold", "0",
           "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "main",
           "-pix_fmt", "yuv420p", "-b:v", rendition.videoBitrate,
           "-maxrate", rendition.maxRate, "-bufsize", rendition.buffer,
