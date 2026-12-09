@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createQueueWorkerAdapter, createObjectNodeWorkerAdapter, processOneMediaJob } from "./media-worker.mjs";
+import { createHash } from "node:crypto";
+
+const source = Buffer.from("source-video-bytes");
+const digest = createHash("sha256").update(source).digest("hex");
+const payload = {
+  type: "iza-tv.media.process.v1", brandId: "iza-tv", tenantId: "tenant-a", assetId: "asset-01",
+  source: { bucket: "iza-tv-media", key: "tenant/tenant-a/assets/asset-01/source", sha256: digest, sizeBytes: source.length }
+};
+function setup(overrides = {}) {
+  const calls = [];
+  const queue = {
+    async lease() { return { id: "job-1", payload_json: JSON.stringify(payload) }; },
+    async ack(id) { calls.push(["ack", id]); },
+    async fail(id, error) { calls.push(["fail", id, error.message]); }
+  };
+  const objectStore = {
+    async getObject() { return new Uint8Array(source); },
+    async putObject(item) { calls.push(["put", item.key]); }
+  };
+  const processor = async () => ({
+    probe: { durationSeconds: 42, videoCodec: "h264" },
+    masterPlaylistKey: "tenant/tenant-a/assets/asset-01/hls/master.m3u8",
+    objects: [{ key: "tenant/tenant-a/assets/asset-01/hls/master.m3u8", bytes: Buffer.from("#EXTM3U"), contentType: "application/vnd.apple.mpegurl" }],
+    renditions: [{ name: "source-test" }]
+  });
+  const config = {
+    queue, objectStore, processor,
+    rightsCheck: async () => true,
+    recordAsset: async value => calls.push(["record", value.state, value.publishable]),
+    ...overrides
+  };
+  return { calls, config };
+}
+
+test("worker verifies source, stores private HLS objects, commits metadata, then ACKs", async () => {
+  const { calls, config } = setup();
+  const result = await processOneMediaJob(config);
+  assert.equal(result.state, "processed-private");
+  assert.deepEqual(calls.map(x => x[0]), ["put", "record", "ack"]);
+  assert.equal(calls[1][1], "processed-private");
+  assert.equal(calls[1][2], false);
+});
+
+test("worker fails closed when rights are not cleared", async () => {
+  const { calls, config } = setup({ rightsCheck: async () => false });
+  const result = await processOneMediaJob(config);
+  assert.equal(result.state, "failed-or-retry-queued");
+  assert.equal(calls[0][0], "fail");
+  assert.equal(calls.some(x => x[0] === "put"), false);
+});
+
+test("worker rejects source hash mismatch and does not commit", async () => {
+  const { calls, config } = setup({ objectStore: { getObject: async () => Buffer.from("tampered"), putObject: async () => {} } });
+  const result = await processOneMediaJob(config);
+  assert.match(result.error, /SOURCE_PROVENANCE_MISMATCH/);
+  assert.equal(calls[0][0], "fail");
+});
+
+test("worker rejects rendition keys outside the tenant asset prefix", async () => {
+  const { calls, config } = setup({ processor: async () => ({
+    probe: { durationSeconds: 1, videoCodec: "h264" }, masterPlaylistKey: "tenant/tenant-b/assets/asset-01/hls/master.m3u8",
+    objects: [{ key: "tenant/tenant-b/assets/asset-01/hls/master.m3u8", bytes: Buffer.from("x"), contentType: "x" }]
+  }) });
+  const result = await processOneMediaJob(config);
+  assert.match(result.error, /INVALID_RENDITION_OBJECT/);
+  assert.equal(calls.some(x => x[0] === "record"), false);
+});
+
+test("queue and object adapters follow owned node API contracts", async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    if (url.endsWith("/lease")) return { ok: true, json: async () => ({ job: null }) };
+    if (options.method === "PUT") return { ok: true, json: async () => ({ sha256: digest, sizeBytes: source.length }) };
+    return { ok: true, arrayBuffer: async () => source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength) };
+  };
+  const queue = createQueueWorkerAdapter({ baseUrl: "http://queue", serviceKey: "secret", workerId: "worker-1", fetchImpl });
+  assert.equal(await queue.lease(), null);
+  const object = createObjectNodeWorkerAdapter({ baseUrl: "http://object", serviceKey: "secret", fetchImpl });
+  await object.getObject(payload.source);
+  await object.putObject({ key: "tenant/tenant-a/assets/asset-01/hls/a.ts", bytes: source, contentType: "video/mp2t" });
+  assert.equal(calls[0].options.headers["x-izakhono-key"], "secret");
+  assert.match(calls[1].url, /tenant\/tenant-a\/assets\/asset-01\/source$/);
+  assert.equal(calls[2].options.method, "PUT");
+});
