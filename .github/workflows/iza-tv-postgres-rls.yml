@@ -1,0 +1,60 @@
+name: IZA-TV Policy and PostgreSQL RLS Tests
+
+on:
+  pull_request:
+    paths:
+      - "IZA-TV/**"
+      - ".github/workflows/iza-tv-policy-tests.yml"
+      - ".github/workflows/iza-tv-postgres-rls.yml"
+  push:
+    branches:
+      - "feature/iza-tv-entertainment-network"
+    paths:
+      - "IZA-TV/**"
+      - ".github/workflows/iza-tv-postgres-rls.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-rls:
+    name: PostgreSQL migration and tenant isolation
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: iza_tv_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d iza_tv_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Apply IZA-TV migration to disposable CI database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d iza_tv_test -v ON_ERROR_STOP=1 -f IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql
+      - name: Verify RLS with restricted non-owner role
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d iza_tv_test -v ON_ERROR_STOP=1 -f IZA-TV/db/tests/tenant-rls.integration.sql
+
+  policy-tests:
+    name: Tenant, rights and schedule policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run isolated policy tests
+        run: node --test IZA-TV/services/*.test.mjs
