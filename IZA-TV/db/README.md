@@ -69,3 +69,12 @@ The adapter does not provision PostgreSQL, create tenants/assets, apply migratio
 ## Adaptive HLS rendition policy
 
 The FFmpeg source implementation creates private 360p, 720p and 1080p HLS VOD variants and a master playlist. Each media playlist is checked for ENDLIST, segment presence and duration consistency. The master records bandwidth, resolution and codec metadata. These are source-level implementation and unit-test guarantees only; actual FFmpeg/FFprobe binaries, codec execution, real sample-file QC, device playback and output capacity are not verified.
+
+
+## Schedule and as-run adapters
+
+`createIzaTvPlayoutStore({ pool })` queries only published schedule versions for scheduled/on-air channels where the asset has passed QC and editorial approval and a cleared grant covers the entire entry window, territory and delivery mode. The query executes inside a transaction with transaction-local tenant scope.
+
+As-run writes accept only the defined event types and use a caller-supplied deterministic UUID with `ON CONFLICT (tenant_id,id) DO NOTHING`. Repeated event IDs return the existing event, preventing duplicate ledger rows after retries.
+
+`createLinearPlayoutTick(...)` is an orchestration/control-plane unit. It selects the current schedule entry, performs an immediate rights recheck, can request a tenant-bound continuity asset, invokes an injected output adapter with a stable idempotency key, and records the as-run event only after the output adapter confirms. No actual output adapter or continuous encoder is included. The module does not create a public live HLS stream.
