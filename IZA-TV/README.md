@@ -69,7 +69,7 @@ A dedicated IZA-TV PostgreSQL schema migration and server-side policy module hav
 
 ## iKhokha payment and entitlement foundation
 
-A server-side iKhokha iK Pay API adapter now exists at `services/ikhokha-payments.mjs`. It signs payment-link requests, validates the secure payment-link host, verifies callback signatures, matches callbacks to stored order references, and requires an independent provider status lookup plus exact amount matching before recording a successful payment. The integration contract is documented in [PAYMENTS-AND-ENTITLEMENTS.md](PAYMENTS-AND-ENTITLEMENTS.md). The adapter has no merchant credentials and is not connected to a production order ledger or public webhook route. No checkout, payment or subscription is live. Automatic recurring billing is not claimed.
+The server-side iKhokha iK Pay API adapter (`services/ikhokha-payments.mjs`), tenant-scoped checkout orchestrator (`services/ikhokha-checkout.mjs`) and idempotent payment/entitlement store (`services/payment-store.mjs`) now form the source integration. Migration `002_iza_tv_commercial_ledger.sql` adds RLS-protected payment orders, verified events and term entitlements. The flow verifies callback signatures, matches the order/paylink, checks provider status and exact amount, then creates access transactionally. The integration contract is documented in [PAYMENTS-AND-ENTITLEMENTS.md](PAYMENTS-AND-ENTITLEMENTS.md). No merchant credentials or production database are connected, and no live checkout is active. Automatic recurring billing is not claimed.
 
 ## First release objective
 
