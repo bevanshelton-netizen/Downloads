@@ -25,7 +25,7 @@ Create a database named for IZA-TV in the approved owned PostgreSQL service. Use
 - limited to the IZA-TV database and schema;
 - granted only required table operations and sequence access (if sequences are added later).
 
-The current migrations use UUID primary keys and do not create sequences. Migration 002 adds tenant-scoped iKhokha payment orders, verified payment events and term-based entitlements. Apply privileges explicitly after reviewing the application queries. Avoid broad grants to PUBLIC.
+The current migrations use UUID primary keys and do not create sequences. Migration 002 adds tenant-scoped iKhokha payment orders, verified payment events and term-based entitlements. Migration 003 adds the indexes required for rights-cleared catalogue queries. Apply privileges explicitly after reviewing the application queries. Avoid broad grants to PUBLIC.
 
 Example role creation (run as a controlled database administrator; set the password through an interactive secure prompt or secret manager, not inline SQL):
 
@@ -45,13 +45,15 @@ From a protected deployment shell, with `DATABASE_URL` injected securely:
 
 ```sh
 set -euo pipefail
-sha256sum IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql IZA-TV/db/migrations/002_iza_tv_commercial_ledger.sql
+sha256sum IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql IZA-TV/db/migrations/002_iza_tv_commercial_ledger.sql IZA-TV/db/migrations/003_iza_tv_catalogue_index.sql
 pg_dump --format=custom --no-owner --file=iza-tv-pre-migration.dump "$DATABASE_URL"
 pg_restore --list iza-tv-pre-migration.dump >/dev/null
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
   -f IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
   -f IZA-TV/db/migrations/002_iza_tv_commercial_ledger.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \\
+  -f IZA-TV/db/migrations/003_iza_tv_catalogue_index.sql
 ```
 
 Store the checksum, backup ID, operator, UTC start/end, database version and migration result in the change record. The example assumes the protected environment supplies `DATABASE_URL`; do not echo it or print it in diagnostics.
