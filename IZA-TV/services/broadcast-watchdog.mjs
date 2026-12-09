@@ -30,8 +30,9 @@ export function evaluateBroadcastHealth({
   const now = time(observedAt, "BROADCAST_HEALTH_OBSERVATION_TIME_INVALID");
   const heartbeatLimitMs = thresholds.heartbeatMaxAgeMs ?? 30_000;
   const segmentLimitMs = thresholds.segmentMaxAgeMs ?? 20_000;
-  if (!Number.isFinite(heartbeatLimitMs) || heartbeatLimitMs <= 0 ||
-      !Number.isFinite(segmentLimitMs) || segmentLimitMs <= 0) {
+  const scheduleLimitMs = thresholds.scheduleEvidenceMaxAgeMs ?? 60_000;
+  const rightsLimitMs = thresholds.rightsEvidenceMaxAgeMs ?? 60_000;
+  if (![heartbeatLimitMs, segmentLimitMs, scheduleLimitMs, rightsLimitMs].every(value => Number.isFinite(value) && value > 0)) {
     throw new Error("BROADCAST_HEALTH_THRESHOLDS_INVALID");
   }
 
@@ -58,34 +59,25 @@ export function evaluateBroadcastHealth({
 
   if (!schedule || schedule.tenantId !== tenantId || schedule.channelId !== channelId) {
     alerts.push("SCHEDULE_SCOPE_MISMATCH");
-  } else if (schedule.gapDetected === true) {
-    alerts.push("SCHEDULE_GAP_DETECTED");
-  } else if (schedule.currentEntryPublished !== true) {
-    alerts.push("NO_PUBLISHED_CURRENT_ENTRY");
+  } else {
+    const scheduleAgeMs = now - time(schedule.checkedAt, "BROADCAST_HEALTH_SCHEDULE_TIME_INVALID");
+    if (scheduleAgeMs < 0) alerts.push("SCHEDULE_EVIDENCE_FROM_FUTURE");
+    else if (scheduleAgeMs > scheduleLimitMs) alerts.push("SCHEDULE_EVIDENCE_STALE");
+    if (schedule.gapDetected === true) alerts.push("SCHEDULE_GAP_DETECTED");
+    if (schedule.currentEntryPublished !== true) alerts.push("NO_PUBLISHED_CURRENT_ENTRY");
   }
 
   if (!rights || rights.tenantId !== tenantId || rights.channelId !== channelId) {
     alerts.push("RIGHTS_CHECK_SCOPE_MISMATCH");
-  } else if (rights.currentAssetCleared !== true) {
-    alerts.push("CURRENT_ASSET_RIGHTS_NOT_CLEARED");
+  } else {
+    const rightsAgeMs = now - time(rights.checkedAt, "BROADCAST_HEALTH_RIGHTS_TIME_INVALID");
+    if (rightsAgeMs < 0) alerts.push("RIGHTS_EVIDENCE_FROM_FUTURE");
+    else if (rightsAgeMs > rightsLimitMs) alerts.push("RIGHTS_EVIDENCE_STALE");
+    if (rights.currentAssetCleared !== true) alerts.push("CURRENT_ASSET_RIGHTS_NOT_CLEARED");
   }
 
-  const critical = alerts.some(code => [
-    "OUTPUT_PROBE_SCOPE_MISMATCH",
-    "OUTPUT_NOT_CONFIRMED",
-    "HLS_MANIFEST_UNAVAILABLE",
-    "OUTPUT_SEGMENT_MISSING",
-    "OUTPUT_SEGMENT_STALE",
-    "OUTPUT_SEGMENT_FROM_FUTURE",
-    "SCHEDULE_SCOPE_MISMATCH",
-    "SCHEDULE_GAP_DETECTED",
-    "NO_PUBLISHED_CURRENT_ENTRY",
-    "RIGHTS_CHECK_SCOPE_MISMATCH",
-    "CURRENT_ASSET_RIGHTS_NOT_CLEARED"
-  ].includes(code));
-
   return {
-    state: alerts.length === 0 ? "HEALTHY" : critical ? "DEGRADED" : "DEGRADED",
+    state: alerts.length === 0 ? "HEALTHY" : "DEGRADED",
     tenantId,
     channelId,
     observedAt: new Date(now).toISOString(),
