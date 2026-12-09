@@ -10,6 +10,79 @@ function isSafePrivateRenditionKey(key, prefix) {
   return parts.length >= 1 && parts.every(part => part !== "." && part !== ".." && /^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(part));
 }
 
+function validatePackagedHls(packaged, { tenantId, assetId }) {
+  const prefix = `tenant/${tenantId}/assets/${assetId}/hls/`;
+  if (!packaged || !Array.isArray(packaged.objects) || packaged.objects.length === 0 ||
+      !Number.isFinite(packaged.probe?.durationSeconds) || packaged.probe.durationSeconds <= 0 ||
+      packaged.probe.durationSeconds > 4 * 60 * 60 ||
+      typeof packaged.probe.videoCodec !== "string" || !/^[A-Za-z0-9_.-]{1,32}$/.test(packaged.probe.videoCodec) ||
+      packaged.masterPlaylistKey !== prefix + "master.m3u8" ||
+      !Array.isArray(packaged.renditions) || packaged.renditions.length === 0) {
+    throw new Error("INVALID_MEDIA_PROCESSOR_OUTPUT");
+  }
+  const byKey = new Map();
+  for (const item of packaged.objects) {
+    if (!item || !isSafePrivateRenditionKey(item.key, prefix) ||
+        !(item.bytes instanceof Uint8Array) || item.bytes.byteLength === 0 ||
+        !["application/vnd.apple.mpegurl", "video/mp2t"].includes(item.contentType) ||
+        (item.key.endsWith(".m3u8") && item.contentType !== "application/vnd.apple.mpegurl") ||
+        (item.key.endsWith(".ts") && item.contentType !== "video/mp2t") ||
+        (!item.key.endsWith(".m3u8") && !item.key.endsWith(".ts")) ||
+        byKey.has(item.key)) {
+      throw new Error("INVALID_RENDITION_OBJECT");
+    }
+    byKey.set(item.key, item);
+  }
+  const master = byKey.get(packaged.masterPlaylistKey);
+  if (!master) throw new Error("MASTER_PLAYLIST_NOT_PACKAGED");
+  const masterText = Buffer.from(master.bytes).toString("utf8");
+  if (!masterText.startsWith("#EXTM3U") || masterText.includes("#EXT-X-ENDLIST")) {
+    throw new Error("MASTER_PLAYLIST_INVALID");
+  }
+  const expectedPlaylists = new Set();
+  for (const rendition of packaged.renditions) {
+    if (!rendition || !/^[a-z0-9]+p$/.test(rendition.name || "") ||
+        !Number.isSafeInteger(rendition.width) || rendition.width <= 0 ||
+        !Number.isSafeInteger(rendition.height) || rendition.height <= 0 ||
+        !Number.isSafeInteger(rendition.bandwidth) || rendition.bandwidth <= 0 ||
+        !Number.isSafeInteger(rendition.segmentCount) || rendition.segmentCount <= 0 ||
+        !Number.isFinite(rendition.packagedDurationSeconds) || rendition.packagedDurationSeconds <= 0 ||
+        rendition.playlistKey !== prefix + rendition.name + "/index.m3u8" ||
+        expectedPlaylists.has(rendition.playlistKey)) {
+      throw new Error("INVALID_RENDITION_MANIFEST");
+    }
+    expectedPlaylists.add(rendition.playlistKey);
+    const playlist = byKey.get(rendition.playlistKey);
+    if (!playlist) throw new Error("RENDITION_PLAYLIST_MISSING");
+    const playlistText = Buffer.from(playlist.bytes).toString("utf8");
+    if (!playlistText.startsWith("#EXTM3U") || !playlistText.includes("#EXT-X-ENDLIST")) {
+      throw new Error("RENDITION_PLAYLIST_INCOMPLETE");
+    }
+    const segmentNames = playlistText.split(/\\r?\\n/).map(x => x.trim()).filter(x => x && !x.startsWith("#"));
+    const durations = [...playlistText.matchAll(/#EXTINF:([0-9.]+),/g)].map(x => Number(x[1]));
+    if (segmentNames.length !== rendition.segmentCount || durations.length !== segmentNames.length ||
+        durations.some(x => !Number.isFinite(x) || x <= 0) ||
+        segmentNames.some(name => name.includes("/") || name.includes("\\\\") || name.includes("..") ||
+          !/^[A-Za-z0-9_.-]+\\.ts$/.test(name) ||
+          !byKey.has(prefix + rendition.name + "/" + name))) {
+      throw new Error("RENDITION_SEGMENT_VALIDATION_FAILED");
+    }
+    const total = durations.reduce((sum, value) => sum + value, 0);
+    if (Math.abs(total - rendition.packagedDurationSeconds) > 0.25) {
+      throw new Error("RENDITION_DURATION_MISMATCH");
+    }
+    if (!masterText.split(/\\r?\\n/).includes(rendition.name + "/index.m3u8")) {
+      throw new Error("MASTER_RENDITION_REFERENCE_MISSING");
+    }
+  }
+  const referenced = masterText.split(/\\r?\\n/).filter(line => line && !line.startsWith("#"));
+  if (referenced.length !== expectedPlaylists.size ||
+      referenced.some(path => !expectedPlaylists.has(prefix + path))) {
+    throw new Error("MASTER_RENDITION_SET_MISMATCH");
+  }
+  return true;
+}
+
 function parsePayload(job) {
   if (!job || typeof job.id !== "string" || typeof job.payload_json !== "string") {
     throw new Error("INVALID_QUEUE_JOB");
@@ -111,20 +184,11 @@ export async function processOneMediaJob({
     }
 
     const packaged = await processor({ bytes: source, payload, scope });
-    if (!packaged || !Array.isArray(packaged.objects) || packaged.objects.length === 0 ||
-        !packaged.masterPlaylistKey || !packaged.probe?.durationSeconds || !packaged.probe?.videoCodec) {
-      throw new Error("INVALID_MEDIA_PROCESSOR_OUTPUT");
-    }
-    const prefix = `tenant/${payload.tenantId}/assets/${payload.assetId}/hls/`;
+    validatePackagedHls(packaged, { tenantId: payload.tenantId, assetId: payload.assetId });
+    // Validate the complete rendition graph before writing any object. A malformed
+    // late playlist must not leave a partially uploaded private package behind.
     for (const item of packaged.objects) {
-      if (!isSafePrivateRenditionKey(item.key, prefix) || !(item.bytes instanceof Uint8Array) || !item.contentType) {
-        throw new Error("INVALID_RENDITION_OBJECT");
-      }
       await objectStore.putObject({ bucket: BUCKET, ...item });
-    }
-    if (packaged.masterPlaylistKey !== `${prefix}master.m3u8` ||
-        !packaged.objects.some(item => item.key === packaged.masterPlaylistKey)) {
-      throw new Error("MASTER_PLAYLIST_NOT_PACKAGED");
     }
     if (!await rightsCheck({ ...scope, phase: "before-catalogue-commit", at: new Date() })) {
       throw new Error("RIGHTS_COMMIT_BLOCKED");
