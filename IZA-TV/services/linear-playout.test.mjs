@@ -81,3 +81,57 @@ test("playout tick rejects cross-tenant schedule rows and invalid scope", async 
   assert.equal(result.state, "blocked");
   await assert.rejects(tick({ tenantId: "tenant-a", channelId, territory: "ZA" }), /LINEAR_PLAYOUT_UUID_SCOPE_REQUIRED/);
 });
+
+
+test("rejects a cross-tenant row anywhere in the returned schedule, including future entries", async () => {
+  const futureOtherTenant = {
+    ...entry,
+    schedule_entry_id: "88888888-8888-4888-8888-888888888888",
+    starts_at: "2026-12-10T10:00:00Z",
+    ends_at: "2026-12-10T11:00:00Z",
+    tenant_id: "77777777-7777-4777-8777-777777777777"
+  };
+  const { calls, tick } = setup({ entries: [entry, futureOtherTenant] });
+  const result = await tick({ tenantId, channelId, territory: "ZA", at: "2026-12-09T10:15:00Z" });
+  assert.equal(result.state, "blocked");
+  assert.equal(calls.some(x => x[0] === "output"), false);
+});
+
+test("blocks overlapping published schedule rows instead of choosing one arbitrarily", async () => {
+  const overlap = {
+    ...entry,
+    schedule_entry_id: "88888888-8888-4888-8888-888888888888",
+    starts_at: "2026-12-09T10:30:00Z",
+    ends_at: "2026-12-09T11:30:00Z"
+  };
+  const { calls, tick } = setup({ entries: [entry, overlap] });
+  const result = await tick({ tenantId, channelId, territory: "ZA", at: "2026-12-09T10:15:00Z" });
+  assert.equal(result.state, "blocked");
+  assert.match(result.reason, /overlapping or unordered/);
+  assert.equal(calls.some(x => x[0] === "output"), false);
+});
+
+test("blocks a schedule row whose playlist key escapes its tenant asset namespace", async () => {
+  const poisoned = { ...entry, master_playlist_key: "tenant/other/assets/master.m3u8" };
+  const { calls, tick } = setup({ entries: [poisoned] });
+  const result = await tick({ tenantId, channelId, territory: "ZA", at: "2026-12-09T10:15:00Z" });
+  assert.equal(result.state, "blocked");
+  assert.equal(calls.some(x => x[0] === "output"), false);
+});
+
+test("rejects malformed output metadata and does not write an as-run event", async () => {
+  const calls = [];
+  const store = {
+    async listRightsClearedSchedule() { return [entry]; },
+    async recordAsRunEvent(event) { calls.push(["asrun", event]); return { inserted: true }; }
+  };
+  const output = { async transition() { return { state: "started", metadata: [] }; } };
+  const tick = createLinearPlayoutTick({
+    store, output, rightsCheck: async () => true, continuityProvider: async () => null
+  });
+  await assert.rejects(
+    tick({ tenantId, channelId, territory: "ZA", at: "2026-12-09T10:15:00Z" }),
+    /PLAYOUT_OUTPUT_TRANSITION_NOT_CONFIRMED/
+  );
+  assert.equal(calls.some(x => x[0] === "asrun"), false);
+});
