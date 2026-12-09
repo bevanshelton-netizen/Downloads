@@ -93,3 +93,8 @@ The next build stage adds [media pipeline and EPG documentation](MEDIA-PIPELINE-
 A deterministic tenant-scoped UTC EPG generator emits programme records and XMLTV for published schedule snapshots. The new media-pipeline and EPG unit tests run in the existing IZA-TV CI workflow. These components are not yet connected to the IZA-TV database or production services.
 
 **Not yet built:** ffprobe/media validation, malware scanning, editorial QC automation, transcoding, HLS/DASH packaging, rendition and segment validation, playback probing, a supervised continuous playout worker, live EPG API, or verified 24/7 output. The OBJECT NODE and QUEUE NODE code is present, but runtime health, capacity, backup/restore and service credentials remain unverified.
+
+
+## Leased media worker and private HLS packaging
+
+Added a QUEUE NODE lease/ack/fail worker, source hash verification, tenant/asset output isolation, rights checks before processing and metadata commit, and private HLS object upload. The FFmpeg processor uses installed `ffprobe`/`ffmpeg` binaries to probe and package a 1280×720 H.264/AAC HLS VOD rendition, with playlist/segment validation. See [worker and pipeline details](MEDIA-PIPELINE-AND-EPG.md). These are authored source components: no worker runtime or encoder binaries are verified as installed, and catalogue persistence still requires the dedicated IZA-TV database adapter. Output remains private and non-publishable until separate rights/editorial release.
