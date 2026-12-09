@@ -25,9 +25,9 @@ Official provider documentation: https://developer.ikhokha.com/overview
 
 The adapter is dependency-injected. A production backend must supply the merchant credentials, secure URLs, fetch implementation, order lookup and durable payment recorder.
 
-## Required backend persistence contract
+## Implemented tenant-scoped persistence foundation
 
-Before accepting payments, implement a dedicated IZA-TV payment ledger with at least:
+Migration `db/migrations/002_iza_tv_commercial_ledger.sql` and `services/payment-store.mjs` now define a dedicated IZA-TV payment ledger with:
 
 - Unique `external_transaction_id` for each order.
 - Unique provider `paylink_id` where present.
@@ -36,7 +36,7 @@ Before accepting payments, implement a dedicated IZA-TV payment ledger with at l
 - A unique idempotency key for each provider event or payment transition.
 - An entitlement record linked to the paid order, with start/end times and revocation state.
 
-The order must be created before requesting a pay link. Persist the returned paylink ID before presenting the URL to the customer. Callback handling must be transactional and idempotent. Duplicate callbacks must not create duplicate ledger entries or extend an entitlement twice.
+`services/ikhokha-checkout.mjs` connects the payment adapter to this ledger: it creates the pending order first, creates the provider pay link, persists the paylink ID and URL, and reuses a persisted link on retries. Callback handling is tenant-scoped and transactional. The ledger uses a unique provider event key and a unique order/product entitlement key so duplicate callbacks do not create duplicate ledger entries or extend an entitlement twice. These source components have mocked service tests and PostgreSQL 17 RLS integration tests; they have not been applied to a production database.
 
 ## Payment state rules
 
