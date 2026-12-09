@@ -85,3 +85,11 @@ Deliver a real IZA-TV-branded web experience connected to a verified catalogue a
 ## Non-negotiable release rule
 
 No placeholder catalogue presented as licensed content, no fabricated audience or channel claims, no unauthorised stream URLs, no unlicensed music/film, and no claim of 24/7 operation without measured acceptance evidence.
+
+## Media ingest and EPG foundation
+
+The next build stage adds [media pipeline and EPG documentation](MEDIA-PIPELINE-AND-EPG.md). Server-side adapters now target the existing private IZAKHONO OBJECT NODE and QUEUE NODE APIs: bounded source ingest, tenant-bound object keys, SHA-256/size verification and idempotent processing-job enqueue. No KORA video upload route or KORA customer/creator data is reused.
+
+A deterministic tenant-scoped UTC EPG generator emits programme records and XMLTV for published schedule snapshots. The new media-pipeline and EPG unit tests run in the existing IZA-TV CI workflow. These components are not yet connected to the IZA-TV database or production services.
+
+**Not yet built:** ffprobe/media validation, malware scanning, editorial QC automation, transcoding, HLS/DASH packaging, rendition and segment validation, playback probing, a supervised continuous playout worker, live EPG API, or verified 24/7 output. The OBJECT NODE and QUEUE NODE code is present, but runtime health, capacity, backup/restore and service credentials remain unverified.
