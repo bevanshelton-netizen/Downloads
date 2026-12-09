@@ -25,7 +25,10 @@
     "laptopRuntimeDependency": false,
     "node01IdentityType": "software-runtime",
     "externalFallbacksReplaceable": true,
-    "publicLaunchRequiresIndependentVerification": true
+    "publicLaunchRequiresIndependentVerification": true,
+    "adminHostLastObserved": "CONNECTED_ADMIN_ONLY_2026-12-09T17:45:27Z",
+    "productionRuntimeVerified": false,
+    "productionRuntimeStatus": "NO_SEPARATE_NODE01_RUNTIME_BINDING_VERIFIED"
   },
   "integrations": [
     {
