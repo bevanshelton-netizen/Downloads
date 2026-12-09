@@ -136,3 +136,38 @@ test("worker rejects tenant path prefix tricks in queued jobs", async () => {
   assert.match(result.error, /INVALID_IZA_TV_MEDIA_JOB/);
   assert.equal(calls[0][0], "fail");
 });
+
+
+test("worker does not ACK when private metadata commit fails", async () => {
+  const { calls, config } = setup({ recordAsset: async () => { throw new Error("DATABASE_COMMIT_FAILED"); } });
+  const result = await processOneMediaJob(config);
+  assert.match(result.error, /DATABASE_COMMIT_FAILED/);
+  assert.equal(calls.some(x => x[0] === "ack"), false);
+  assert.equal(calls.at(-1)[0], "fail");
+});
+
+test("worker rechecks rights immediately before metadata commit", async () => {
+  let checks = 0;
+  const { calls, config } = setup({ rightsCheck: async () => { checks += 1; return checks === 1; } });
+  const result = await processOneMediaJob(config);
+  assert.match(result.error, /RIGHTS_COMMIT_BLOCKED/);
+  assert.equal(checks, 2);
+  assert.equal(calls.some(x => x[0] === "record"), false);
+  assert.equal(calls.some(x => x[0] === "ack"), false);
+});
+
+test("worker rejects traversal in a private rendition object key", async () => {
+  const { calls, config } = setup({
+    processor: async () => ({
+      probe: { durationSeconds: 42, videoCodec: "h264" },
+      masterPlaylistKey: "tenant/" + tenantId + "/assets/" + assetId + "/hls/master.m3u8",
+      objects: [{
+        key: "tenant/" + tenantId + "/assets/" + assetId + "/hls/720p/../secret.ts",
+        bytes: Buffer.from("bad"), contentType: "video/mp2t"
+      }]
+    })
+  });
+  const result = await processOneMediaJob(config);
+  assert.match(result.error, /INVALID_RENDITION_OBJECT/);
+  assert.equal(calls.some(x => x[0] === "record"), false);
+});
