@@ -217,7 +217,8 @@
     "playoutStoreTests": "IZA-TV/services/playout-store.test.mjs",
     "linearPlayoutCoordinator": "IZA-TV/services/linear-playout.mjs",
     "linearPlayoutTests": "IZA-TV/services/linear-playout.test.mjs",
-    "linearPlayoutStatus": "RIGHTS_RECHECKED_TRANSITION_AND_AS_RUN_CONTROL_SOURCE_AUTHORED_OUTPUT_ADAPTER_NOT_CONNECTED"
+    "linearPlayoutStatus": "SCHEDULE_ROWS_AND_TENANT_PATHS_VALIDATED; OUTPUT_ADAPTER_CONTRACT_DEFINED; CONTINUOUS_ENGINE_NOT_CONNECTED",
+    "outputAdapterContract": "IZA-TV/contracts/playout-output-adapter.schema.json"
   },
   "paymentGatewayPolicy": {
     "approved": [
@@ -243,6 +244,7 @@
     "EPG generator emits tenant-scoped UTC/XMLTV from published schedule snapshots; database connection, rights-filtered schedule query and live guide endpoint are not connected.",
     "FFprobe/FFmpeg execution has not been verified on owned infrastructure; malware scanning, editorial QC, real-media transcode validation, playback probe and continuous 24/7 playout remain outstanding.",
     "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding.",
-    "Linear playout coordinator requires an injected output adapter and continuity provider; actual video output, segment continuity, monitoring and 72-hour soak test remain outstanding."
+    "Linear playout coordinator requires an injected output adapter and continuity provider; actual video output, segment continuity, monitoring and 72-hour soak test remain outstanding.",
+    "Provider-neutral output adapter request/response contract and schedule-boundary validation are authored; a real continuous engine must implement and pass contract tests before channel output can be accepted."
   ]
 }
