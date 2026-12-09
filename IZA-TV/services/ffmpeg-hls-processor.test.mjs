@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import { runMediaTool, createFfmpegHlsProcessor } from "./ffmpeg-hls-processor.mjs";
+import { runMediaTool, createFfmpegHlsProcessor, buildRenditionLadder, buildMasterPlaylist } from "./ffmpeg-hls-processor.mjs";
 
 function fakeSpawn({ stdout = "", stderr = "", code = 0, hold = false } = {}) {
   const calls = [];
@@ -76,4 +76,39 @@ test("real child process is killed when the execution deadline expires", async (
     runMediaTool(process.execPath, ["-e", "setTimeout(() => {}, 10000)"], { timeoutMs: 1000 }),
     /MEDIA_TOOL_TIMEOUT/
   );
+});
+
+
+test("adaptive ladder emits only source-supported renditions without upscaling", () => {
+  assert.deepEqual(buildRenditionLadder({ width: 1920, height: 1080 }).map(item =>
+    [item.name, item.width, item.height]), [
+    ["360p", 640, 360], ["720p", 1280, 720], ["1080p", 1920, 1080]
+  ]);
+  assert.deepEqual(buildRenditionLadder({ width: 1280, height: 720 }).map(item =>
+    [item.name, item.width, item.height]), [
+    ["360p", 640, 360], ["720p", 1280, 720]
+  ]);
+  assert.deepEqual(buildRenditionLadder({ width: 640, height: 480 }).map(item =>
+    [item.name, item.width, item.height]), [["360p", 480, 360]]);
+  assert.deepEqual(buildRenditionLadder({ width: 720, height: 1280 }).map(item =>
+    [item.name, item.width, item.height]), [
+    ["360p", 202, 360], ["720p", 404, 720], ["1080p", 608, 1080]
+  ]);
+});
+
+test("adaptive master playlist carries each rendition's measured geometry and bandwidth", () => {
+  const ladder = buildRenditionLadder({ width: 1920, height: 1080 });
+  const playlist = buildMasterPlaylist(ladder);
+  assert.match(playlist, /BANDWIDTH=952000,RESOLUTION=640x360/);
+  assert.match(playlist, /BANDWIDTH=2803000,RESOLUTION=1280x720/);
+  assert.match(playlist, /BANDWIDTH=5542000,RESOLUTION=1920x1080/);
+  assert.match(playlist, /360p\\/index\\.m3u8/);
+  assert.match(playlist, /720p\\/index\\.m3u8/);
+  assert.match(playlist, /1080p\\/index\\.m3u8/);
+});
+
+test("adaptive master playlist rejects missing or malformed rendition metadata", () => {
+  assert.throws(() => buildMasterPlaylist([]), /RENDITIONS_REQUIRED/);
+  assert.throws(() => buildMasterPlaylist([{ name: "../escape", width: 640, height: 360, peakBandwidth: 900000 }]),
+    /RENDITION_METADATA_INVALID/);
 });
