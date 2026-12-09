@@ -171,3 +171,74 @@ test("worker rejects traversal in a private rendition object key", async () => {
   assert.match(result.error, /INVALID_RENDITION_OBJECT/);
   assert.equal(calls.some(x => x[0] === "record"), false);
 });
+
+
+test("worker validates the complete HLS rendition graph before uploading any object", async () => {
+  const { calls, config } = setup({
+    processor: async () => ({
+      probe: { durationSeconds: 42, videoCodec: "h264" },
+      masterPlaylistKey: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
+      renditions: [{ name: "720p", width: 1280, height: 720, bandwidth: 3000000,
+        playlistKey: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
+        segmentCount: 1, packagedDurationSeconds: 6 }],
+      objects: [
+        { key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
+          bytes: Buffer.from("#EXTM3U\\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\\n720p/index.m3u8\\n"),
+          contentType: "application/vnd.apple.mpegurl" },
+        { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
+          bytes: Buffer.from("#EXTM3U\\n#EXTINF:6.0,\\nsegment_00000.ts\\n#EXT-X-ENDLIST\\n"),
+          contentType: "application/vnd.apple.mpegurl" },
+        { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/segment_00000.ts`,
+          bytes: Buffer.from("segment"), contentType: "video/mp2t" }
+      ]
+    })
+  });
+  const result = await processOneMediaJob(config);
+  assert.equal(result.state, "processed-private");
+  assert.equal(calls.filter(x => x[0] === "put").length, 3);
+});
+
+test("worker rejects missing HLS segment before uploading any rendition object", async () => {
+  const { calls, config } = setup({
+    processor: async () => ({
+      probe: { durationSeconds: 42, videoCodec: "h264" },
+      masterPlaylistKey: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
+      renditions: [{ name: "720p", width: 1280, height: 720, bandwidth: 3000000,
+        playlistKey: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
+        segmentCount: 1, packagedDurationSeconds: 6 }],
+      objects: [
+        { key: `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`,
+          bytes: Buffer.from("#EXTM3U\\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720\\n720p/index.m3u8\\n"),
+          contentType: "application/vnd.apple.mpegurl" },
+        { key: `tenant/${tenantId}/assets/${assetId}/hls/720p/index.m3u8`,
+          bytes: Buffer.from("#EXTM3U\\n#EXTINF:6.0,\\nsegment_00000.ts\\n#EXT-X-ENDLIST\\n"),
+          contentType: "application/vnd.apple.mpegurl" }
+      ]
+    })
+  });
+  const result = await processOneMediaJob(config);
+  assert.match(result.error, /RENDITION_SEGMENT_VALIDATION_FAILED/);
+  assert.equal(calls.some(x => x[0] === "put"), false);
+  assert.equal(calls.some(x => x[0] === "record"), false);
+});
+
+test("worker rejects duplicate rendition object keys and invalid duration metadata", async () => {
+  for (const invalid of [
+    { duration: Number.NaN, duplicate: false },
+    { duration: 10, duplicate: true }
+  ]) {
+    const { calls, config } = setup({
+      processor: async () => {
+        const key = `tenant/${tenantId}/assets/${assetId}/hls/master.m3u8`;
+        const obj = { key, bytes: Buffer.from("#EXTM3U"), contentType: "application/vnd.apple.mpegurl" };
+        return { probe: { durationSeconds: invalid.duration, videoCodec: "h264" },
+          masterPlaylistKey: key, renditions: [{ name:"360p",width:640,height:360,bandwidth:1,
+            playlistKey:`tenant/${tenantId}/assets/${assetId}/hls/360p/index.m3u8`,segmentCount:1,packagedDurationSeconds:1 }],
+          objects: invalid.duplicate ? [obj,obj] : [obj] };
+      }
+    });
+    const result = await processOneMediaJob(config);
+    assert.match(result.error, /INVALID_MEDIA_PROCESSOR_OUTPUT|INVALID_RENDITION_OBJECT/);
+    assert.equal(calls.some(x => x[0] === "put"), false);
+  }
+});
