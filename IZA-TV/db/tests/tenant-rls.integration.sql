@@ -176,6 +176,79 @@ BEGIN
   END;
 END $rls$;
 
+-- Every tenant-owned table must reject an otherwise-valid insert for tenant B.
+DO $rls$
+BEGIN
+  BEGIN
+    INSERT INTO iza_tv.tenants (id,slug,display_name,status)
+    VALUES ('22222222-2222-4222-8222-222222222222','forbidden-tenant','Forbidden','active');
+    RAISE EXCEPTION 'Cross-tenant tenant-registry insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.channels (id,tenant_id,slug,name)
+    VALUES ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','22222222-2222-4222-8222-222222222222','forbidden-channel','Forbidden');
+    RAISE EXCEPTION 'Cross-tenant channel insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.media_assets
+      (id,tenant_id,asset_kind,title,source_object_key,source_sha256,provenance)
+    VALUES
+      ('e1000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','film','Forbidden','tenant-b/forbidden.mp4',repeat('e',64),'{"source":"test"}');
+    RAISE EXCEPTION 'Cross-tenant media asset insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.rights_grants
+      (id,tenant_id,media_asset_id,rights_holder,agreement_reference,territories,delivery_modes,starts_at,ends_at,status,evidence_object_key)
+    VALUES
+      ('e2000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','b1000000-0000-4000-8000-000000000002','Holder','FORBIDDEN',ARRAY['ZA'],ARRAY['ott'],now(),now()+interval '1 day','cleared','tenant-b/forbidden.pdf');
+    RAISE EXCEPTION 'Cross-tenant rights insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.catalogue_items
+      (id,tenant_id,media_asset_id,slug,publication_status)
+    VALUES
+      ('e3000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','b1000000-0000-4000-8000-000000000002','forbidden-catalogue','draft');
+    RAISE EXCEPTION 'Cross-tenant catalogue insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.schedule_versions
+      (id,tenant_id,channel_id,version_number,state,valid_from)
+    VALUES
+      ('e4000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',99,'draft',now());
+    RAISE EXCEPTION 'Cross-tenant schedule-version insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.schedule_entries
+      (id,tenant_id,schedule_version_id,media_asset_id,starts_at,ends_at,entry_type,position)
+    VALUES
+      ('e5000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','b4000000-0000-4000-8000-000000000002','b1000000-0000-4000-8000-000000000002',now(),now()+interval '1 hour','programme',99);
+    RAISE EXCEPTION 'Cross-tenant schedule-entry insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.playout_events
+      (id,tenant_id,channel_id,event_type)
+    VALUES
+      ('e6000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','started');
+    RAISE EXCEPTION 'Cross-tenant playout-event insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO iza_tv.audit_events
+      (id,tenant_id,actor_id,action,entity_type,entity_id)
+    VALUES
+      ('e7000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','operator','forbidden','channel','channel-b');
+    RAISE EXCEPTION 'Cross-tenant audit-event insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $rls$;
+
 -- Composite foreign keys must reject cross-tenant references.
 DO $rls$
 BEGIN
