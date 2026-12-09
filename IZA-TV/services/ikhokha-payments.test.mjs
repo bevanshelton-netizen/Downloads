@@ -6,7 +6,7 @@ import { createIkhokhaPaymentAdapter } from "./ikhokha-payments.mjs";
 const appId = "TEST-APP-ID";
 const appSecret = "test-secret-do-not-use";
 const config = {
-  appId, appSecret,
+  appId, appSecret, mode: "live",
   requesterUrl: "https://iza-tv.example/checkout",
   callbackUrl: "https://iza-tv.example/api/payments/ikhokha/callback",
   successPageUrl: "https://iza-tv.example/payment/success",
