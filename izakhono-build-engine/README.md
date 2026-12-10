@@ -53,6 +53,10 @@ sudo bash install-linux.sh
 
 Do not install the production build engine on a laptop or WSL host.
 
+## Primary backup volume
+
+The BACKUP NODE refuses to create a snapshot unless its primary archive volume is mounted exactly at the configured volume root. By default this is `/var/lib/izakhono-backup`; mount a dedicated, persistent filesystem there before enabling scheduled snapshots. If the mount is elsewhere, set `IZAKHONO_BACKUP_PRIMARY_VOLUME_ROOT` in `/etc/izakhono/backup-node.env` to that exact mountpoint and ensure `IZAKHONO_BACKUP_ARCHIVE_ROOT` is inside it. The service checks the mount with `findmnt` and fails closed with `PRIMARY_BACKUP_VOLUME_NOT_MOUNTED` when the expected volume is absent. Do not treat a directory on the root filesystem as an independent backup copy.
+
 ## Configure five backups
 
 Copy the example only as a starting point; replace every path with the real mount root. Do not reuse one filesystem for multiple targets.
