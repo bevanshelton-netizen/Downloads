@@ -35,7 +35,7 @@ function fixture(overrides = {}) {
           calls.query += 1;
           assert.match(sql, /LEFT JOIN iza_tv\.rights_grants/);
           assert.deepEqual(params, [tenantId, "test-title"]);
-          return { rows: [overrides.row ?? row] };
+          return { rows: [calls.query > 1 ? (overrides.afterProbeRow ?? overrides.row ?? row) : (overrides.row ?? row)] };
         }
       });
     }
@@ -72,7 +72,7 @@ test("loads tenant-bound title and rights, independently probes output, then sig
   const result = await service.authorize(request);
   assert.equal(result.allowed, true);
   assert.equal(result.url.startsWith("https://"), true);
-  assert.deepEqual(calls, { query: 1, inspect: 1, sign: 1, tenant: 1 });
+  assert.deepEqual(calls, { query: 2, inspect: 1, sign: 1, tenant: 2 });
 });
 
 test("rejects cross-tenant authentication before opening a database transaction", async () => {
@@ -123,5 +123,15 @@ test("does not probe or sign when the database has no current rights grant", asy
   const { service, calls } = fixture({ row: { ...row, rights_status: "revoked" } });
   await assert.rejects(() => service.authorize(request), /PLAYBACK_RIGHTS_NOT_CLEARED/);
   assert.equal(calls.inspect, 0);
+  assert.equal(calls.sign, 0);
+});
+
+test("rechecks rights after probing and blocks a grant revoked during inspection", async () => {
+  const { service, calls } = fixture({
+    afterProbeRow: { ...row, rights_status: "revoked" }
+  });
+  await assert.rejects(() => service.authorize(request), /PLAYBACK_RIGHTS_NOT_CLEARED/);
+  assert.equal(calls.query, 2);
+  assert.equal(calls.inspect, 1);
   assert.equal(calls.sign, 0);
 });
