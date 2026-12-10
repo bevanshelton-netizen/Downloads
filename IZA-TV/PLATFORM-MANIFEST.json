@@ -1,0 +1,254 @@
+{
+  "schema": "izakhono.iza-tv.platform-manifest/v1",
+  "product": {
+    "id": "iza-tv",
+    "name": "IZA-TV",
+    "owner": "IZAKHONO AFRICA (PTY) LTD",
+    "status": "FOUNDATION_BUILD_IN_PROGRESS",
+    "publicLaunchVerified": false,
+    "positioning": "African-origin global entertainment and streaming network"
+  },
+  "brandBoundaries": {
+    "independentBrands": [
+      "KORA Network",
+      "KORA TV",
+      "YHVH Gospel TV",
+      "Allegro Vibez",
+      "Allegro Studios",
+      "Ubuntu Folk Creativity Economics of South Africa NPC"
+    ],
+    "crossBrandPublishingRequiresExplicitRights": true,
+    "crossBrandRevenueRequiresSeparateAccounting": true
+  },
+  "infrastructurePolicy": {
+    "primaryAuthority": "IZAKHONO_INFRASTRUCTURE",
+    "laptopRuntimeDependency": false,
+    "node01IdentityType": "software-runtime",
+    "externalFallbacksReplaceable": true,
+    "publicLaunchRequiresIndependentVerification": true,
+    "adminHostLastObserved": "CONNECTED_ADMIN_ONLY_2026-12-09T17:45:27Z",
+    "productionRuntimeVerified": false,
+    "productionRuntimeStatus": "NO_SEPARATE_NODE01_RUNTIME_BINDING_VERIFIED"
+  },
+  "integrations": [
+    {
+      "capability": "ott_viewer_and_playback",
+      "candidate": "IZAKHONO OTT / KORA OTT contracts",
+      "reuseMode": "AUDIT_THEN_ADAPT",
+      "status": "AUDIT_REQUIRED_TENANT_ISOLATION_NOT_VERIFIED"
+    },
+    {
+      "capability": "media_ingest_and_processing",
+      "candidate": "IZAKHONO Media Engine",
+      "reuseMode": "AUDIT_THEN_ADAPT",
+      "status": "NOT_YET_ACCEPTANCE_TESTED"
+    },
+    {
+      "capability": "video_catalogue_and_distribution",
+      "candidate": "VIDEONOMY",
+      "reuseMode": "AUDIT_THEN_ADAPT",
+      "status": "AUDIT_REQUIRED_TENANT_ISOLATION_NOT_VERIFIED"
+    },
+    {
+      "capability": "channel_control_and_schedule",
+      "candidate": "KORA TV / KORA Master Control",
+      "reuseMode": "SHARED_SERVICE_WITH_TENANT_ISOLATION",
+      "status": "AUDIT_REQUIRED_TENANT_ISOLATION_NOT_VERIFIED"
+    },
+    {
+      "capability": "live_contribution_and_failover",
+      "candidate": "KORA LIVE / KORA CONNECT",
+      "reuseMode": "VENDOR_NEUTRAL_ADAPTER",
+      "status": "PACKAGE_LEVEL_ONLY"
+    },
+    {
+      "capability": "gospel_channel_schedule",
+      "candidate": "YHVH Gospel Engine",
+      "reuseMode": "SEPARATE_BRAND_ADAPTER_ONLY",
+      "status": "SCHEDULE_CONFIGURATION_FOUND"
+    },
+    {
+      "capability": "payments",
+      "candidate": "IZAKHONO payment engine / iKhokha adapter",
+      "reuseMode": "EXTEND_EXISTING",
+      "status": "PRODUCT_SPECIFIC_GATE_REQUIRED"
+    },
+    {
+      "capability": "security",
+      "candidate": "FORTRESS",
+      "reuseMode": "POLICY_AND_AUDIT_INTEGRATION",
+      "status": "SECURITY_ACCEPTANCE_REQUIRED"
+    },
+    {
+      "capability": "owned_media_storage",
+      "candidate": "IZAKHONO OBJECT NODE",
+      "reuseMode": "OWNED_FIRST_PRIVATE_OBJECT_API",
+      "status": "CODE_FOUND_RUNTIME_HEALTH_AND_CAPACITY_UNVERIFIED"
+    },
+    {
+      "capability": "owned_operational_data",
+      "candidate": "IZAKHONO DATA NODE",
+      "reuseMode": "OWNED_FIRST_ADAPTER",
+      "status": "CODE_FOUND_SINGLE_NODE_SQLITE_ACCEPTANCE_REQUIRED"
+    },
+    {
+      "capability": "owned_scheduling_and_jobs",
+      "candidate": "IZAKHONO QUEUE NODE",
+      "reuseMode": "OWNED_FIRST_DURABLE_QUEUE",
+      "status": "CODE_FOUND_RUNTIME_HEALTH_AND_RESTORE_UNVERIFIED"
+    },
+    {
+      "capability": "owned_runtime_and_edge",
+      "candidate": "IZAKHONO NODE01 / EDGE NODE",
+      "reuseMode": "PRIMARY_RUNTIME_AUTHORITY",
+      "status": "EXECUTION_BINDING_AND_PUBLIC_EDGE_UNVERIFIED"
+    },
+    {
+      "capability": "continuous_video_playout",
+      "candidate": "IZA-TV PLAYOUT WORKERS",
+      "reuseMode": "BUILD_ON_OWNED_QUEUE_AND_OBJECT_SERVICES",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "capability": "tenant_scoped_catalogue_and_schedule_data",
+      "candidate": "IZA-TV PostgreSQL migration",
+      "reuseMode": "DEDICATED_DATABASE_ONLY",
+      "status": "SCHEMA_AUTHORED_NOT_APPLIED"
+    },
+    {
+      "capability": "tenant_and_rights_policy",
+      "candidate": "IZA-TV policy module",
+      "reuseMode": "SERVER_SIDE_GUARD",
+      "status": "IMPLEMENTED_SOURCE_TESTS_PENDING_CI"
+    },
+    {
+      "capability": "schedule_preflight_policy",
+      "candidate": "IZA-TV policy module",
+      "reuseMode": "PURE_VALIDATION_PRIMITIVES",
+      "status": "IMPLEMENTED_SOURCE_TESTS_PENDING_CI"
+    },
+    {
+      "capability": "continuous_playout_preflight_controller",
+      "candidate": "IZA-TV playout decision core",
+      "reuseMode": "RIGHTS_GATED_SCHEDULED_SELECTION_AND_CONTINUITY",
+      "status": "IMPLEMENTED_SOURCE_WORKER_OUTPUT_NOT_CONNECTED"
+    }
+  ],
+  "monetisationModels": [
+    "AVOD",
+    "SVOD",
+    "TVOD",
+    "FAST",
+    "PPV",
+    "LICENSING",
+    "PRODUCTION_SERVICES"
+  ],
+  "viewerClients": [
+    "WEB",
+    "PWA",
+    "ANDROID",
+    "IOS",
+    "ANDROID_TV",
+    "GOOGLE_TV",
+    "FIRE_TV",
+    "APPLE_TV",
+    "SMART_TV"
+  ],
+  "releaseGates": {
+    "rightsCleared": false,
+    "publicPlaybackVerified": false,
+    "continuousPlayoutVerified": false,
+    "paymentsVerified": false,
+    "backupRestoreVerified": false,
+    "independentPublicRouteVerified": false
+  },
+  "viewerExperience": {
+    "path": "IZA-TV/viewer/",
+    "status": "BUILT_NOT_CONNECTED",
+    "features": [
+      "responsive_viewer_shell",
+      "discovery_navigation",
+      "catalogue_empty_states",
+      "live_tv_and_epg_status",
+      "search_interaction"
+    ],
+    "authenticationConnected": false,
+    "catalogueConnected": false,
+    "playbackConnected": false,
+    "livePlayoutVerified": false,
+    "publicLaunchVerified": false,
+    "integrationContract": "IZA-TV/INTEGRATION-CONTRACT.md",
+    "catalogueSchema": "IZA-TV/contracts/catalog-item.schema.json",
+    "broadcastPlan": "IZA-TV/OWNED-MEDIA-AND-24-7-PLAYOUT-PLAN.md",
+    "dataPlane": "IZA-TV/db/migrations/001_iza_tv_tenant_data_plane.sql",
+    "policyModule": "IZA-TV/services/policy.mjs",
+    "policyTests": "IZA-TV/services/policy.test.mjs",
+    "databaseApplied": false,
+    "policyTestsPassed": true,
+    "automatedTestsPassed": true,
+    "playoutController": "IZA-TV/services/playout.mjs",
+    "playoutTests": "IZA-TV/services/playout.test.mjs",
+    "mediaPipeline": "IZA-TV/services/media-pipeline.mjs",
+    "mediaPipelineTests": "IZA-TV/services/media-pipeline.test.mjs",
+    "epgGenerator": "IZA-TV/services/epg.mjs",
+    "epgTests": "IZA-TV/services/epg.test.mjs",
+    "mediaPipelineStatus": "UUID_ALIGNED_INGEST_AND_ADAPTIVE_HLS_SOURCE_AUTHORED_RUNTIME_NOT_VERIFIED",
+    "mediaWorkerPoller": "IMPLEMENTED_SOURCE_SUPERVISED_PROCESS_REQUIRED",
+    "mediaWorker": "IZA-TV/services/media-worker.mjs",
+    "mediaWorkerTests": "IZA-TV/services/media-worker.test.mjs",
+    "ffmpegProcessor": "IZA-TV/services/ffmpeg-processor.mjs",
+    "ffmpegProcessorTests": "IZA-TV/services/ffmpeg-processor.test.mjs",
+    "epgStatus": "UTC_XMLTV_GENERATOR_AUTHORED_NOT_CONNECTED_TO_DATABASE",
+    "policyTestEvidence": {
+      "workflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367410447",
+      "architectureWorkflow": "https://github.com/bevanshelton-netizen/Downloads/actions/runs/48367410449",
+      "result": "PASS",
+      "tests": 70,
+      "failed": 0,
+      "scope": "Tenant and rights policy, schedule policy, UUID-aligned media ingest and worker, source provenance, rights recheck, private object path defence, adaptive HLS master playlist, PostgreSQL persistence transactions, rights-cleared published-schedule reads, idempotent as-run ledger, deterministic linear playout transition coordinator, continuity fallback and output confirmation tests. Complete HLS rendition graph validation before upload, including master/rendition playlist references, segment presence/durations, duplicate object keys, MIME types and private tenant path integrity."
+    },
+    "postgresPersistenceAdapter": "IZA-TV/services/postgres-store.mjs",
+    "postgresPersistenceTests": "IZA-TV/services/postgres-store.test.mjs",
+    "adaptiveHlsRenditions": [
+      "360p",
+      "720p",
+      "1080p"
+    ],
+    "ffmpegMasterPlaylist": "BANDWIDTH_RESOLUTION_CODEC_VALIDATED",
+    "uuidTenantAssetEnforcement": true,
+    "playoutStore": "IZA-TV/services/playout-store.mjs",
+    "playoutStoreTests": "IZA-TV/services/playout-store.test.mjs",
+    "linearPlayoutCoordinator": "IZA-TV/services/linear-playout.mjs",
+    "linearPlayoutTests": "IZA-TV/services/linear-playout.test.mjs",
+    "linearPlayoutStatus": "SCHEDULE_ROWS_AND_TENANT_PATHS_VALIDATED; OUTPUT_ADAPTER_CONTRACT_DEFINED; CONTINUOUS_ENGINE_NOT_CONNECTED",
+    "outputAdapterContract": "IZA-TV/contracts/playout-output-adapter.schema.json",
+    "mediaWorkerPackageValidation": "COMPLETE_HLS_GRAPH_PREFLIGHT_BEFORE_ANY_OBJECT_UPLOAD"
+  },
+  "paymentGatewayPolicy": {
+    "approved": [
+      "iKhokha"
+    ],
+    "prohibited": [
+      "Stripe",
+      "PayFast"
+    ],
+    "status": "NOT_CONNECTED"
+  },
+  "integrationBlockers": [
+    "Existing KORA OTT catalogue and playback APIs do not yet demonstrate mandatory tenant_id/brand_id enforcement on every read and playback decision.",
+    "Do not consume KORA catalogue, subscriptions, watch history or EPG as IZA-TV until tenant-isolation and cross-tenant negative tests pass.",
+    "Identify and verify IZAKHONO-owned data/runtime services before connecting the viewer.",
+    "iKhokha payment path requires IZA-TV-specific merchant, webhook, refund and reconciliation acceptance.",
+    "Media ingest, supervised worker source, PostgreSQL persistence adapter and adaptive 360p/720p/1080p HLS packaging source are implemented; malware/editorial QC, real runtime execution, continuous video playout and public media output remain outstanding.",
+    "Owned OBJECT/DATA/QUEUE/NODE01/EDGE code exists in the repository, but production installation, health, capacity and runtime binding have not been verified.",
+    "No IZA-TV content rights clearance or approved catalogue has been recorded; rights gate remains closed.",
+    "Tenant-isolation database negative tests, object/queue/cache/CDN isolation tests and playout worker tests remain outstanding.",
+    "A rights-rechecked one-tick linear playout coordinator, published-schedule query and idempotent as-run ledger are implemented as source; no continuous encoder, live output adapter, channel supervisor or public HLS stream is connected.",
+    "Media ingest adapters can store bounded private source objects and enqueue processing jobs through existing OBJECT/QUEUE NODE APIs, but service runtime health, secrets, capacity and actual worker execution are unverified.",
+    "EPG generator emits tenant-scoped UTC/XMLTV from published schedule snapshots; database connection, rights-filtered schedule query and live guide endpoint are not connected.",
+    "FFprobe/FFmpeg execution has not been verified on owned infrastructure; malware scanning, editorial QC, real-media transcode validation, playback probe and continuous 24/7 playout remain outstanding.",
+    "Dedicated IZA-TV PostgreSQL adapter is implemented and unit-tested; a dedicated database, non-owner runtime role, migration application and live RLS negative tests remain outstanding.",
+    "Linear playout coordinator requires an injected output adapter and continuity provider; actual video output, segment continuity, monitoring and 72-hour soak test remain outstanding.",
+    "Provider-neutral output adapter request/response contract and schedule-boundary validation are authored; a real continuous engine must implement and pass contract tests before channel output can be accepted."
+  ]
+}
