@@ -1,7 +1,7 @@
 import { requireTenantScope } from "./policy.mjs";
 import { authorizeVODPlayback } from "./playback-gate.mjs";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{3}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,127}$/;
 const TOKEN = /^[A-Za-z][A-Za-z0-9_-]{1,31}$/;
 
