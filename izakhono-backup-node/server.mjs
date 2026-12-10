@@ -114,6 +114,16 @@ function validSetName(v){return typeof v==="string" && /^[A-Za-z0-9][A-Za-z0-9._
 function snapshotById(id){return db.prepare("SELECT * FROM snapshots WHERE id=?").get(id) || null;}
 function setById(id){return db.prepare("SELECT * FROM backup_sets WHERE id=?").get(id) || null;}
 
+const PRIMARY_VOLUME_ROOT=resolve(process.env.IZAKHONO_BACKUP_PRIMARY_VOLUME_ROOT || dirname(ARCHIVE_ROOT));
+
+function assertPrimaryBackupVolumeMounted(){
+  if(process.env.IZAKHONO_BACKUP_TEST_MODE==="1") return;
+  const mountedAt=execFileSync("findmnt",["-n","-o","TARGET","--target",PRIMARY_VOLUME_ROOT],{encoding:"utf8"}).trim();
+  if(!mountedAt || resolve(mountedAt)!==PRIMARY_VOLUME_ROOT){
+    throw new Error("PRIMARY_BACKUP_VOLUME_NOT_MOUNTED:"+PRIMARY_VOLUME_ROOT);
+  }
+}
+
 function childExit(child){
   return new Promise((resolve,reject)=>{
     let stderr="";
@@ -201,6 +211,7 @@ function pruneRetention(set){
 }
 
 async function createSnapshot(set){
+  assertPrimaryBackupVolumeMounted();
   if(activeSets.has(set.id)) throw new Error("BACKUP_ALREADY_RUNNING");
   activeSets.add(set.id);
   const id=randomUUID();
