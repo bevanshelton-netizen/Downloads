@@ -1,0 +1,96 @@
+name: IZAKHONO Portfolio Delivery Fabric Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "owner-host/platforms.json"
+      - "izakhono-infrastructure-executor/targets.json"
+      - "izakhono-owned-cloud/deploy-*.sh"
+      - "infrastructure/IZAKHONO-PORTFOLIO-DELIVERY-FABRIC.md"
+      - ".github/workflows/izakhono-portfolio-delivery-fabric.yml"
+  push:
+    branches: [main]
+    paths:
+      - "owner-host/platforms.json"
+      - "izakhono-infrastructure-executor/targets.json"
+      - "izakhono-owned-cloud/deploy-*.sh"
+      - "infrastructure/IZAKHONO-PORTFOLIO-DELIVERY-FABRIC.md"
+      - ".github/workflows/izakhono-portfolio-delivery-fabric.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portfolio-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate catalog, executor targets and Linux deployers
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('fs');
+          const catalog = JSON.parse(fs.readFileSync('owner-host/platforms.json','utf8'));
+          const targets = JSON.parse(fs.readFileSync('izakhono-infrastructure-executor/targets.json','utf8'));
+          const authority = JSON.parse(fs.readFileSync('IZAKHONO-INFRASTRUCTURE-AUTHORITY.json','utf8'));
+
+          if (authority.runtime_authority !== 'IZAKHONO_INFRASTRUCTURE') throw new Error('Infrastructure authority mismatch');
+          if (authority.node_roles?.NODE01?.laptop_eligible !== false) throw new Error('NODE01 must not be laptop-bound');
+          if (authority.laptop?.role !== 'ADMIN_CLIENT_ONLY') throw new Error('Laptop role must remain admin-only');
+          if (authority.execution_policy?.production_scheduler !== 'IZAKHONO_INFRASTRUCTURE_EXECUTOR') throw new Error('Wrong production scheduler');
+          if (authority.execution_policy?.arbitrary_command_from_control_allowed !== false) throw new Error('Arbitrary desired-state commands must remain forbidden');
+          if (targets.authority !== 'IZAKHONO_INFRASTRUCTURE' || targets.laptop_eligible !== false) throw new Error('Executor target authority mismatch');
+
+          const platforms = catalog.platforms || [];
+          if (!platforms.length) throw new Error('Platform catalog is empty');
+          const seen = new Set();
+          const failures = [];
+          for (const p of platforms) {
+            if (!p.id || seen.has(p.id)) { failures.push('missing/duplicate platform ID: '+p.id); continue; }
+            seen.add(p.id);
+            if (p.runtimeAuthority !== 'IZAKHONO_INFRASTRUCTURE') failures.push(p.id+': runtime authority missing');
+            if (p.laptopRuntimeDependency !== false || p.laptopDeploymentTarget !== false || p.laptopDataPlane !== false) failures.push(p.id+': laptop isolation invariant missing');
+            if (p.platformToLaptopTraffic !== 'DENY') failures.push(p.id+': platform-to-laptop traffic must be DENY');
+            const t = targets.targets?.[p.id] || (p.productId ? targets.targets?.[p.productId] : null);
+            if (!t) { failures.push(p.id+': executor target missing'); continue; }
+            const cmd = t.command;
+            if (!Array.isArray(cmd) || cmd[0] !== 'bash' || typeof cmd[1] !== 'string') { failures.push(p.id+': target must invoke a fixed bash deployer'); continue; }
+            if (!/^izakhono-owned-cloud\/[A-Za-z0-9._-]+\.sh$/.test(cmd[1])) failures.push(p.id+': deployer outside allow-listed directory');
+            if (!fs.existsSync(cmd[1])) failures.push(p.id+': deployer file missing '+cmd[1]);
+            if (p.deploy !== cmd[1]) failures.push(p.id+': catalog and executor deployer differ');
+          }
+          for (const [id,t] of Object.entries(targets.targets || {})) {
+            if (!seen.has(id) && !platforms.some(p => p.productId === id)) failures.push('orphan executor target: '+id);
+            if (!Array.isArray(t.command) || t.command[0] !== 'bash' || !/^izakhono-owned-cloud\/[A-Za-z0-9._-]+\.sh$/.test(String(t.command[1]||''))) failures.push(id+': invalid target command');
+            else if (!fs.existsSync(t.command[1])) failures.push(id+': target deployer missing');
+          }
+          if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
+          console.log('PORTFOLIO_PLATFORM_COUNT='+platforms.length);
+          console.log('CATALOG_EXECUTOR_CONTRACT=PASS');
+          console.log('LAPTOP_RUNTIME_DEPENDENCY=NONE');
+          NODE
+
+          while IFS= read -r script; do
+            bash -n "$script"
+          done < <(node -e "const t=require('./izakhono-infrastructure-executor/targets.json'); for(const x of Object.values(t.targets||{})) console.log(x.command[1])" | sort -u)
+
+      - name: Verify KORA remains registered on the owned fabric
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs=require('fs');
+          const c=JSON.parse(fs.readFileSync('owner-host/platforms.json','utf8'));
+          const t=JSON.parse(fs.readFileSync('izakhono-infrastructure-executor/targets.json','utf8'));
+          const p=(c.platforms||[]).find(x=>x.id==='kora-network');
+          if(!p) throw new Error('KORA platform registration missing');
+          if(!t.targets?.['kora-network']) throw new Error('KORA executor target missing');
+          if(p.deploy!==t.targets['kora-network'].command[1]) throw new Error('KORA deployer mapping mismatch');
+          console.log('KORA_REFERENCE_PATH=REGISTERED');
+          console.log('KORA_PUBLIC_CUTOVER=NOT_REQUESTED');
+          NODE
