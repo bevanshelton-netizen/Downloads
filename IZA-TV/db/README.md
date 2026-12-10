@@ -92,3 +92,10 @@ The current FFmpeg source implementation creates a source-resolution-aware priva
 As-run writes accept only the defined event types and use a caller-supplied deterministic UUID with `ON CONFLICT (tenant_id,id) DO NOTHING`. Repeated event IDs return the existing event, preventing duplicate ledger rows after retries.
 
 `createLinearPlayoutTick(...)` is an orchestration/control-plane unit. It selects the current schedule entry, performs an immediate rights recheck, can request a tenant-bound continuity asset, invokes an injected output adapter with a stable idempotency key, and records the as-run event only after the output adapter confirms. No actual output adapter or continuous encoder is included. The module does not create a public live HLS stream.
+
+
+## Database-backed playback composition
+
+`services/playback-service.mjs` composes the dedicated tenant-scoped PostgreSQL reader with private HLS output inspection and `authorizeVODPlayback`. The configured IZA-TV tenant UUID is server-side configuration; the caller must supply a verified authenticated IZA-TV context matching that tenant. The service reads the catalogue item, linked asset and rights grants inside `store.withTenant`, then invokes an independent output-inspection adapter. Only after the inspection and the playback gate pass does it invoke the HTTPS URL signer.
+
+The output-inspection adapter must verify the actual private master manifest and referenced segments, and return tenant/asset/manifest-bound evidence with a SHA-256, positive segment count and checked-at timestamp. Do not accept probe evidence from a browser or other untrusted caller. The signer must return a short-lived HTTPS URL. Both adapters are injected; production storage/CDN probing, signing, authentication and viewer wiring remain outstanding until independently verified.
