@@ -355,3 +355,14 @@ BEGIN
     RAISE EXCEPTION 'Runtime role has elevated privileges';
   END IF;
 END $rls$;
+
+
+-- Catalogue query indexes from migration 003 must be installed.
+DO $indexes$
+BEGIN
+  IF to_regclass('iza_tv.catalogue_items_published_tenant_page_idx') IS NULL OR
+     to_regclass('iza_tv.media_assets_public_ready_tenant_idx') IS NULL OR
+     to_regclass('iza_tv.rights_grants_public_lookup_idx') IS NULL THEN
+    RAISE EXCEPTION 'IZA-TV catalogue index migration is incomplete';
+  END IF;
+END $indexes$;
