@@ -1,4 +1,4 @@
-import { requireTenantScope } from "./policy.mjs";
+import { isRightsCleared, requireTenantScope } from "./policy.mjs";
 import { authorizeVODPlayback } from "./playback-gate.mjs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -99,6 +99,23 @@ export function createIzaTvPlaybackService({
         startsAt: row.starts_at,
         endsAt: row.ends_at
       }));
+
+      // Reject unpublishable records before spending resources on a private
+      // output probe. The policy gate repeats these checks before signing.
+      if (catalogueItem.tenantId !== tenantId || catalogueItem.mediaAssetId !== asset.id ||
+          catalogueItem.publicationStatus !== "published") {
+        throw new Error("PLAYBACK_CATALOGUE_NOT_PUBLISHED");
+      }
+      if (asset.tenantId !== tenantId || asset.processingState !== "processed-private" ||
+          asset.qcStatus !== "passed" || asset.editorialStatus !== "approved") {
+        throw new Error("PLAYBACK_ASSET_NOT_READY");
+      }
+      if (asset.masterPlaylistKey !== `tenant/${tenantId}/assets/${asset.id}/hls/master.m3u8`) {
+        throw new Error("PLAYBACK_MANIFEST_SCOPE_INVALID");
+      }
+      if (!isRightsCleared({ asset, grants, territory, deliveryMode, at: instant })) {
+        throw new Error("PLAYBACK_RIGHTS_NOT_CLEARED");
+      }
 
       // This adapter must independently inspect the private manifest and its
       // referenced segments; caller-supplied probe evidence is never accepted.
