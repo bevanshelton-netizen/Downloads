@@ -35,7 +35,7 @@ function fixture(overrides = {}) {
           calls.query += 1;
           assert.match(sql, /LEFT JOIN iza_tv\.rights_grants/);
           assert.deepEqual(params, [tenantId, "test-title"]);
-          return { rows: [row] };
+          return { rows: [overrides.row ?? row] };
         }
       });
     }
@@ -110,4 +110,18 @@ test("rejects malformed scope before querying", async () => {
   await assert.rejects(() => service.authorize({ ...request, slug: "../test-title" }), /IZA_TV_PLAYBACK_SLUG_INVALID/);
   await assert.rejects(() => service.authorize({ ...request, territory: "ZA;DROP" }), /IZA_TV_PLAYBACK_RIGHTS_SCOPE_INVALID/);
   assert.equal(calls.query, 0);
+});
+
+test("does not probe or sign an unpublished title", async () => {
+  const { service, calls } = fixture({ row: { ...row, publication_status: "draft" } });
+  await assert.rejects(() => service.authorize(request), /PLAYBACK_CATALOGUE_NOT_PUBLISHED/);
+  assert.equal(calls.inspect, 0);
+  assert.equal(calls.sign, 0);
+});
+
+test("does not probe or sign when the database has no current rights grant", async () => {
+  const { service, calls } = fixture({ row: { ...row, rights_status: "revoked" } });
+  await assert.rejects(() => service.authorize(request), /PLAYBACK_RIGHTS_NOT_CLEARED/);
+  assert.equal(calls.inspect, 0);
+  assert.equal(calls.sign, 0);
 });
