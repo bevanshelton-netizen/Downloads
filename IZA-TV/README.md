@@ -124,3 +124,10 @@ The PostgreSQL adapter and adaptive HLS processor are source implementations wit
 The dedicated playout data adapter now reads only published schedule entries whose assets passed QC/editorial approval and whose rights grants cover the full entry window, territory and delivery mode. The as-run ledger writes tenant-scoped idempotent event IDs. A one-tick linear playout coordinator selects the current entry, rechecks rights immediately before handoff, requests an independently rights-cleared continuity asset when necessary, calls an injected output adapter, and records the event only after output confirmation.
 
 This is a control-plane foundation, not a continuous video channel. The output adapter, continuity service, supervised channel process, live HLS segmenter/origin, monitoring and 72-hour broadcast soak test remain outstanding.
+
+
+## Database-backed VOD playback composition — 2026-12-10
+
+Added `services/playback-service.mjs` as the server-side composition layer between authenticated requests, the dedicated PostgreSQL tenant store, private HLS output inspection and the existing fail-closed playback gate. It accepts only a verified IZA-TV authentication context whose tenant matches the server-configured IZA-TV tenant; loads the catalogue item, linked media asset and rights grants inside a transaction-local tenant scope; independently inspects the private master manifest/output; and requests a short-lived HTTPS playback URL only after the policy gate accepts publication, processing/QC/editorial state, fresh output evidence and territory/delivery rights. The service never accepts caller-supplied tenant IDs or playback-probe evidence.
+
+The inspection and signing adapters are injected contracts. They are not yet connected to a production object store, CDN, signer, authentication provider or viewer. The new tests verify the query/probe/sign ordering, cross-tenant rejection, missing-title rejection, malformed scope rejection and fail-closed behavior. CI must pass on the resulting PR head before this increment is treated as verified.
