@@ -99,3 +99,8 @@ As-run writes accept only the defined event types and use a caller-supplied dete
 `services/playback-service.mjs` composes the dedicated tenant-scoped PostgreSQL reader with private HLS output inspection and `authorizeVODPlayback`. The configured IZA-TV tenant UUID is server-side configuration; the caller must supply a verified authenticated IZA-TV context matching that tenant. The service reads the catalogue item, linked asset and rights grants inside `store.withTenant`, then invokes an independent output-inspection adapter. Only after the inspection and the playback gate pass does it invoke the HTTPS URL signer.
 
 The output-inspection adapter must verify the actual private master manifest and referenced segments, and return tenant/asset/manifest-bound evidence with a SHA-256, positive segment count and checked-at timestamp. Do not accept probe evidence from a browser or other untrusted caller. The signer must return a short-lived HTTPS URL. Both adapters are injected; production storage/CDN probing, signing, authentication and viewer wiring remain outstanding until independently verified.
+
+
+## Viewer HTTP boundary
+
+`services/viewer-api.mjs` defines a framework-neutral GET-only HTTP handler for `/api/iza-tv/catalogue` and `/api/iza-tv/playback/:slug`. The host application must mount the handler, supply a trusted viewer-authentication adapter, and pass tenant-bound catalogue and playback services. Catalogue responses are sourced only from the rights-filtered catalogue reader. Playback requires an authenticated IZA-TV context and returns a no-store response containing only the short-lived signed URL and expiry. The module is not a running web server and does not create public routes until mounted in a verified runtime.
