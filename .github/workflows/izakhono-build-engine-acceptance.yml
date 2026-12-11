@@ -35,12 +35,38 @@ jobs:
           bash -n izakhono-owned-cloud/configure-stack-backup.sh
           bash -n izakhono-owned-cloud/install-owned-stack.sh
           bash -n izakhono-backup-node/install-linux.sh
-      - name: Verify infrastructure-only Vercel skip gate
+      - name: Test Vercel infrastructure-only skip gate
         run: |
-          git fetch --no-tags --depth=1 origin main
-          BASE_SHA="$(git rev-parse FETCH_HEAD)"
-          HEAD_SHA="$(git rev-parse HEAD)"
-          VERCEL_GIT_PREVIOUS_SHA="$BASE_SHA" VERCEL_GIT_COMMIT_SHA="$HEAD_SHA" bash scripts/vercel-ignore-build.sh
+          set -Eeuo pipefail
+          TMP_REPO="$(mktemp -d)"
+          trap 'rm -rf "$TMP_REPO"' EXIT
+          mkdir -p "$TMP_REPO/scripts"
+          cp scripts/vercel-ignore-build.sh "$TMP_REPO/scripts/"
+          git -C "$TMP_REPO" init -q
+          git -C "$TMP_REPO" config user.name "IZAKHONO CI"
+          git -C "$TMP_REPO" config user.email "ci@izakhono.invalid"
+          printf 'base\n' > "$TMP_REPO/README.md"
+          git -C "$TMP_REPO" add README.md scripts/vercel-ignore-build.sh
+          git -C "$TMP_REPO" commit -qm "base"
+          BASE_SHA="$(git -C "$TMP_REPO" rev-parse HEAD)"
+          mkdir -p "$TMP_REPO/izakhono-build-engine"
+          printf 'infrastructure change\n' > "$TMP_REPO/izakhono-build-engine/change.txt"
+          git -C "$TMP_REPO" add izakhono-build-engine/change.txt
+          git -C "$TMP_REPO" commit -qm "infrastructure-only change"
+          HEAD_SHA="$(git -C "$TMP_REPO" rev-parse HEAD)"
+          OUTPUT="$(cd "$TMP_REPO" && VERCEL_GIT_PREVIOUS_SHA="$BASE_SHA" VERCEL_GIT_COMMIT_SHA="$HEAD_SHA" bash scripts/vercel-ignore-build.sh)"
+          echo "$OUTPUT"
+          grep -q 'BUILD_SKIPPED=INFRASTRUCTURE_ONLY_CHANGE' <<< "$OUTPUT"
+          printf 'application change\n' > "$TMP_REPO/app.js"
+          git -C "$TMP_REPO" add app.js
+          git -C "$TMP_REPO" commit -qm "application change"
+          APP_SHA="$(git -C "$TMP_REPO" rev-parse HEAD)"
+          if (cd "$TMP_REPO" && VERCEL_GIT_PREVIOUS_SHA="$HEAD_SHA" VERCEL_GIT_COMMIT_SHA="$APP_SHA" bash scripts/vercel-ignore-build.sh); then
+            echo "Application changes must not be skipped" >&2
+            exit 1
+          else
+            echo "Application changes correctly require a build"
+          fi
       - name: Build engine tests
         working-directory: izakhono-build-engine
         run: npm run check
