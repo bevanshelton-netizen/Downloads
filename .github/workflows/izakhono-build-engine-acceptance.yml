@@ -2,7 +2,7 @@ name: IZAKHONO Build Engine Acceptance
 
 on:
   push:
-    branches: [izakhono-build-engine-v1]
+    branches: [izakhono-build-engine-v1, izakhono-build-engine-reconciled]
   pull_request:
     branches: [main]
     paths:
