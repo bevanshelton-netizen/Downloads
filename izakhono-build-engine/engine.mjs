@@ -221,21 +221,35 @@ async function deploy(planPath) {
     if (previousMoved && !existsSync(backupCurrent)) renameSync(previousCurrent, backupCurrent);
     throw error;
   }
-  if (previousMoved) rmSync(previousCurrent, { recursive: true, force: true });
   process.stdout.write("[IZAKHONO BUILD] Immutable release prepared: " + release + "\\n");
 
-  const backup = spawn("node", [join(resolve(import.meta.dirname), "backup-five.mjs"), plan.project.id], { stdio: "inherit", env: process.env });
-  const backupCode = await new Promise((resolvePromise, reject) => { backup.on("error", reject); backup.on("close", resolvePromise); });
-  if (backupCode !== 0) fail("FIVE_BACKUP_GATE_FAILED_DEPLOYMENT_BLOCKED");
+  let deployed;
+  let activated = false;
+  try {
+    const backup = spawn("node", [join(resolve(import.meta.dirname), "backup-five.mjs"), plan.project.id], { stdio: "inherit", env: process.env });
+    const backupCode = await new Promise((resolvePromise, reject) => { backup.on("error", reject); backup.on("close", resolvePromise); });
+    if (backupCode !== 0) fail("FIVE_BACKUP_GATE_FAILED_DEPLOYMENT_BLOCKED");
 
-  const deployed = await api(RUNTIME_URL, "/v1/deployments", ctx.runtimeKey, "POST", {
-    app: plan.project.id,
-    hostname: plan.project.hostname,
-    releasePath: release,
-    command: plan.runtime.command,
-    envFile: plan.runtime.envFile,
-    healthPath: plan.build.healthPath || "/health"
-  });
+    deployed = await api(RUNTIME_URL, "/v1/deployments", ctx.runtimeKey, "POST", {
+      app: plan.project.id,
+      hostname: plan.project.hostname,
+      releasePath: release,
+      command: plan.runtime.command,
+      envFile: plan.runtime.envFile,
+      healthPath: plan.build.healthPath || "/health"
+    });
+    activated = true;
+  } catch (error) {
+    if (!activated) {
+      rmSync(backupCurrent, { recursive: true, force: true });
+      if (previousMoved && existsSync(previousCurrent)) renameSync(previousCurrent, backupCurrent);
+    }
+    throw error;
+  }
+  if (previousMoved) {
+    try { rmSync(previousCurrent, { recursive: true, force: true }); }
+    catch (error) { process.stderr.write("[IZAKHONO BUILD] Previous recovery state retained: " + String(error) + "\\n"); }
+  }
   const receipt = {
     schema: "izakhono.build-engine.deployment-receipt/v1",
     status: "DEPLOYED_AND_HEALTHY",
