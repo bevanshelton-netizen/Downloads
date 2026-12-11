@@ -53,6 +53,40 @@ db.exec([
   "CREATE TABLE IF NOT EXISTS audit_ledger(id INTEGER PRIMARY KEY AUTOINCREMENT,occurred_at TEXT NOT NULL DEFAULT (datetime('now')),action TEXT NOT NULL,target_ref TEXT,outcome TEXT NOT NULL,detail_json TEXT NOT NULL DEFAULT '{}');"
 ].join("\n"));
 
+// Migrate existing databases to permit an explicitly degraded snapshot state.
+// Keep this migration transactional so an interrupted upgrade leaves the old table intact.
+const snapshotSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='snapshots'").get()?.sql || "";
+if (!snapshotSchema.includes("'degraded'")) {
+  db.exec(`
+    PRAGMA foreign_keys=OFF;
+    BEGIN IMMEDIATE;
+    CREATE TABLE snapshots_migrated(
+      id TEXT PRIMARY KEY,
+      set_id TEXT NOT NULL,
+      state TEXT NOT NULL CHECK(state IN ('running','complete','degraded','failed','pruned')),
+      archive_path TEXT,
+      sha256 TEXT,
+      size_bytes INTEGER,
+      mirror_json TEXT NOT NULL DEFAULT '[]',
+      error TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      completed_at TEXT,
+      verified_at TEXT,
+      FOREIGN KEY(set_id) REFERENCES backup_sets(id) ON DELETE CASCADE
+    );
+    INSERT INTO snapshots_migrated(
+      id,set_id,state,archive_path,sha256,size_bytes,mirror_json,error,created_at,completed_at,verified_at
+    )
+    SELECT id,set_id,state,archive_path,sha256,size_bytes,mirror_json,error,created_at,completed_at,verified_at
+    FROM snapshots;
+    DROP TABLE snapshots;
+    ALTER TABLE snapshots_migrated RENAME TO snapshots;
+    CREATE INDEX snapshots_set_time_idx ON snapshots(set_id,created_at DESC);
+    COMMIT;
+    PRAGMA foreign_keys=ON;
+  `);
+}
+
 function json(res,status,body){
   const payload=JSON.stringify(body);
   res.writeHead(status,{
@@ -293,7 +327,7 @@ async function runEnabled(){
   for(const set of sets){
     try{
       const snapshot=await createSnapshot(set);
-      results.push({set:set.name,status:"complete",snapshotId:snapshot.id});
+      results.push({set:set.name,status:snapshot.state,snapshotId:snapshot.id,error:snapshot.error||null});
     }catch(error){
       results.push({set:set.name,status:"failed",error:String(error?.message||error)});
     }
