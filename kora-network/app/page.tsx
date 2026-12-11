@@ -57,14 +57,14 @@ export default function Home() {
         <Image src="/images/kora-hero-entertainment.webp" alt="African entertainment and culture on KORA Stream Africa" fill priority sizes="100vw" className={styles.heroImage} />
         <div className={styles.heroShade} />
         <div className={styles.heroContent}>
-          <p className={styles.kicker}>AFRICAN-FIRST • GLOBAL-READY</p>
+          <p className={styles.kicker}>AFRICAN STORIES. GLOBAL REACH.</p>
           <h1>KORA<br /><span>STREAM AFRICA</span></h1>
           <p className={styles.heroLead}>A digital entertainment network built around Africa — its people, stories, music, languages, cultures, creators and audiences.</p>
           <div className={styles.heroActions}>
             <Link href="/watch" className={styles.primary}>ENTER KORA</Link>
             <Link href="#network" className={styles.secondary}>EXPLORE THE NETWORK</Link>
           </div>
-          <p className={styles.heroNote}>NOT ANOTHER MOVIE APP.</p>
+          <p className={styles.heroNote}>AFRICA TO THE WORLD.</p>
         </div>
         <div className={styles.heroRail} aria-hidden="true"><span>WATCH</span><span>LISTEN</span><span>CREATE</span><span>GO LIVE</span><span>CONNECT</span></div>
       </section>
