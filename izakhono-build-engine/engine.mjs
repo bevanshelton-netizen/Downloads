@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, existsSync, mkdirSync, cpSync, writeFileSync, readdirSync, lstatSync, createReadStream, rmSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, cpSync, writeFileSync, readdirSync, lstatSync, createReadStream, rmSync, renameSync } from "node:fs";
 import { resolve, relative, join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -204,9 +204,24 @@ async function deploy(planPath) {
   writeFileSync(join(release, "IZAKHONO-RELEASE.json"), JSON.stringify(manifest, null, 2) + "\n", { mode: 0o440 });
   await execFileAsync("chown", ["-R", "izakhono:izakhono", release]);
   const backupCurrent = join(STATE_ROOT, "current", plan.project.id);
-  rmSync(backupCurrent, { recursive: true, force: true });
-  mkdirSync(resolve(backupCurrent, ".."), { recursive: true, mode: 0o750 });
-  cpSync(release, backupCurrent, { recursive: true, errorOnExist: true, force: false });
+  const currentParent = resolve(backupCurrent, "..");
+  const stagedCurrent = join(currentParent, "." + plan.project.id + ".staged-" + id);
+  const previousCurrent = join(currentParent, "." + plan.project.id + ".previous-" + id);
+  mkdirSync(currentParent, { recursive: true, mode: 0o750 });
+  cpSync(release, stagedCurrent, { recursive: true, errorOnExist: true, force: false });
+  let previousMoved = false;
+  try {
+    if (existsSync(backupCurrent)) {
+      renameSync(backupCurrent, previousCurrent);
+      previousMoved = true;
+    }
+    renameSync(stagedCurrent, backupCurrent);
+  } catch (error) {
+    rmSync(stagedCurrent, { recursive: true, force: true });
+    if (previousMoved && !existsSync(backupCurrent)) renameSync(previousCurrent, backupCurrent);
+    throw error;
+  }
+  if (previousMoved) rmSync(previousCurrent, { recursive: true, force: true });
   process.stdout.write("[IZAKHONO BUILD] Immutable release prepared: " + release + "\\n");
 
   const backup = spawn("node", [join(resolve(import.meta.dirname), "backup-five.mjs"), plan.project.id], { stdio: "inherit", env: process.env });
@@ -279,7 +294,7 @@ async function main() {
     const result = await preflight(plan);
     process.stdout.write(JSON.stringify({ status: "PREFLIGHT_PASS", sourceCommit: result.commit }, null, 2) + "\n");
   } else if (action === "deploy") {
-    await deploy(arg);
+    await deployWithProjectLock(arg);
   } else if (action === "rollback") {
     await rollback(arg);
   } else if (action === "status") {
