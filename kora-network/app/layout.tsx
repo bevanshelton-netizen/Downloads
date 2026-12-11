@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
-import Script from 'next/script';
 import './globals.css';
 import './brand-boost.css';
 import './forms.css';
@@ -9,8 +8,6 @@ import './premium-v1.css';
 import './broadcast-tv.css';
 import { brand } from '@/lib/brand';
 import ShareButton from './share-button';
-import AutoAiPromo from './auto-ai-promo';
-import GrowthCta from './growth-cta';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,20 +40,9 @@ function KoraMark() {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const rawAnalyticsUrl = String(process.env.IZAKHONO_ANALYTICS_URL || '').trim();
-  let analyticsOrigin = '';
-  if (rawAnalyticsUrl) {
-    try {
-      const url = new URL(rawAnalyticsUrl);
-      const loopback = url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname);
-      if (url.protocol === 'https:' || loopback) analyticsOrigin = url.origin;
-    } catch {}
-  }
-
   return (
     <html lang="en">
       <body data-quality-profile="izakhono-premium-v1">
-        {analyticsOrigin ? <Script id="izakhono-analytics" src={`${analyticsOrigin}/beacon.js?platform=kora-network`} strategy="afterInteractive" /> : null}
         <a className="skipLink" href="#page-content">Skip to content</a>
         <header className="top">
           <Link className="logo" href="/" aria-label="KORA Network home"><KoraMark /><span className="logoWords"><b>{brand.name}</b><small>NETWORK</small></span></Link>
@@ -66,8 +52,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Link className="pill" href="/account">My KORA</Link>
         </header>
         <div id="page-content" tabIndex={-1}>{children}</div>
-        <GrowthCta />
-        <AutoAiPromo />
         <ShareButton />
         <footer>
           <div className="footerBrand"><div className="footerLogo"><KoraMark /><strong>{brand.name}</strong></div><span>Family-safe creator television • No pornography or explicit sexual content.</span></div>
