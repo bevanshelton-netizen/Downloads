@@ -1,0 +1,79 @@
+name: IZAKHONO Build Engine Acceptance
+
+on:
+  push:
+    branches: [izakhono-build-engine-v1]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'izakhono-build-engine/**'
+      - 'izakhono-backup-node/install-linux.sh'
+      - 'izakhono-backup-node/systemd/izakhono-backup-node.service'
+      - 'izakhono-owned-cloud/configure-build-engine-backup.sh'
+      - 'izakhono-owned-cloud/configure-stack-backup.sh'
+      - 'izakhono-owned-cloud/install-owned-stack.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          node --check izakhono-build-engine/engine.mjs
+          node --check izakhono-build-engine/backup-five.mjs
+          node --check izakhono-build-engine/configure-node02-peer.mjs
+          node --check izakhono-build-engine/tests/self-test.mjs
+          bash -n izakhono-build-engine/install-linux.sh
+          bash -n izakhono-owned-cloud/configure-build-engine-backup.sh
+          bash -n izakhono-owned-cloud/configure-stack-backup.sh
+          bash -n izakhono-owned-cloud/install-owned-stack.sh
+          bash -n izakhono-backup-node/install-linux.sh
+      - name: Test safe KORA-only Vercel skip gate
+        run: |
+          set -Eeuo pipefail
+          TMP_REPO="$(mktemp -d)"
+          trap 'rm -rf "$TMP_REPO"' EXIT
+          mkdir -p "$TMP_REPO/scripts" "$TMP_REPO/kora-network"
+          cp scripts/vercel-ignore-build.sh "$TMP_REPO/scripts/"
+          git -C "$TMP_REPO" init -q
+          git -C "$TMP_REPO" config user.name "IZAKHONO CI"
+          git -C "$TMP_REPO" config user.email "ci@izakhono.invalid"
+          printf 'base\\n' > "$TMP_REPO/kora-network/index.js"
+          git -C "$TMP_REPO" add kora-network/index.js scripts/vercel-ignore-build.sh
+          git -C "$TMP_REPO" commit -qm "base"
+          BASE_SHA="$(git -C "$TMP_REPO" rev-parse HEAD)"
+          mkdir -p "$TMP_REPO/izakhono-build-engine"
+          printf 'infrastructure change\\n' > "$TMP_REPO/izakhono-build-engine/change.txt"
+          git -C "$TMP_REPO" add izakhono-build-engine/change.txt
+          git -C "$TMP_REPO" commit -qm "infrastructure-only change"
+          HEAD_SHA="$(git -C "$TMP_REPO" rev-parse HEAD)"
+          KORA_PROJECT_ID="prj_hnGyTVKjP7GzAlAAA4LmEQ2BdgEZ"
+          OUTPUT="$(cd "$TMP_REPO" && VERCEL_PROJECT_ID="$KORA_PROJECT_ID" VERCEL_GIT_PREVIOUS_SHA="$BASE_SHA" VERCEL_GIT_COMMIT_SHA="$HEAD_SHA" bash scripts/vercel-ignore-build.sh)"
+          echo "$OUTPUT"
+          grep -q 'no KORA app or filter changes; skip deployment' <<< "$OUTPUT"
+          if (cd "$TMP_REPO" && VERCEL_PROJECT_ID="not-kora" VERCEL_GIT_PREVIOUS_SHA="$BASE_SHA" VERCEL_GIT_COMMIT_SHA="$HEAD_SHA" bash scripts/vercel-ignore-build.sh); then
+            echo "Non-KORA projects must not be skipped" >&2
+            exit 1
+          else
+            echo "Non-KORA projects correctly require a build"
+          fi
+          printf 'application change\\n' >> "$TMP_REPO/kora-network/index.js"
+          git -C "$TMP_REPO" add kora-network/index.js
+          git -C "$TMP_REPO" commit -qm "KORA application change"
+          APP_SHA="$(git -C "$TMP_REPO" rev-parse HEAD)"
+          if (cd "$TMP_REPO" && VERCEL_PROJECT_ID="$KORA_PROJECT_ID" VERCEL_GIT_PREVIOUS_SHA="$HEAD_SHA" VERCEL_GIT_COMMIT_SHA="$APP_SHA" bash scripts/vercel-ignore-build.sh); then
+            echo "KORA application changes must not be skipped" >&2
+            exit 1
+          else
+            echo "KORA application changes correctly require a build"
+          fi
+      - name: Build engine tests
+        working-directory: izakhono-build-engine
+        run: npm run check
