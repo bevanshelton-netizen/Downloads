@@ -36,6 +36,13 @@ assert.match(engine, /deployment-receipt/);
 assert.match(engine, /chown.*izakhono-build/s);
 assert.match(engine, /\/etc\/izakhono\/apps\//);
 assert.match(engine, /backupCurrent/);
+assert.match(engine, /if \(previousMoved && existsSync\(previousCurrent\)\) renameSync\(previousCurrent, backupCurrent\)/);
+assert.match(engine, /let activated = false/);
+const backupGateIndex = engine.indexOf("FIVE_BACKUP_GATE_FAILED_DEPLOYMENT_BLOCKED");
+const previousCleanupIndex = engine.indexOf("rmSync(previousCurrent, { recursive: true, force: true })");
+assert.ok(backupGateIndex >= 0 && previousCleanupIndex > backupGateIndex,
+  "previous recovery state must not be deleted before the five-backup gate");
+assert.match(engine, /if \(!activated\) \{[\s\S]*?rmSync\(backupCurrent, \{ recursive: true, force: true \}\)[\s\S]*?renameSync\(previousCurrent, backupCurrent\)/);
 assert.match(backup, /BACKUP_PREFLIGHT_PASS/);
 assert.match(backup, /BACKUP_TARGETS_SHARE_FILESYSTEM/);
 assert.match(backup, /BACKUP_TARGETS_SHARE_PHYSICAL_FAILURE_DOMAIN/);
