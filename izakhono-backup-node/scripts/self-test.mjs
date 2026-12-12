@@ -1,8 +1,12 @@
 
 import { spawn } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
+
+const serverSource=readFileSync(resolve("server.mjs"),"utf8");
+if(!serverSource.includes("MIRROR_ROOT_NOT_MOUNTED") || !serverSource.includes("PRIMARY_BACKUP_VOLUME_NOT_MOUNTED") || !serverSource.includes('"degraded"')) throw new Error("Mirror mount guard or degraded snapshot state missing");
 
 const root=resolve("./.self-test");
 const source=resolve(root,"source");
@@ -20,6 +24,27 @@ mkdirSync(forbidden,{recursive:true});
 mkdirSync(mirror,{recursive:true});
 writeFileSync(resolve(source,"important.txt"),"version-one\n");
 
+// Seed the pre-migration schema to prove upgrades preserve existing backup history.
+const dbPath=resolve(root,"backup.sqlite");
+const legacyDb=new DatabaseSync(dbPath);
+legacyDb.exec(`
+  CREATE TABLE backup_sets(
+    id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE,sources_json TEXT NOT NULL,
+    retention_count INTEGER NOT NULL DEFAULT 7,enabled INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE snapshots(
+    id TEXT PRIMARY KEY,set_id TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('running','complete','failed','pruned')),
+    archive_path TEXT,sha256 TEXT,size_bytes INTEGER,mirror_json TEXT NOT NULL DEFAULT '[]',
+    error TEXT,created_at TEXT NOT NULL DEFAULT (datetime('now')),completed_at TEXT,verified_at TEXT,
+    FOREIGN KEY(set_id) REFERENCES backup_sets(id) ON DELETE CASCADE
+  );
+  INSERT INTO backup_sets(id,name,sources_json) VALUES('legacy-set','legacy','[]');
+  INSERT INTO snapshots(id,set_id,state) VALUES('legacy-snapshot','legacy-set','complete');
+`);
+legacyDb.close();
+
 const child=spawn(process.execPath,["server.mjs"],{
   env:{
     ...process.env,
@@ -32,6 +57,7 @@ const child=spawn(process.execPath,["server.mjs"],{
     IZAKHONO_BACKUP_ENCRYPTION_KEY:enc,
     IZAKHONO_BACKUP_SOURCE_ALLOWLIST:source,
     IZAKHONO_BACKUP_MIRROR_ROOTS:mirror,
+    IZAKHONO_BACKUP_TEST_MODE:"1",
     IZAKHONO_BACKUP_INTERVAL_HOURS:"0"
   },
   stdio:["ignore","pipe","pipe"]
@@ -67,6 +93,13 @@ async function get(path){
 
 try{
   await waitHealth();
+
+  const migratedDb=new DatabaseSync(dbPath);
+  const migratedSchema=migratedDb.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='snapshots'").get()?.sql || "";
+  if(!migratedSchema.includes("'degraded'")) throw new Error("Legacy snapshot schema was not migrated");
+  if(!migratedDb.prepare("SELECT id FROM snapshots WHERE id='legacy-snapshot' AND state='complete'").get()) throw new Error("Legacy snapshot history was not preserved");
+  migratedDb.prepare("INSERT INTO snapshots(id,set_id,state) VALUES('degraded-test','legacy-set','degraded')").run();
+  migratedDb.close();
 
   let r=await fetch("http://127.0.0.1:"+port+"/v1/sets");
   if(r.status!==401) throw new Error("Admin API allowed anonymous access");
