@@ -1,0 +1,27 @@
+/* THE BUSINESS OF MUSIC — editorial publishing visual layer */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+:root{--bom-gold:#e9b84f;--bom-cream:#f5efe2;--bom-line:rgba(233,184,79,.22)}
+html{scroll-behavior:smooth;scroll-padding-top:32px}
+body{font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,rgba(159,112,31,.2),transparent 38%),radial-gradient(ellipse at 100% 60%,rgba(91,64,22,.1),transparent 30%),#080808;color:var(--bom-cream)}
+main{max-width:1160px;padding:clamp(24px,5vw,62px) clamp(18px,3vw,34px)}
+.hero{position:relative;isolation:isolate;overflow:hidden;text-align:left;padding:clamp(45px,8vw,100px) clamp(22px,5vw,62px);border:1px solid var(--bom-line);border-radius:30px;background:radial-gradient(ellipse at 80% 30%,rgba(233,184,79,.14),transparent 35%),linear-gradient(130deg,#17130d,#080808 65%);box-shadow:0 30px 90px rgba(0,0,0,.35)}
+.hero:after{content:"MUSIC\A BUSINESS\A RIGHTS";white-space:pre;position:absolute;z-index:-1;right:-10px;top:12%;font:800 clamp(44px,8vw,110px)/.9 'Playfair Display',serif;letter-spacing:-.06em;text-align:right;color:rgba(233,184,79,.055);pointer-events:none}
+.hero h1{font:800 clamp(54px,10vw,112px)/.86 'Playfair Display',serif;letter-spacing:-.065em;margin:24px 0}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:#f1cc79}
+.badge{background:rgba(233,184,79,.08);border-color:rgba(233,184,79,.32);letter-spacing:.1em;font-size:11px}
+.sub{font-size:clamp(18px,2vw,22px);line-height:1.7;color:#d5d0c5}
+.hero .sub{max-width:700px;margin:25px 0}
+.hero p strong{color:#fff}
+.card{max-width:none;margin:26px 0;padding:clamp(24px,4vw,48px);border-radius:24px;border-color:var(--bom-line);background:linear-gradient(145deg,rgba(24,22,18,.98),rgba(11,11,10,.98));box-shadow:0 22px 65px rgba(0,0,0,.28)}
+.price{font:800 clamp(28px,4vw,44px)/1.1 'Playfair Display',serif;color:var(--bom-gold);letter-spacing:-.035em}
+.grid{gap:12px}
+.item{border:1px solid rgba(233,184,79,.12);border-left:3px solid var(--bom-gold);border-radius:4px 14px 14px 4px;background:rgba(255,255,255,.025);padding:22px;line-height:1.6}
+.item strong{color:#f3d28a;letter-spacing:.05em}
+.notice{color:#aaa99f;line-height:1.7}
+.btn{border-radius:999px;padding:16px 28px;background:linear-gradient(120deg,#ffe09a,#dca63d);box-shadow:0 12px 34px rgba(233,184,79,.16);transition:transform .2s ease,box-shadow .2s ease}
+.btn:hover{transform:translateY(-3px);box-shadow:0 18px 42px rgba(233,184,79,.24)}
+.bonus{margin-top:28px;padding:clamp(28px,5vw,56px);border-radius:24px;border-color:rgba(233,184,79,.3);background:radial-gradient(ellipse at 88% 10%,rgba(233,184,79,.12),transparent 38%),linear-gradient(135deg,#1b160d,#0b0b0a);box-shadow:0 22px 65px rgba(0,0,0,.24)}
+.bonus h2{font:800 clamp(34px,5vw,56px)/1.05 'Playfair Display',serif;letter-spacing:-.045em}
+footer{border-top:1px solid var(--bom-line)}
+@media(max-width:700px){.hero{text-align:left;border-radius:22px}.hero:after{top:auto;bottom:15%;font-size:44px;opacity:.7}.grid{grid-template-columns:1fr}.card{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}

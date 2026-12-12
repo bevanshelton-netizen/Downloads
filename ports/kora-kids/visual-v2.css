@@ -1,0 +1,39 @@
+/* KORA KIDS — joyful African storyworld refinement.
+   Preserves the original character art, learning scenes and child-safety model. */
+:root{--kids-ink:#173453;--kids-sun:#ffc93e;--kids-sky:#73d9ff;--kids-leaf:#50bf78;--kids-coral:#ff5b52;--kids-cream:#fff8df}
+html{scroll-padding-top:82px}
+body{background:radial-gradient(ellipse at 8% 8%,rgba(115,217,255,.42),transparent 28%),radial-gradient(ellipse at 92% 18%,rgba(255,201,62,.22),transparent 30%),linear-gradient(180deg,#dff8ff 0%,#fff9e7 48%,#fff 100%);color:var(--kids-ink)}
+nav{box-shadow:0 10px 28px rgba(23,52,83,.08);border-bottom-color:rgba(255,255,255,.8)}
+.navin{min-height:72px}
+.logo{box-shadow:0 8px 24px rgba(23,52,83,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+.brand{letter-spacing:-.02em}
+.btn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.btn:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 12px 26px rgba(23,52,83,.18)}
+.btn.sun{box-shadow:0 8px 20px rgba(255,201,62,.25)}
+.hero{gap:clamp(22px,4vw,48px);padding-top:clamp(38px,5vw,64px)}
+.hero h1{text-wrap:balance;text-shadow:0 5px 0 rgba(255,255,255,.6)}
+.hero h1 span{text-shadow:0 8px 26px rgba(255,91,82,.15)}
+.chip{border:1px solid rgba(23,52,83,.06);box-shadow:0 7px 18px rgba(23,52,83,.07)}
+.stage{border:7px solid rgba(255,255,255,.92);box-shadow:0 28px 76px rgba(23,52,83,.2),inset 0 1px 0 rgba(255,255,255,.85);isolation:isolate}
+.stage:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:34px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 -50px 90px rgba(23,52,83,.07)}
+.sunball{box-shadow:0 0 0 18px rgba(255,201,62,.22),0 0 60px rgba(255,201,62,.35)}
+.showCard,.episode{border:1px solid rgba(23,52,83,.07);box-shadow:0 16px 38px rgba(23,52,83,.08);transition:transform .2s ease,box-shadow .2s ease}
+.showCard:hover,.episode:hover{transform:translateY(-4px);box-shadow:0 22px 46px rgba(23,52,83,.13)}
+.showCard.flag{background:radial-gradient(circle at 100% 0,rgba(255,201,62,.25),transparent 42%),linear-gradient(135deg,#fff1af,#dff7ff)}
+.episode{border-radius:26px}
+.epicon{box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.status,.mini.live{box-shadow:0 4px 12px rgba(23,52,83,.05)}
+.playerSection{background:radial-gradient(ellipse at 85% 0,rgba(115,217,255,.12),transparent 32%),linear-gradient(145deg,#173453,#102943 72%,#173453)}
+.player{border-color:rgba(255,255,255,.2);box-shadow:0 28px 68px rgba(0,0,0,.2)}
+.screen{box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.controls .btn{min-height:44px}
+.languageGrid>div,.safety{border-radius:26px}
+.safety{border:1px solid rgba(23,52,83,.08);box-shadow:0 14px 34px rgba(23,52,83,.07)}
+.lang{transition:transform .18s ease,box-shadow .18s ease}
+.lang:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(23,52,83,.1)}
+footer{background:linear-gradient(120deg,#fff8df,#e8f8ff)}
+footer .wrap{padding-top:30px;padding-bottom:30px}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #7659dc;outline-offset:4px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.stage{min-height:490px;max-width:760px;width:100%;margin:auto}.networkGrid,.languageGrid{grid-template-columns:1fr}.hero h1{font-size:clamp(58px,12vw,100px)}}
+@media(max-width:620px){.wrap{width:min(100% - 28px,1180px)}.navin{height:auto;min-height:68px;align-items:flex-start;padding:10px 0;flex-direction:column}.navacts{width:100%;justify-content:flex-start}.hero{padding:34px 0 26px}.hero h1{font-size:clamp(56px,17vw,82px)}.hero p{font-size:17px}.stage{min-height:370px;border-width:5px;border-radius:28px}.sunball{width:62px;height:62px;right:20px;top:20px}.baobab{transform:scale(.76);transform-origin:left bottom}.episodes{grid-template-columns:1fr}.episode{grid-template-columns:58px 1fr;padding:14px}.epicon{height:58px;font-size:28px}.screen{min-height:320px;padding:22px}.sceneEmoji{font-size:66px}section{padding:52px 0}.sectionTitle h2{font-size:clamp(34px,10vw,48px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

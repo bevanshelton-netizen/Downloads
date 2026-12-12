@@ -1,0 +1,17 @@
+/* MEMORY MANIA — playful arcade experience refinement */
+:root{--mm-glow:rgba(76,236,255,.22)}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+.shell{max-width:1240px}
+.topbar{padding:12px 0 18px}
+.brand-mini{letter-spacing:.045em;text-shadow:0 0 24px rgba(76,236,255,.15)}
+.brain-dot{box-shadow:0 0 0 4px rgba(255,85,198,.1),0 0 30px rgba(255,85,198,.34)}
+.hero{border-color:rgba(76,236,255,.38);box-shadow:0 30px 90px rgba(0,0,0,.42),0 0 65px rgba(76,236,255,.08);background-image:radial-gradient(ellipse at 84% 10%,rgba(255,85,198,.2),transparent 34%),radial-gradient(ellipse at 12% 90%,rgba(76,236,255,.16),transparent 38%),linear-gradient(145deg,rgba(18,28,74,.98),rgba(9,13,35,.98))}
+.hero h1{letter-spacing:-.045em;text-wrap:balance;text-shadow:0 10px 40px rgba(0,0,0,.25)}
+button,.share-option,.game-card,.mode-card,.level-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,filter .18s ease}
+button:hover,.share-option:hover{filter:brightness(1.08)}
+button:active,.share-option:active{transform:scale(.98)}
+.share,.share-close{border-color:rgba(76,236,255,.3)}
+.share:hover{box-shadow:0 10px 28px rgba(76,236,255,.12)}
+:focus-visible{outline:3px solid #ffe17c!important;outline-offset:3px!important}
+@media(max-width:620px){.shell{padding:12px}.hero{border-radius:24px}.share-grid{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

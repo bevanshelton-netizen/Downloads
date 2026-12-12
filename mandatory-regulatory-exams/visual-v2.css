@@ -1,0 +1,26 @@
+/* Mandatory Regulatory Exams — visual refinement layer.
+   Brand-owned identity only; no regulator marks, pricing, exam rules or learning flows changed. */
+:root{--mre-glow:rgba(64,224,208,.16);--mre-gold-glow:rgba(245,201,95,.13)}
+body{background:
+ radial-gradient(ellipse at 88% 2%,var(--mre-glow),transparent 32%),
+ radial-gradient(ellipse at 4% 22%,var(--mre-gold-glow),transparent 28%),
+ linear-gradient(180deg,#071827 0%,#06101b 64%,#081725 100%)}
+header{background:rgba(7,24,39,.88);backdrop-filter:blur(20px);box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.brandmark{border-radius:17px;box-shadow:0 12px 34px rgba(64,224,208,.18),inset 0 1px 0 rgba(255,255,255,.6)}
+.hero{gap:clamp(24px,4vw,54px);padding-top:clamp(48px,7vw,88px)}
+.heroPanel{position:relative;overflow:hidden;isolation:isolate;border-color:rgba(110,203,255,.35);box-shadow:0 30px 82px rgba(0,0,0,.38)}
+.heroPanel:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-150px;top:-190px;border-radius:50%;background:radial-gradient(circle,rgba(64,224,208,.2),transparent 68%)}
+.identity{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.identity:hover{transform:translateY(-3px);border-color:rgba(64,224,208,.65);box-shadow:0 16px 34px rgba(0,0,0,.22)}
+.card{border-color:rgba(110,203,255,.2);box-shadow:0 18px 48px rgba(0,0,0,.24);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-4px);border-color:rgba(64,224,208,.55);box-shadow:0 25px 58px rgba(0,0,0,.32)}
+.card.live{box-shadow:0 0 0 1px rgba(126,224,163,.35),0 18px 48px rgba(0,0,0,.24)}
+.btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.primary{box-shadow:0 14px 32px rgba(64,224,208,.16)}
+.flow .step{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.flow .step:hover{transform:translateY(-3px);border-color:rgba(64,224,208,.55);background:linear-gradient(145deg,#10334a,#0b2638)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:46px}.heroPanel{max-width:760px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){header{align-items:flex-start;gap:14px;flex-direction:column}.nav{gap:5px}.nav a{padding:8px 10px}.wrap{padding-left:16px;padding-right:16px}.hero{padding:38px 0 30px}.section{padding:32px 0}.section h2{font-size:clamp(30px,9vw,42px)}.grid,.flow{grid-template-columns:1fr}.card{min-height:0}.logoWall{gap:9px}.identity{padding:13px}.brand b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

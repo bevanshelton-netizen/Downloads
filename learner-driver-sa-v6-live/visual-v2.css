@@ -1,0 +1,19 @@
+/* Learner Driver SA — visual refinement layer. Existing study flows and routes remain untouched. */
+:root{--navy:#071d45;--navy2:#0b3169;--green:#079b6b;--green2:#11c98b;--gold:#f9c525;--blue:#1387d4;--bg:#f2f8fb}
+body{background:radial-gradient(ellipse at 12% 4%,rgba(17,201,139,.12),transparent 34%),radial-gradient(ellipse at 90% 18%,rgba(19,135,212,.1),transparent 28%),var(--bg)}
+.topbar{background:rgba(248,252,253,.88);backdrop-filter:blur(18px);box-shadow:0 8px 26px rgba(7,29,69,.04)}
+.hero-pro{isolation:isolate;background:linear-gradient(125deg,#06152f 0%,#082d5e 53%,#075f64 100%);box-shadow:0 30px 80px rgba(6,29,69,.25)}
+.hero-pro:before{width:560px;height:560px;right:-130px;top:-170px;background:radial-gradient(circle,rgba(17,201,139,.28),rgba(19,135,212,.08) 42%,transparent 70%)}
+.hero-pro:after{opacity:.75}
+.hero h1{letter-spacing:-.065em;text-wrap:balance}
+.hero h1 span{color:#55e8bd;text-shadow:0 0 34px rgba(85,232,189,.22)}
+.phone{box-shadow:0 35px 95px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.1)}
+.panel,.trust-strip div,.action-card,.track-card{box-shadow:0 12px 34px rgba(7,29,69,.065);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.panel{border-color:rgba(7,29,69,.09);border-radius:26px}
+.track-card:hover,.action-card:hover{transform:translateY(-4px);box-shadow:0 20px 42px rgba(7,29,69,.12)}
+.cta-bright{background:linear-gradient(115deg,#31f0bd,#17c994);box-shadow:0 12px 30px rgba(17,201,139,.25)}
+.cta-gold{box-shadow:0 10px 24px rgba(249,197,37,.2)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1387d4;outline-offset:3px}
+@media(max-width:760px){.hero-pro{min-height:auto;border-radius:24px;padding:28px 22px}.phone-wrap{min-height:360px}.trust-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.track-grid,.action-grid,.sign-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-grid{grid-template-columns:1fr}.panel{padding:18px}}
+@media(max-width:420px){.topbar{padding:10px 12px}.brand small{font-size:.6rem}.hero h1{font-size:clamp(2.45rem,13vw,3.5rem)}.trust-strip div{padding:12px}.trust-strip b{font-size:1.1rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

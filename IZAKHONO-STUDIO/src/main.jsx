@@ -6,6 +6,7 @@ import './styles.css';
 import './suite.css';
 import './premium-v1.css';
 import './identity.css';
+import './visual-v2.css';
 
 document.body.dataset.qualityProfile = 'izakhono-premium-v1';
 

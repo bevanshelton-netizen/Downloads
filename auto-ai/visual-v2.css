@@ -1,0 +1,20 @@
+/* AUTO AI — precision vehicle intelligence visual layer */
+:root{--auto-aqua:#48eed4;--auto-amber:#ffd16b;--auto-line:rgba(72,238,212,.2)}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:radial-gradient(ellipse at 82% -10%,rgba(38,150,183,.23),transparent 38%),radial-gradient(ellipse at 4% 42%,rgba(72,238,212,.07),transparent 30%),#07101c}
+.top{max-width:1180px}
+.metal-badge{box-shadow:0 0 0 5px rgba(72,238,212,.07),0 10px 34px rgba(72,238,212,.16)}
+.hero{max-width:920px;padding-top:clamp(52px,7vw,82px)}
+.hero-wordmark{letter-spacing:-.07em;text-shadow:0 0 35px rgba(72,238,212,.13)}
+h1{letter-spacing:-.065em;text-wrap:balance}
+h1 em{background:linear-gradient(100deg,#48eed4,#7bc9ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.heroGraphic{filter:drop-shadow(0 24px 48px rgba(0,0,0,.28))}
+.status,.card,.panel,.triage-card{border-color:rgba(72,238,212,.18);box-shadow:0 18px 50px rgba(0,0,0,.17)}
+.card,.panel,.triage-card{background:linear-gradient(155deg,rgba(19,36,56,.96),rgba(9,20,34,.98))}
+.primary,.live-hero-cta{background:linear-gradient(120deg,#48eed4,#8ce6d2);color:#041a1c;box-shadow:0 12px 32px rgba(72,238,212,.16);transition:transform .2s ease,box-shadow .2s ease}
+.primary:hover,.live-hero-cta:hover{transform:translateY(-2px);box-shadow:0 18px 42px rgba(72,238,212,.22)}
+input,select,textarea,button,a{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+:focus-visible{outline:3px solid var(--auto-amber)!important;outline-offset:3px!important}
+.sticky-live-cta{box-shadow:0 14px 40px rgba(0,0,0,.35),0 0 26px rgba(72,238,212,.12)}
+@media(max-width:700px){main{padding-top:8px}.hero{padding-top:38px}.trust{gap:10px}.heroGraphic{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
