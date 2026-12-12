@@ -6,7 +6,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const supabaseDir = join(root, 'supabase');
 const outputDir = join(root, 'artifacts');
-const outputPath = join(outputDir, 'kora-shared-supabase-bootstrap-schema24.sql');
+const outputPath = join(outputDir, 'kora-shared-supabase-bootstrap-schema25.sql');
 const sources = [
   "000_fresh_install.sql",
   "006_broadcast_rewards.sql",
@@ -27,7 +27,8 @@ const sources = [
   "021_tour2screen.sql",
   "022_music_screen_release_gate.sql",
   "023_partner_gateway.sql",
-  "024_partner_pilot.sql"
+  "024_partner_pilot.sql",
+  "025_production_services_desk.sql"
 ];
 
 function isolate(sql) {
@@ -70,8 +71,8 @@ DO $$
 DECLARE v_schema integer;
 BEGIN
   SELECT schema_version INTO v_schema FROM kora.platform_release_state WHERE singleton=true;
-  IF COALESCE(v_schema,0) <> 24 THEN
-    RAISE EXCEPTION 'KORA shared bootstrap incomplete: expected schema version 24, found %', COALESCE(v_schema,0);
+  IF COALESCE(v_schema,0) <> 25 THEN
+    RAISE EXCEPTION 'KORA shared bootstrap incomplete: expected schema version 25, found %', COALESCE(v_schema,0);
   END IF;
 END
 $$;
