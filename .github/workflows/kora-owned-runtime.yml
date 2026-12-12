@@ -32,21 +32,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-          cache-dependency-path: kora-network/package-lock.json
 
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: Typecheck
         env:
           SUPABASE_SERVICE_ROLE_KEY: build-only-placeholder-service-role-key
           SUPABASE_SECRET_KEY: build-only-placeholder-secret-key
           VIDEO_PROVIDER: mock
-          PAYFAST_MERCHANT_ID: 10000100
-          PAYFAST_MERCHANT_KEY: build-only-placeholder-merchant-key
-          PAYFAST_PASSPHRASE: build-only-placeholder-passphrase
-          PAYFAST_SANDBOX: "true"
           KORA_TICKET_CHECKOUT_MODE: off
           KORA_TICKET_LIVE_APPROVED: "false"
           KORA_INTERNAL_API_SECRET: build-only-placeholder-internal-secret-0123456789

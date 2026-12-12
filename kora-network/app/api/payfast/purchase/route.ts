@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { buildPurchaseCheckout } from '@/lib/payfast';
-import { buildIzakhonoPayCheckout, useIzakhonoPay } from '@/lib/izakhono-pay';
 import { createIkhokhaPaymentLink, getIkhokhaHostedPaylinkUrl, useIkhokha } from '@/lib/ikhokha';
 import { reconcileIkhokhaPurchase } from '@/lib/ikhokha-purchase';
 
@@ -30,6 +28,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Purchase price is not configured' }, { status: 409 });
   }
 
+  // iKhokha is the only permitted payment provider. Fail before creating an
+  // order so missing merchant credentials cannot leave false pending records.
+  if (!useIkhokha()) {
+    return NextResponse.json({ error: 'KORA iKhokha checkout is not configured.' }, { status: 503 });
+  }
+
   const admin = createAdminClient();
   const { data: complete } = await admin.from('purchases')
     .select('id')
@@ -41,21 +45,18 @@ export async function POST(request: Request) {
 
   if (complete) return NextResponse.json({ alreadyOwned: true, redirect: `/watch/${production.slug}` });
 
-  const ikhokhaEnabled = useIkhokha();
-  const paymentProvider = ikhokhaEnabled ? 'ikhokha' : 'payfast';
   const { data: existingPending } = await admin.from('purchases')
     .select('id,amount,provider,provider_payment_id')
     .eq('user_id', user.id)
     .eq('production_id', production.id)
+    .eq('provider', 'ikhokha')
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
 
   if (
-    ikhokhaEnabled &&
-    existingPending?.provider === 'ikhokha' &&
-    existingPending.provider_payment_id &&
+    existingPending?.provider_payment_id &&
     Math.abs(Number(existingPending.amount) - amount) <= 0.01
   ) {
     try {
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ alreadyOwned: true, redirect: `/watch/${production.slug}` });
       }
     } catch {
-      // Keep the original paylink available; provider reconciliation can be retried later.
+      // Retain the original payment link; reconciliation can be retried safely.
     }
 
     return NextResponse.json({
@@ -73,79 +74,47 @@ export async function POST(request: Request) {
     });
   }
 
-  let purchase = existingPending;
-  if (
-    !purchase ||
-    purchase.provider !== paymentProvider ||
-    Math.abs(Number(purchase.amount) - amount) > 0.01
-  ) {
-    const created = await admin.from('purchases').insert({
-      user_id: user.id,
-      production_id: production.id,
-      amount,
-      currency: 'ZAR',
-      provider: paymentProvider,
-      status: 'pending',
-    }).select('id,amount,provider,provider_payment_id').single();
+  const created = await admin.from('purchases').insert({
+    user_id: user.id,
+    production_id: production.id,
+    amount,
+    currency: 'ZAR',
+    provider: 'ikhokha',
+    status: 'pending',
+  }).select('id,amount,provider,provider_payment_id').single();
 
-    if (created.error || !created.data) {
-      return NextResponse.json({ error: created.error?.message || 'Could not create purchase' }, { status: 500 });
-    }
-    purchase = created.data;
+  if (created.error || !created.data) {
+    return NextResponse.json({ error: created.error?.message || 'Could not create purchase' }, { status: 500 });
   }
 
   try {
     const safeSlug = encodeURIComponent(production.slug);
-
-    if (ikhokhaEnabled) {
-      const checkout = await createIkhokhaPaymentLink({
-        orderId: purchase.id,
-        amount,
-        description: `KORA: ${production.title}`,
-        successPath: `/watch/${safeSlug}?payment=success`,
-        failurePath: `/watch/${safeSlug}?payment=failed`,
-        cancelPath: `/watch/${safeSlug}?payment=cancelled`,
-      });
-
-      const { data: linked, error: linkError } = await admin.from('purchases')
-        .update({ provider_payment_id: checkout.paylinkId })
-        .eq('id', purchase.id)
-        .eq('provider', 'ikhokha')
-        .eq('status', 'pending')
-        .select('id')
-        .maybeSingle();
-
-      if (linkError || !linked) {
-        throw new Error('Could not bind the iKhokha payment link to this purchase');
-      }
-
-      return NextResponse.json(checkout);
-    }
-
-    if (useIzakhonoPay()) {
-      return NextResponse.json(await buildIzakhonoPayCheckout({
-        orderId: purchase.id,
-        email: user.email,
-        amount,
-        description: `KORA: ${production.title}`,
-        kind: 'purchase',
-        returnPath: `/watch/${safeSlug}?payment=success`,
-        cancelPath: `/watch/${safeSlug}?payment=cancelled`,
-        metadata: { production_id: production.id, slug: production.slug },
-      }));
-    }
-
-    return NextResponse.json(buildPurchaseCheckout({
-      orderId: purchase.id,
-      email: user.email,
-      productionId: production.id,
-      slug: production.slug,
-      title: production.title,
+    const checkout = await createIkhokhaPaymentLink({
+      orderId: created.data.id,
       amount,
-    }));
+      description: `KORA: ${production.title}`,
+      successPath: `/watch/${safeSlug}?payment=success`,
+      failurePath: `/watch/${safeSlug}?payment=failed`,
+      cancelPath: `/watch/${safeSlug}?payment=cancelled`,
+    });
+
+    const { data: linked, error: linkError } = await admin.from('purchases')
+      .update({ provider_payment_id: checkout.paylinkId })
+      .eq('id', created.data.id)
+      .eq('provider', 'ikhokha')
+      .eq('status', 'pending')
+      .select('id')
+      .maybeSingle();
+
+    if (linkError || !linked) {
+      throw new Error('Could not bind the iKhokha payment link to this purchase');
+    }
+
+    return NextResponse.json(checkout);
   } catch (error) {
+    // Do not create a second provider route or switch to another gateway.
     return NextResponse.json({
-      error: error instanceof Error ? error.message : 'Checkout unavailable',
-    }, { status: 500 });
+      error: error instanceof Error ? error.message : 'iKhokha checkout unavailable',
+    }, { status: 503 });
   }
 }

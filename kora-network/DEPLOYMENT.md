@@ -7,7 +7,7 @@ KORA is designed to fail closed. A successful Next.js deployment is **not** the 
 - Web: Vercel, repository `bevanshelton-netizen/Downloads`, Root Directory `kora-network`, production branch `main`.
 - Database/auth: Supabase.
 - Video: Cloudflare Stream plus HTTPS HLS live feeds.
-- Payments: PayFast recurring subscriptions plus one-time pay-per-view.
+- Payments: iKhokha only. PPV may use the verified iKhokha payment-link adapter; recurring memberships and ticket checkout remain closed until their iKhokha lifecycle and settlement adapters pass acceptance tests.
 - Payout/KYC: approved external operating process/provider. KORA never stores banking passwords, PINs, CVVs or OTPs.
 
 ## 1. Database migrations
@@ -45,10 +45,10 @@ Required infrastructure values:
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_STREAM_TOKEN`
 - `CLOUDFLARE_STREAM_CUSTOMER_CODE`
-- `PAYFAST_MERCHANT_ID`
-- `PAYFAST_MERCHANT_KEY`
-- `PAYFAST_PASSPHRASE`
-- `PAYFAST_SANDBOX=false` only after sandbox acceptance.
+- `IKHOKHA_APP_ID` — server-only iKhokha application ID.
+- `IKHOKHA_APP_SECRET` — server-only iKhokha application secret.
+
+Do not configure PayFast or route new KORA payments through another provider. iKhokha credentials must be verified against the merchant account before enabling checkout.
 - `KORA_INTERNAL_API_SECRET` — long random server-only secret, at least 32 characters in production.
 
 Legacy Supabase environment names remain supported only as migration fallbacks: `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. A brand-new KORA production project should use the modern key names above unless a compatibility issue genuinely requires the legacy pair.
@@ -85,9 +85,9 @@ The script refuses to run after an administrator already exists. Remove `KORA_BO
 
 For a controlled private beta only, `KORA_PRIVATE_SIGNUP_ENABLED=true` can temporarily permit account creation even while public signups are closed. Do not use this as the public-launch switch.
 
-## 4. PayFast recurring subscriptions and PPV
+## 4. iKhokha-only checkout and release gates
 
-Start PayFast in sandbox. KORA Premium and Premium Plus use PayFast recurring subscriptions, not repeated manual one-time checkouts. The stable PayFast subscription token is stored on the KORA subscription agreement while each `pf_payment_id` remains the identity of an individual charge.
+KORA must use iKhokha as its sole payment provider. One-time PPV checkout is implemented behind server-side iKhokha credentials and payment-status reconciliation. Recurring memberships and ticket checkout remain disabled until iKhokha recurring/settlement workflows, cancellation, webhook idempotency and entitlement tests are implemented and independently verified. Do not present a monthly plan as active recurring billing before those controls pass.
 
 For every successful recurring ITN KORA verifies the notification, verifies the expected amount, writes one cleared revenue event for that charge and extends paid access by one month. Replaying the same provider transaction does not extend access twice. Customers can cancel future renewal from My KORA; cancellation is sent to the PayFast subscription API and KORA records `cancelled_at` while preserving access through the already-paid period.
 

@@ -26,7 +26,7 @@ Before `KORA_BACKUP_OPERATIONS_APPROVED=true`:
 
 Before `KORA_INCIDENT_RESPONSE_APPROVED=true`, assign owners and rehearse these actions:
 
-- **Payment incident**: stop new campaign/payment promotion, preserve PayFast ITNs, reconcile provider IDs and never manually fabricate entitlements.
+- **Payment incident**: stop new campaign/payment promotion, preserve signed iKhokha callbacks, reconcile provider IDs and never manually fabricate entitlements.
 - **Content/safety incident**: unpublish affected content, preserve moderation/rights records, escalate child-safety issues immediately through the approved process.
 - **Reward/payout incident**: stop reward verification or payout processing before changing ledger data; preserve immutable ledger history.
 - **Security incident**: rotate affected server secrets, invalidate provider tokens where possible, preserve logs/evidence and assess notification duties.
