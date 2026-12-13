@@ -80,6 +80,12 @@ if(r.action==='deploy-platform'){
   targetKind='workload';
   target=t.workloads?.[targetId];
   if(!/^[a-z0-9][a-z0-9._-]{2,119}$/.test(targetId)) throw new Error('invalid workload id');
+  if(targetId==='external-edu-build-ecd360'){
+    if(r.shared_services_authorization!=='owner-approved-2026-12-13') throw new Error('EDU-BUILD shared-services authorization missing');
+    if(r.isolated_tenant!==true) throw new Error('EDU-BUILD must run as an isolated workload');
+    if(r.public_dns_change!==false||r.public_traffic_change!==false) throw new Error('EDU-BUILD staging workload cannot change public routing');
+    if(r.live_payments_enabled!==false||r.real_student_data_enabled!==false) throw new Error('EDU-BUILD commercial and student-data gates must remain closed');
+  }
 }
 if(!target||!Array.isArray(target.command)||target.command.length<2) throw new Error('target is not infrastructure-native or is not allow-listed');
 if(target.command[0]!=='bash') throw new Error('only allow-listed bash deployment wrappers are supported');
