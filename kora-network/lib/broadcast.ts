@@ -24,6 +24,11 @@ export type BroadcastChannel = {
   schedule_source?: 'database' | 'continuity-preview';
 };
 
+export function isBroadcastStreamVerified(slug: string) {
+  const key = `KORA_STREAM_${slug.toUpperCase().replace(/-/g, '_')}_VERIFIED`;
+  return process.env[key] === 'true';
+}
+
 const FALLBACK_CHANNELS = [
   ['KORA One', 'kora-one', 'Flagship African entertainment'],
   ['KORA Drama', 'kora-drama', 'African drama around the clock'],
