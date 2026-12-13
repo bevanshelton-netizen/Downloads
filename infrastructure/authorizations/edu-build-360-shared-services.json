@@ -1,0 +1,35 @@
+{
+  "schema": "izakhono.shared-services-authorization/v1",
+  "authorization_id": "owner-approved-2026-12-13",
+  "authorizing_directive": "Owner instruction to complete EDU-BUILD 360 using IZAKHONO-owned infrastructure, with the institution kept separate from the IZAKHONO product portfolio.",
+  "authorised_at": "2026-12-13",
+  "provider": "IZAKHONO AFRICA (PTY) LTD",
+  "consumer": "EDU-BUILD Institute – Shelton Campuses",
+  "workload_id": "external-edu-build-ecd360",
+  "scope": "Isolated private staging workload only.",
+  "allowed": [
+    "Dedicated container runtime on IZAKHONO-owned infrastructure",
+    "Dedicated source mirror and deployment receipt",
+    "Loopback-only staging access for verification",
+    "Shared infrastructure operations without shared product-engine dependency"
+  ],
+  "prohibited_without_separate_approval": [
+    "Registering EDU-BUILD as an IZAKHONO product",
+    "Sharing another product database, identity store, payment ledger or secrets",
+    "Changing public DNS or public customer traffic",
+    "Opening live payments",
+    "Onboarding real student or child records",
+    "Claiming public-live or production acceptance"
+  ],
+  "continuity": {
+    "existing_public_site_must_remain_unchanged": true,
+    "external_resilience_must_be_preserved": true,
+    "owner_laptop_is_runtime_dependency": false,
+    "platform_to_laptop_traffic": "DENY"
+  },
+  "commercial_gates": {
+    "live_payments_enabled": false,
+    "real_student_data_enabled": false,
+    "ready_for_paid_traffic": false
+  }
+}
