@@ -28,14 +28,23 @@ if [ -s "$ENV_FILE" ]; then
   set +a
 fi
 
+GIT_AUTH=""
+if [ -n "${EDUBUILD_GITHUB_TOKEN:-}" ]; then
+  GIT_AUTH="$(node -e 'process.stdout.write(Buffer.from("git:"+process.argv[1]).toString("base64"))' "$EDUBUILD_GITHUB_TOKEN")"
+fi
+git_source(){
+  if [ -n "$GIT_AUTH" ]; then git -c "http.extraHeader=Authorization: Basic $GIT_AUTH" "$@"; else git "$@"; fi
+}
+
 if [ ! -d "$SOURCE/.git" ]; then
-  git clone --filter=blob:none "$REMOTE" "$SOURCE" || fail "private EDU-BUILD source mirror could not be authenticated"
+  git_source clone --filter=blob:none "$REMOTE" "$SOURCE" || fail "private EDU-BUILD source mirror could not be authenticated"
 fi
 [ -z "$(git -C "$SOURCE" status --porcelain)" ] || fail "EDU-BUILD source mirror has local changes"
-git -C "$SOURCE" remote set-url origin "$REMOTE"
-git -C "$SOURCE" fetch --quiet origin "$REF" || fail "could not fetch approved EDU-BUILD source ref"
-git -C "$SOURCE" checkout --detach -q FETCH_HEAD
+git_source -C "$SOURCE" remote set-url origin "$REMOTE"
+git_source -C "$SOURCE" fetch --quiet origin "$REF" || fail "could not fetch approved EDU-BUILD source ref"
+git_source -C "$SOURCE" checkout --detach -q FETCH_HEAD
 REVISION="$(git -C "$SOURCE" rev-parse HEAD)"
+unset EDUBUILD_GITHUB_TOKEN GIT_AUTH
 IMAGE="$APP:owned-staging-$(printf '%s' "$REVISION" | cut -c1-12)"
 
 # The image build runs the repository's complete verification chain.
