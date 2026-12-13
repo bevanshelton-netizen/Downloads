@@ -36,7 +36,7 @@ if [ -n "${EDUBUILD_GITHUB_TOKEN:-}" ]; then
   GIT_AUTH="$(node -e 'process.stdout.write(Buffer.from("git:"+process.argv[1]).toString("base64"))' "$EDUBUILD_GITHUB_TOKEN")"
 fi
 git_source(){
-  if [ -n "$GIT_AUTH" ]; then git -c "http.extraHeader=Authorization: Basic $GIT_AUTH" "$@"; else git "$@"; fi
+  if [ -n "$GIT_AUTH" ]; then env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: Basic $GIT_AUTH" git "$@"; else git "$@"; fi
 }
 
 if [ ! -d "$SOURCE/.git" ]; then
