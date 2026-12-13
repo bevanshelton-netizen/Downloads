@@ -59,7 +59,7 @@ curl -fsS --max-time 5 "http://127.0.0.1:$CANDIDATE_PORT/healthz" >/dev/null || 
 curl -fsS --max-time 5 "http://127.0.0.1:$CANDIDATE_PORT/readyz" >/dev/null || fail "candidate readiness check failed"
 curl -fsS --max-time 5 "http://127.0.0.1:$CANDIDATE_PORT/" | grep -Eqi "EDU-BUILD|Edu-Build" || fail "candidate does not serve the expected institution"
 READINESS="$(curl -fsS --max-time 5 "http://127.0.0.1:$CANDIDATE_PORT/go-live.json")"
-printf '%s' "$READINESS" | grep -q '"readyForPaidTraffic":false' || fail "commercial gate is not fail-closed"
+node -e 'const x=JSON.parse(process.argv[1]);if(x.readyForPaidTraffic!==false)process.exit(1)' "$READINESS" || fail "commercial gate is not fail-closed"
 
 OLD_IMAGE=""
 if docker container inspect "$STAGING" >/dev/null 2>&1; then
@@ -81,7 +81,7 @@ done
 curl -fsS --max-time 5 "http://127.0.0.1:$STAGING_PORT/healthz" >/dev/null || { rollback; fail "staging health failed; previous image restored"; }
 curl -fsS --max-time 5 "http://127.0.0.1:$STAGING_PORT/readyz" >/dev/null || { rollback; fail "staging readiness failed; previous image restored"; }
 STAGING_READINESS="$(curl -fsS --max-time 5 "http://127.0.0.1:$STAGING_PORT/go-live.json")"
-printf '%s' "$STAGING_READINESS" | grep -q '"readyForPaidTraffic":false' || { rollback; fail "commercial gate changed unexpectedly; previous image restored"; }
+node -e 'const x=JSON.parse(process.argv[1]);if(x.readyForPaidTraffic!==false)process.exit(1)' "$STAGING_READINESS" || { rollback; fail "commercial gate changed unexpectedly; previous image restored"; }
 
 node - "$STATE_DIR/$APP-owned-staging.json" "$REVISION" "$IMAGE" <<'NODE'
 const fs=require('fs');
