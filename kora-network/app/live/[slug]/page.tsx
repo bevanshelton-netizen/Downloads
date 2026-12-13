@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import LivePlayer from '@/components/LivePlayer';
-import { getChannel } from '@/lib/broadcast';
+import { getChannel, isBroadcastStreamVerified } from '@/lib/broadcast';
 
 function catDateTime(value: string) {
   return new Intl.DateTimeFormat('en-ZA', {
@@ -17,17 +17,19 @@ export default async function ChannelPage({ params }: { params: Promise<{ slug: 
   const current = result.schedule.find((item) => new Date(item.starts_at) <= now && new Date(item.ends_at) > now) ?? null;
   const next = result.schedule.find((item) => new Date(item.starts_at) > now) ?? null;
   const preview = result.schedule_source === 'continuity-preview';
+  const streamVerified = isBroadcastStreamVerified(result.channel.slug);
+  const streamConfigured = Boolean(result.channel.playback_url);
 
   return (
     <main>
       <section className="subHero tvChannelHero">
-        <div className="eyebrow">KORA LIVE CHANNEL • {result.channel.playback_url ? 'STREAM READY' : 'STANDBY'}</div>
+        <div className="eyebrow">KORA LIVE CHANNEL • {streamVerified ? 'VERIFIED STREAM' : streamConfigured ? 'STREAM CONFIGURED • VERIFICATION PENDING' : 'STANDBY'}</div>
         <h1>{result.channel.name}</h1>
         <p>{result.channel.description}</p>
       </section>
       <section>
         <div className="broadcastStage">
-          {result.channel.playback_url ? (
+          {streamVerified && result.channel.playback_url ? (
             <LivePlayer
               src={result.channel.playback_url}
               title={`${result.channel.name} live stream`}
@@ -37,9 +39,9 @@ export default async function ChannelPage({ params }: { params: Promise<{ slug: 
             />
           ) : (
             <div className="broadcastStandby">
-              <span className="tvLiveBug"><span className="tvLiveDot" /> STANDBY</span>
-              <b>CHANNEL STANDBY</b>
-              <span>The production HLS feed is not connected to this channel yet. KORA will not claim a live broadcast until a verified feed is attached.</span>
+              <span className="tvLiveBug"><span className="tvLiveDot" /> {streamConfigured ? 'VERIFICATION PENDING' : 'STANDBY'}</span>
+              <b>{streamConfigured ? 'STREAM NOT YET VERIFIED' : 'CHANNEL STANDBY'}</b>
+              <span>{streamConfigured ? 'A stream address is configured, but KORA has not independently verified the production feed. Playback remains disabled until verification is recorded.' : 'The production HLS feed is not connected to this channel yet. KORA will not claim a live broadcast until a verified feed is attached.'}</span>
             </div>
           )}
         </div>
