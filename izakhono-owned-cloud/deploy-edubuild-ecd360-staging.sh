@@ -29,6 +29,9 @@ if [ -s "$ENV_FILE" ]; then
 fi
 
 GIT_AUTH=""
+if [ -z "${EDUBUILD_GITHUB_TOKEN:-}" ] && command -v gh >/dev/null 2>&1; then
+  EDUBUILD_GITHUB_TOKEN="$(gh auth token --hostname github.com 2>/dev/null || true)"
+fi
 if [ -n "${EDUBUILD_GITHUB_TOKEN:-}" ]; then
   GIT_AUTH="$(node -e 'process.stdout.write(Buffer.from("git:"+process.argv[1]).toString("base64"))' "$EDUBUILD_GITHUB_TOKEN")"
 fi
