@@ -199,6 +199,13 @@
         "bash",
         "izakhono-owned-cloud/publish-izakhono-pay-outbound.sh"
       ]
+    },
+    "external-edu-build-ecd360": {
+      "command": [
+        "bash",
+        "izakhono-owned-cloud/deploy-edubuild-ecd360-staging.sh",
+        "release/edu-build-360-deployment"
+      ]
     }
   }
 }
