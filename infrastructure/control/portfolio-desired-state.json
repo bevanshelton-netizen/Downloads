@@ -2,7 +2,7 @@
   "schema": "izakhono.infrastructure-desired-state/v1",
   "authority": "IZAKHONO_INFRASTRUCTURE",
   "enabled": true,
-  "generated_at": "2026-09-28T05:35:00Z",
+  "generated_at": "2026-12-13T00:00:00Z",
   "requests": [
     {
       "id": "yhvh-gospel-tv-infrastructure-20260926-01",
@@ -157,6 +157,23 @@
       "public_live_claim": false,
       "external_resilience_preserve": true,
       "laptop_target": false
+    },
+    {
+      "id": "external-edu-build-ecd360-owned-staging-20261213-01",
+      "enabled": true,
+      "action": "run-workload",
+      "workload_id": "external-edu-build-ecd360",
+      "ref": "release/edu-build-360-deployment",
+      "max_attempts": 1,
+      "public_live_claim": false,
+      "external_resilience_preserve": true,
+      "laptop_target": false,
+      "shared_services_authorization": "owner-approved-2026-12-13",
+      "isolated_tenant": true,
+      "public_dns_change": false,
+      "public_traffic_change": false,
+      "live_payments_enabled": false,
+      "real_student_data_enabled": false
     }
   ]
 }
