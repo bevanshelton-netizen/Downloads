@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getBroadcastGuide } from '@/lib/broadcast';
+import { getBroadcastGuide, isBroadcastStreamVerified } from '@/lib/broadcast';
 
 function catTime(value: string) {
   return new Intl.DateTimeFormat('en-ZA', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Johannesburg' }).format(new Date(value));
@@ -18,9 +18,17 @@ export default async function Live() {
       <section className="channels large">
         {channels.map((channel) => {
           const preview = channel.schedule_source === 'continuity-preview';
+          const verified = isBroadcastStreamVerified(channel.slug);
+          const status = verified
+            ? '● VERIFIED STREAM'
+            : channel.playback_url
+              ? 'STREAM CONFIGURED • VERIFICATION PENDING'
+              : preview
+                ? 'SCHEDULE PREVIEW • NOT BROADCASTING'
+                : 'STANDBY • NO VERIFIED STREAM';
           return (
             <article className="channel" key={channel.id}>
-              <span className="live">{channel.playback_url ? (channel.now ? '● STREAM READY' : 'STREAM READY') : '● PROGRAMMING'}</span>
+              <span className="live">{status}</span>
               <strong
                 style={{
                   display: 'block',
