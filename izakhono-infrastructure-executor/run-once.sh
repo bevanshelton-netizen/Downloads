@@ -54,9 +54,9 @@ for REQUEST_ID in "${REQUEST_IDS[@]}"; do
   [ -n "$REQUEST_ID" ] || continue
   [[ "$REQUEST_ID" =~ ^[A-Za-z0-9._-]{6,160}$ ]] || { echo "Invalid request id: $REQUEST_ID" >&2; continue; }
 
-  META="$(node - "$CONTROL" "$TARGETS" "$CATALOG" "$REQUEST_ID" <<'NODE'
+  META="$(node - "$CONTROL" "$TARGETS" "$CATALOG" "$REQUEST_ID" "$ROOT/infrastructure/authorizations/edu-build-360-shared-services.json" <<'NODE'
 const fs=require('fs');
-const [controlPath,targetsPath,catalogPath,id]=process.argv.slice(2);
+const [controlPath,targetsPath,catalogPath,id,sharedAuthPath]=process.argv.slice(2);
 const c=JSON.parse(fs.readFileSync(controlPath,'utf8'));
 const t=JSON.parse(fs.readFileSync(targetsPath,'utf8'));
 const catalog=JSON.parse(fs.readFileSync(catalogPath,'utf8'));
@@ -81,7 +81,10 @@ if(r.action==='deploy-platform'){
   target=t.workloads?.[targetId];
   if(!/^[a-z0-9][a-z0-9._-]{2,119}$/.test(targetId)) throw new Error('invalid workload id');
   if(targetId==='external-edu-build-ecd360'){
-    if(r.shared_services_authorization!=='owner-approved-2026-12-13') throw new Error('EDU-BUILD shared-services authorization missing');
+    if(!fs.existsSync(sharedAuthPath)) throw new Error('EDU-BUILD shared-services authorization record missing');
+    const sharedAuth=JSON.parse(fs.readFileSync(sharedAuthPath,'utf8'));
+    if(r.shared_services_authorization!==sharedAuth.authorization_id||sharedAuth.authorization_id!=='owner-approved-2026-12-13') throw new Error('EDU-BUILD shared-services authorization mismatch');
+    if(sharedAuth.workload_id!==targetId||sharedAuth.scope!=='Isolated private staging workload only.') throw new Error('EDU-BUILD authorization scope mismatch');
     if(r.isolated_tenant!==true) throw new Error('EDU-BUILD must run as an isolated workload');
     if(r.public_dns_change!==false||r.public_traffic_change!==false) throw new Error('EDU-BUILD staging workload cannot change public routing');
     if(r.live_payments_enabled!==false||r.real_student_data_enabled!==false) throw new Error('EDU-BUILD commercial and student-data gates must remain closed');
