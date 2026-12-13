@@ -6,9 +6,13 @@
   "primary_execution_fabric": "IZAKHONO_INFRASTRUCTURE_FABRIC",
   "node_roles": {
     "NODE01": {
-      "class": "PRIMARY_RUNTIME_ROLE",
+      "class": "PRIMARY_SOFTWARE_RUNTIME_IDENTITY",
       "laptop_eligible": false,
-      "requires_managed_infrastructure": true
+      "requires_managed_infrastructure": true,
+      "identity_type": "software-runtime",
+      "runtime_host_is_separate": true,
+      "runtime_binding_required": true,
+      "execution_environment_is_separate": true
     },
     "NODE02": {
       "class": "STANDBY_SCALE_ROLE",
@@ -86,6 +90,7 @@
     "arbitrary_command_from_control_allowed": false,
     "allowlisted_deployment_targets_only": true,
     "source_authority_preference": "IZAKHONO_CODE",
-    "external_source_mirror_reversible": true
+    "external_source_mirror_reversible": true,
+    "node_identity_standard": "architecture/NODE01-IDENTITY-STANDARD.md"
   }
 }
