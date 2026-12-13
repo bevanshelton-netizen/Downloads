@@ -95,7 +95,7 @@ The delivery fabric is shared; product engines are not. Each product keeps its o
 
 Shared infrastructure services are consumed through explicit interfaces. No product is allowed to become a hidden runtime dependency of another product.
 
-EDU-BUILD INSTITUTE – Shelton Campuses is a separate organisation and is outside this IZAKHONO portfolio catalogue and executor.
+EDU-BUILD INSTITUTE – Shelton Campuses is a separate organisation and must remain outside the IZAKHONO product catalogue. Where an owner-approved shared-services request exists, it may run as a dedicated `run-workload` target only. That workload must have an isolated runtime, source, secrets, identity, data boundary, health checks and rollback; it must not be represented as an IZAKHONO product or depend on another product engine. This does not authorise public DNS changes, customer-traffic cutover, live payments or real student-data onboarding.
 
 ## 8. Status vocabulary
 
