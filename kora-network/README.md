@@ -19,7 +19,7 @@ KORA is the working codename for an African creator-first digital television net
 - Next.js App Router + TypeScript
 - Supabase Auth/Postgres
 - Cloudflare Stream/private signed playback + HLS live television
-- PayFast subscriptions and permanent PPV entitlements
+- iKhokha-only payments; paid checkout remains closed until provider credentials, webhook reconciliation and customer entitlements pass acceptance tests
 - Server-side wallets, revenue allocation, payout holds and reward anti-fraud controls
 
 ## Engineering checks
