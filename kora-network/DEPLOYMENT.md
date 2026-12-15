@@ -29,7 +29,19 @@ On a production Supabase project apply, in order:
 13. `supabase/013_production_activation.sql`
 14. `supabase/014_launch_security_and_recurring.sql`
 
-`npm run validate:migrations` checks that the numbered source migrations are contiguous through 014. Migration 013 creates the fail-safe release state; migration 014 locks privileged database fields behind trusted server/staff workflows and adds the recurring-subscription lifecycle fields. Missing either keeps production readiness closed.
+15. `supabase/015_live_event_applications.sql`
+16. `supabase/016_ticketing_hub.sql`
+17. `supabase/017_ticket_payment_hardening.sql`
+18. `supabase/018_artist_discovery.sql`
+19. `supabase/019_ticket_settlements.sql`
+20. `supabase/020_allegro_video_handoff.sql`
+21. `supabase/021_tour2screen.sql`
+22. `supabase/022_music_screen_release_gate.sql`
+23. `supabase/023_partner_gateway.sql`
+24. `supabase/024_partner_pilot.sql`
+25. `supabase/025_production_services_desk.sql`
+
+`npm run validate:migrations` checks that the numbered source migrations are contiguous through 025. Migration 013 creates the fail-safe release state; migration 014 locks privileged database fields behind trusted server/staff workflows; later migrations add event, ticketing, artist, partner and production-services capabilities.
 
 For new Supabase projects, use the modern publishable and secret API keys. Never expose `SUPABASE_SECRET_KEY` (or the legacy `SUPABASE_SERVICE_ROLE_KEY`) to browser code or commit either to Git.
 
@@ -119,7 +131,7 @@ Before setting `KORA_BACKUP_OPERATIONS_APPROVED=true`, confirm production databa
 ## 8. Health and readiness
 
 - `GET /api/health` is liveness only. HTTP 200 means the app process is running.
-- `GET /api/readiness` is the strict launch gate. HTTP 200 requires production HTTPS, live Supabase connectivity, schema version 014, at least one admin, seeded channels, live PayFast, Cloudflare Stream, hardened reward secret, real operator contacts, all approval gates, backup/incident signoff **and** the database public-launch switch.
+- `GET /api/readiness` is the strict launch gate. HTTP 200 requires production HTTPS, live Supabase connectivity, schema version 025, at least one admin, seeded channels, live PayFast, Cloudflare Stream, hardened reward secret, real operator contacts, all approval gates, backup/incident signoff **and** the database public-launch switch.
 
 The endpoint returns booleans/counts and modes, never secret values.
 

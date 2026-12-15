@@ -13,6 +13,7 @@ const menu = [
   ['LIVE TV', '/live', '◉'],
   ['BROWSE BY COUNTRY', '/global', '◎'],
   ['PARTNER WITH KORA', '/partners', '↗'],
+  ['ADVERTISE WITH KORA', '/advertise', '◉'],
   ['SUBMIT YOUR FILM', '/partners', '▸'],
   ['PROFILE / ACCOUNT', '/account', '○'],
 ];
@@ -89,6 +90,7 @@ export default function Home() {
       <section className={styles.partnerSection}>
         <div className={styles.partnerCard}><p className={styles.kicker}>PARTNER WITH KORA</p><h2>Build the African entertainment economy with us.</h2><p>For broadcasters, brands, rights holders, institutions, distributors and strategic partners.</p><Link href="/partners">PARTNER WITH KORA →</Link></div>
         <div className={styles.partnerCard}><p className={styles.kicker}>SUBMIT YOUR FILM</p><h2>Your story deserves a route to an audience.</h2><p>Bring African film and original storytelling into the KORA ecosystem for consideration.</p><Link href="/partners">SUBMIT YOUR FILM →</Link></div>
+        <div className={styles.partnerCard}><p className={styles.kicker}>ADVERTISE WITH KORA</p><h2>Reach audiences across the network.</h2><p>Explore brand campaigns, sponsorships and advertising opportunities. Reward pools are funded only from cleared revenue assigned to them.</p><Link href="/advertise">ADVERTISE WITH KORA →</Link></div>
       </section>
 
       <section className={styles.liveSection}>
@@ -97,7 +99,7 @@ export default function Home() {
       </section>
 
       <section className={styles.creatorSection}>
-        <div><p className={styles.kicker}>CREATORS</p><h2>From creator to channel.</h2><p>KORA gives African creators a path beyond posting: identity, audience, video, music, live experiences, events, commerce and community.</p><Link href="/creators" className={styles.primary}>BUILD YOUR KORA WORLD →</Link></div>
+        <div><p className={styles.kicker}>CREATORS</p><h2>From creator to channel.</h2><p>KORA gives African creators a path beyond posting: identity, audience, video, music, live experiences, events, commerce and community. Any creator reward pool is funded only from cleared revenue allocated to that pool; earnings are not guaranteed and depend on eligible activity and actual cleared revenue.</p><Link href="/creators" className={styles.primary}>BUILD YOUR KORA WORLD →</Link></div>
         <div className={styles.creatorList}><div>PROFILE <span>YOUR IDENTITY →</span></div><div>CHANNEL <span>YOUR AUDIENCE →</span></div><div>LIVE <span>YOUR MOMENT →</span></div><div>COMMERCE <span>YOUR BUSINESS →</span></div></div>
       </section>
 
