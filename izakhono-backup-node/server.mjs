@@ -10,7 +10,7 @@ import {
   rmSync, statSync, unlinkSync, writeFileSync
 } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { pipeline } from "node:stream/promises";
 import { DatabaseSync } from "node:sqlite";
 
@@ -52,6 +52,40 @@ db.exec([
   "CREATE INDEX IF NOT EXISTS snapshots_set_time_idx ON snapshots(set_id,created_at DESC);",
   "CREATE TABLE IF NOT EXISTS audit_ledger(id INTEGER PRIMARY KEY AUTOINCREMENT,occurred_at TEXT NOT NULL DEFAULT (datetime('now')),action TEXT NOT NULL,target_ref TEXT,outcome TEXT NOT NULL,detail_json TEXT NOT NULL DEFAULT '{}');"
 ].join("\n"));
+
+// Migrate existing databases to permit an explicitly degraded snapshot state.
+// Keep this migration transactional so an interrupted upgrade leaves the old table intact.
+const snapshotSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='snapshots'").get()?.sql || "";
+if (!snapshotSchema.includes("'degraded'")) {
+  db.exec(`
+    PRAGMA foreign_keys=OFF;
+    BEGIN IMMEDIATE;
+    CREATE TABLE snapshots_migrated(
+      id TEXT PRIMARY KEY,
+      set_id TEXT NOT NULL,
+      state TEXT NOT NULL CHECK(state IN ('running','complete','degraded','failed','pruned')),
+      archive_path TEXT,
+      sha256 TEXT,
+      size_bytes INTEGER,
+      mirror_json TEXT NOT NULL DEFAULT '[]',
+      error TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      completed_at TEXT,
+      verified_at TEXT,
+      FOREIGN KEY(set_id) REFERENCES backup_sets(id) ON DELETE CASCADE
+    );
+    INSERT INTO snapshots_migrated(
+      id,set_id,state,archive_path,sha256,size_bytes,mirror_json,error,created_at,completed_at,verified_at
+    )
+    SELECT id,set_id,state,archive_path,sha256,size_bytes,mirror_json,error,created_at,completed_at,verified_at
+    FROM snapshots;
+    DROP TABLE snapshots;
+    ALTER TABLE snapshots_migrated RENAME TO snapshots;
+    CREATE INDEX snapshots_set_time_idx ON snapshots(set_id,created_at DESC);
+    COMMIT;
+    PRAGMA foreign_keys=ON;
+  `);
+}
 
 function json(res,status,body){
   const payload=JSON.stringify(body);
@@ -114,6 +148,16 @@ function validSetName(v){return typeof v==="string" && /^[A-Za-z0-9][A-Za-z0-9._
 function snapshotById(id){return db.prepare("SELECT * FROM snapshots WHERE id=?").get(id) || null;}
 function setById(id){return db.prepare("SELECT * FROM backup_sets WHERE id=?").get(id) || null;}
 
+const PRIMARY_VOLUME_ROOT=resolve(process.env.IZAKHONO_BACKUP_PRIMARY_VOLUME_ROOT || dirname(ARCHIVE_ROOT));
+
+function assertPrimaryBackupVolumeMounted(){
+  if(process.env.IZAKHONO_BACKUP_TEST_MODE==="1") return;
+  const mountedAt=execFileSync("findmnt",["-n","-o","TARGET","--target",PRIMARY_VOLUME_ROOT],{encoding:"utf8"}).trim();
+  if(!mountedAt || resolve(mountedAt)!==PRIMARY_VOLUME_ROOT){
+    throw new Error("PRIMARY_BACKUP_VOLUME_NOT_MOUNTED:"+PRIMARY_VOLUME_ROOT);
+  }
+}
+
 function childExit(child){
   return new Promise((resolve,reject)=>{
     let stderr="";
@@ -164,6 +208,11 @@ function mirrorSnapshot(setName,archivePath,sha){
   const mirrors=[];
   for(const root of MIRROR_ROOTS){
     try{
+      const resolvedRoot=resolve(root);
+      if(process.env.IZAKHONO_BACKUP_TEST_MODE!=="1"){
+        const mountedAt=execFileSync("findmnt",["-n","-o","TARGET","--target",resolvedRoot],{encoding:"utf8"}).trim();
+        if(!mountedAt || resolve(mountedAt)!==resolvedRoot) throw new Error("MIRROR_ROOT_NOT_MOUNTED:"+resolvedRoot);
+      }
       mkdirSync(root,{recursive:true});
       const dir=join(root,setName);
       mkdirSync(dir,{recursive:true});
@@ -179,8 +228,9 @@ function mirrorSnapshot(setName,archivePath,sha){
 }
 
 function pruneRetention(set){
-  const rows=db.prepare("SELECT * FROM snapshots WHERE set_id=? AND state='complete' ORDER BY datetime(created_at) DESC, rowid DESC").all(set.id);
-  const old=rows.slice(Number(set.retention_count));
+  const complete=db.prepare("SELECT * FROM snapshots WHERE set_id=? AND state='complete' ORDER BY datetime(created_at) DESC, rowid DESC").all(set.id);
+  const degraded=db.prepare("SELECT * FROM snapshots WHERE set_id=? AND state='degraded' ORDER BY datetime(created_at) DESC, rowid DESC").all(set.id);
+  const old=complete.slice(Number(set.retention_count)).concat(degraded.slice(10));
   for(const snap of old){
     try{if(snap.archive_path && existsSync(snap.archive_path)) unlinkSync(snap.archive_path);}catch{}
     try{
@@ -195,6 +245,7 @@ function pruneRetention(set){
 }
 
 async function createSnapshot(set){
+  assertPrimaryBackupVolumeMounted();
   if(activeSets.has(set.id)) throw new Error("BACKUP_ALREADY_RUNNING");
   activeSets.add(set.id);
   const id=randomUUID();
@@ -221,9 +272,13 @@ async function createSnapshot(set){
     const sha=await sha256File(finalPath);
     const size=statSync(finalPath).size;
     const mirrors=mirrorSnapshot(set.name,finalPath,sha);
-    db.prepare("UPDATE snapshots SET state='complete',sha256=?,size_bytes=?,mirror_json=?,completed_at=datetime('now'),error=NULL WHERE id=?")
-      .run(sha,size,JSON.stringify(mirrors),id);
-    audit("snapshot.complete",id,"success",{setId:set.id,size,sha256:sha,mirrors});
+    const mirrorFailures=mirrors.filter(x=>x.status!=="complete");
+    const mirrorConfigMissing=MIRROR_ROOTS.length===0;
+    const snapshotState=(mirrorConfigMissing||mirrorFailures.length)?"degraded":"complete";
+    const snapshotError=mirrorConfigMissing?"MIRROR_CONFIGURATION_MISSING":(mirrorFailures.length?"MIRROR_COPIES_INCOMPLETE":null);
+    db.prepare("UPDATE snapshots SET state=?,sha256=?,size_bytes=?,mirror_json=?,completed_at=datetime('now'),error=? WHERE id=?")
+      .run(snapshotState,sha,size,JSON.stringify(mirrors),snapshotError,id);
+    audit("snapshot."+snapshotState,id,snapshotState==="degraded"?"degraded":"success",{setId:set.id,size,sha256:sha,mirrors});
     pruneRetention(set);
     return snapshotById(id);
   }catch(error){
@@ -272,7 +327,7 @@ async function runEnabled(){
   for(const set of sets){
     try{
       const snapshot=await createSnapshot(set);
-      results.push({set:set.name,status:"complete",snapshotId:snapshot.id});
+      results.push({set:set.name,status:snapshot.state,snapshotId:snapshot.id,error:snapshot.error||null});
     }catch(error){
       results.push({set:set.name,status:"failed",error:String(error?.message||error)});
     }
