@@ -36,7 +36,7 @@ jobs:
           cache-dependency-path: kora-network/package.json
 
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: Typecheck
         env:
