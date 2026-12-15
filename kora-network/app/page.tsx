@@ -17,13 +17,25 @@ const menu = [
   ['PROFILE / ACCOUNT', '/account', '○'],
 ];
 
-const networkCards = [
-  ['01', 'MOVIES', 'African cinema, independent film, classics and original stories.', '/watch'],
-  ['02', 'SERIES', 'Drama, comedy, documentaries and episodic African storytelling.', '/watch'],
-  ['03', 'MUSIC', 'Amapiano, Afrobeats, gospel, Afrohouse, artists and performances.', '/music'],
-  ['04', 'KIDS', 'Safe, intelligent and joyful programming for African children and families.', '/kids'],
-  ['05', 'CHANNELS', 'A growing home for African channels, broadcasters and specialist networks.', '/live'],
-  ['06', 'LIVE TV', 'Live programming, premieres, events and broadcast experiences.', '/live'],
+const offerings = [
+  ['🎬', 'FILMS & SERIES', 'African cinema, drama, documentaries and original stories.', '/watch'],
+  ['🎞️', 'MUSIC VIDEOS', 'Official videos, performances and visual releases.', '/music-videos'],
+  ['♫', 'MUSIC & AUDIO', 'African sounds, genres, artists and listening.', '/music'],
+  ['📻', 'RADIO', 'Radio and audio programming across the network.', '/live-tv'],
+  ['📡', 'TV CHANNELS', 'Explore KORA channels and live television.', '/live'],
+  ['🎤', 'LIVE CONCERTS', 'Perform live, stream concerts and reach global fans.', '/perform-live'],
+  ['🎟️', 'TICKETS & EVENTS', 'Discover concerts, festivals and ticketed experiences.', '/tickets'],
+  ['★', 'ARTISTS', 'Meet African artists, bands, DJs and performers.', '/artists'],
+  ['✦', 'CREATORS', 'Build a channel, publish work and grow an audience.', '/creators'],
+  ['🤝', 'PARTNERSHIPS', 'Broadcasters, distributors, brands and institutions.', '/partners'],
+  ['▣', 'ADVERTISE', 'Reach audiences through KORA advertising opportunities.', '/advertise'],
+  ['🌍', 'AFRICA & GLOBAL', 'Discover stories, creators and markets by country.', '/global'],
+  ['👨‍👩‍👧', 'KORA KIDS', 'Family-safe entertainment for children and families.', '/kids'],
+  ['✝', 'GOSPEL', 'Faith, worship, gospel music and programming.', '/gospel'],
+  ['🎫', 'TOUR2SCREEN', 'Bring live tours and stage experiences to the screen.', '/tour2screen'],
+  ['▶', 'WATCH FREE', 'Explore free-to-watch programming and open access.', '/open-africa'],
+  ['📚', 'OPEN LIBRARY', 'Discover rights-cleared listening and viewing.', '/open-library'],
+  ['♛', 'MEMBERSHIP', 'Explore KORA membership and account options.', '/membership'],
 ];
 
 const countries = ['SOUTH AFRICA', 'NIGERIA', 'GHANA', 'KENYA', 'ZIMBABWE', 'TANZANIA', 'CAMEROON', 'DRC', 'ETHIOPIA', 'SENEGAL', 'AFRICA & DIASPORA'];
@@ -74,16 +86,37 @@ export default function Home() {
         <div><p className={styles.kicker}>THE KORA DIFFERENCE</p><h2>KORA is a <em>network</em>, not a catalogue.</h2><p>We are not building a platform that simply places rows of titles on a screen. KORA brings the African entertainment ecosystem together: television, film, music, live channels, creators, children, countries, partners and the people who make the culture move.</p></div>
       </section>
 
-      <section className={styles.network} id="network">
-        <div className={styles.sectionHead}><div><p className={styles.kicker}>THE FRONT DOOR</p><h2>Choose your world.</h2></div><p>Everything important is visible from the landing page. No hunting. No Netflix imitation. KORA tells visitors what the network is from the first screen.</p></div>
-        <div className={styles.networkGrid}>
-          {networkCards.map(([number, label, text, href]) => <Link href={href} className={styles.networkCard} key={label}><span>{number}</span><div><h3>{label}</h3><p>{text}</p></div><b>OPEN →</b></Link>)}
+      <section className={styles.offerings} id="offerings" aria-labelledby="offerings-title">
+        <div className={styles.offeringsHead}>
+          <div><p className={styles.kicker}>THE WHOLE KORA ECOSYSTEM</p><h2 id="offerings-title">One network.<br/><em>Every doorway.</em></h2></div>
+          <p>Music videos, television, radio, artists, live concerts, tickets, partnerships and more — each offering has its own clear, clickable destination. This is KORA beyond the movie screen.</p>
+        </div>
+        <div className={styles.offeringsGrid}>
+          {offerings.map(([icon, label, description, href]) => (
+            <Link href={href} className={styles.offeringCard} key={label}>
+              <span className={styles.offeringIcon} aria-hidden="true">{icon}</span>
+              <strong>{label}</strong>
+              <span className={styles.offeringDescription}>{description}</span>
+              <b>EXPLORE <span aria-hidden="true">↗</span></b>
+            </Link>
+          ))}
         </div>
       </section>
 
       <section className={styles.countryBand}>
         <div><p className={styles.kicker}>BROWSE BY COUNTRY</p><h2>Africa is not one story.</h2><p>Discover entertainment by country, language, culture and region. KORA gives every market a visible place in the network.</p><Link href="/global" className={styles.primary}>BROWSE AFRICA →</Link></div>
         <div className={styles.countryGrid}>{countries.map((country, i) => <Link href="/global" key={country}><span>{String(i + 1).padStart(2, '0')}</span>{country}<b>→</b></Link>)}</div>
+      </section>
+
+      <section className={styles.creatorSection} aria-labelledby="creator-economy-title">
+        <div>
+          <p className={styles.kicker}>THE AFRICAN CREATOR ECONOMY</p>
+          <h2 id="creator-economy-title">Creators are part of the business of entertainment.</h2>
+          <p>KORA connects creators, artists, audiences, advertisers and partners through channels, music, video, live experiences and commercial opportunities.</p>
+          <p>Where creator rewards apply, they are funded only from eligible, cleared revenue after the relevant transaction has settled. Rewards are not guaranteed earnings and are never funded from pending payments.</p>
+          <Link href="/creators" className={styles.primary}>EXPLORE THE CREATOR ECONOMY →</Link>
+          <Link href="/advertise" className={styles.secondary}>ADVERTISE WITH KORA →</Link>
+        </div>
       </section>
 
       <section className={styles.partnerSection}>
