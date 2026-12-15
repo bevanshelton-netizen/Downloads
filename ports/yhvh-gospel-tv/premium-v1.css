@@ -9,3 +9,37 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(pointer:coarse){button,[role="button"],input[type="submit"],input[type="button"],select,.btn,.button,.primary,.secondary,.pill,.nav-cta,.action{min-height:48px}}
 @media(prefers-contrast:more){input,select,textarea{border-width:2px!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* YHVH vibrant family campaign — independent brand layer */
+:root{--yhvh-violet:#742de2;--yhvh-purple:#4b1bb6;--yhvh-blue:#1768e8;--yhvh-cyan:#19c6d8;--yhvh-pink:#f02c9b;--yhvh-gold:#ffc84b}
+body{background:radial-gradient(ellipse at 7% 4%,rgba(116,45,226,.34),transparent 32%),radial-gradient(ellipse at 92% 10%,rgba(25,198,216,.22),transparent 27%),radial-gradient(ellipse at 76% 62%,rgba(240,44,155,.12),transparent 28%),linear-gradient(145deg,#100b2d 0%,#101a48 46%,#07182b 100%)}
+.launchRibbon{background:linear-gradient(90deg,#4b1bb6,#1768e8 48%,#e72a9a)}
+.topbar{background:linear-gradient(90deg,#34117d,#124aa8 55%,#0b879b)}
+nav{background:rgba(14,12,47,.9);border-bottom:1px solid rgba(104,202,255,.22)}
+.stage{background:linear-gradient(180deg,rgba(10,8,35,.04),rgba(10,8,35,.78)),linear-gradient(135deg,#8a29cf,#174fc2 50%,#07172e)}
+.stage:after{border-color:rgba(34,210,231,.32);box-shadow:0 0 0 50px rgba(25,198,216,.055),0 0 0 100px rgba(240,44,155,.045)}
+.stage h1 em{color:#ffd45d;text-shadow:0 0 28px rgba(255,200,75,.32)}
+.btn.gold{background:linear-gradient(105deg,#ffd45d,#ff9e36);color:#29104f}
+.btn.joinHero,.joinNav{background:linear-gradient(110deg,#f02c9b,#842fe2 55%,#1768e8);border:0;color:#fff;box-shadow:0 12px 32px rgba(130,45,226,.3)}
+.card{background:linear-gradient(145deg,rgba(44,31,102,.94),rgba(12,28,65,.96));border-color:rgba(112,190,255,.22)}
+.eyebrow{color:#61e6ef}
+.joinSection{padding-top:38px}
+.joinPanel{display:grid;grid-template-columns:1.04fr .96fr;gap:30px;align-items:center;padding:clamp(24px,5vw,52px);border-radius:34px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:radial-gradient(circle at 8% 12%,rgba(240,44,155,.42),transparent 34%),radial-gradient(circle at 90% 12%,rgba(25,198,216,.3),transparent 34%),linear-gradient(125deg,#3a167f,#174ba4 54%,#101b48);box-shadow:0 30px 90px rgba(0,0,0,.3)}
+.joinCopy h2{font-size:clamp(3rem,6vw,5.8rem);line-height:.86;margin:16px 0 20px;letter-spacing:-.055em}
+.joinCopy h2 em{font-style:normal;color:#ffd45d;text-shadow:0 4px 30px rgba(255,212,93,.25)}
+.joinCopy .sectionIntro{color:#f0eaff;font-size:1.08rem;line-height:1.75}
+.joinPerks{display:grid;gap:12px;margin:24px 0;color:#fff;font-weight:800}
+.joinTrust{font-size:.83rem;color:#d5eaff;line-height:1.6}
+.joinForm{background:rgba(9,12,44,.78);border:1px solid rgba(255,255,255,.2);padding:clamp(20px,3vw,30px);border-radius:25px;backdrop-filter:blur(14px);box-shadow:0 18px 48px rgba(0,0,0,.24)}
+.joinForm h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:2rem;margin:0}
+.joinForm>p{margin:0 0 8px;color:#cbd8ff}
+.joinForm .field label{color:#e9e6ff}
+.joinForm input,.joinForm select{background:#111943;border-color:rgba(170,190,255,.25)}
+.consentLine{display:flex;gap:10px;align-items:flex-start;color:#d9e2ff;font-size:.78rem;line-height:1.5}
+.consentLine input{width:18px;min-width:18px;height:18px;margin:2px 0 0;accent-color:#c13ce8}
+.joinSubmit{background:linear-gradient(100deg,#ffca53,#ff8b43 45%,#f02c9b);color:#271044;border:0;font-weight:1000;padding:15px 18px;font-size:1rem;box-shadow:0 14px 28px rgba(240,44,155,.22)}
+.joinSubmit span{float:right;font-size:1.25rem}
+.joinForm small{color:#aebde6;font-size:.72rem;line-height:1.5}
+.joinForm .status{color:#ffe18b}
+@media(max-width:900px){.joinPanel{grid-template-columns:1fr}}
+@media(max-width:560px){.joinPanel{padding:22px;border-radius:24px}.joinCopy h2{font-size:3.25rem}.joinForm{padding:20px}.joinHero{width:100%}}

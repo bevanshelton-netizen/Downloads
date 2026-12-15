@@ -37,32 +37,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  external-resilience:
-    name: Verify external resilience
+  source-integrity:
+    name: Verify independent YHVH source and membership
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Verify Vercel Gospel front door
+      - uses: actions/checkout@v4
+      - name: Validate YHVH source boundaries
         shell: bash
         run: |
           set -euo pipefail
-          PAGE="$(curl -LfsS --max-time 20 https://kora-network.vercel.app/gospel)"
-          printf '%s' "$PAGE" | grep -qi "YHVH GOSPEL TV"
-          echo "VERCEL_RESILIENCE=VERIFIED"
-
-      - name: Verify GitHub Pages Gospel front door
-        shell: bash
-        run: |
-          set -euo pipefail
-          OK=0
-          for i in {1..6}; do
-            if PAGE="$(curl -LfsS --max-time 20 https://bevanshelton-netizen.github.io/Downloads/yhvh-gospel-tv/ 2>/dev/null)"; then
-              if printf '%s' "$PAGE" | grep -qi "YHVH GOSPEL TV"; then OK=1; break; fi
-            fi
-            sleep 5
-          done
-          test "$OK" = "1"
-          echo "GITHUB_PAGES_RESILIENCE=VERIFIED"
+          node --check ports/yhvh-gospel-tv/server.mjs
+          node --check engines/yhvh-gospel-engine/engine.mjs
+          node tests/yhvh-gospel-engine-test.mjs
+          node - <<'NODE'
+          const fs=require('fs');
+          const page=fs.readFileSync('ports/yhvh-gospel-tv/index.html','utf8');
+          const server=fs.readFileSync('ports/yhvh-gospel-tv/server.mjs','utf8');
+          const engine=fs.readFileSync('engines/yhvh-gospel-engine/engine.mjs','utf8');
+          const ops=JSON.parse(fs.readFileSync('ports/yhvh-gospel-tv/control-operations.json','utf8'));
+          for(const term of ['id="memberForm"','id="memberStatus"','DON’T JUST WATCH.','JOIN THE YHVH FAMILY']) if(!page.includes(term)) throw new Error('Missing membership conversion element: '+term);
+          for(const forbidden of ['kora-network.vercel.app','kora-gospel-intake','yfawrenhudjomhnglfhq.supabase.co']) if(page.includes(forbidden)||server.includes(forbidden)) throw new Error('KORA service dependency found: '+forbidden);
+          if(!server.includes('"member"')||!engine.includes('"member"')) throw new Error('YHVH member intake is not enabled end-to-end');
+          if(ops.schema!=='yhvh.gospel-tv.operations/v1') throw new Error('YHVH operations schema identity mismatch');
+          if(server.includes('https://kora-network.vercel.app')) throw new Error('KORA public distribution route remains in YHVH server');
+          console.log('YHVH_BRAND_BOUNDARY=PASS');
+          console.log('YHVH_MEMBER_INTAKE=PASS');
+          console.log('KORA_SERVICE_DEPENDENCIES=NONE');
+          NODE
 
   infrastructure-request:
     name: Verify native IZAKHONO infrastructure request
