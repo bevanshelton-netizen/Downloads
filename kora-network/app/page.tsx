@@ -17,15 +17,6 @@ const menu = [
   ['PROFILE / ACCOUNT', '/account', '○'],
 ];
 
-const networkCards = [
-  ['01', 'MOVIES', 'African cinema, independent film, classics and original stories.', '/watch'],
-  ['02', 'SERIES', 'Drama, comedy, documentaries and episodic African storytelling.', '/watch'],
-  ['03', 'MUSIC', 'Amapiano, Afrobeats, gospel, Afrohouse, artists and performances.', '/music'],
-  ['04', 'KIDS', 'Safe, intelligent and joyful programming for African children and families.', '/kids'],
-  ['05', 'CHANNELS', 'A growing home for African channels, broadcasters and specialist networks.', '/live'],
-  ['06', 'LIVE TV', 'Live programming, premieres, events and broadcast experiences.', '/live'],
-];
-
 const offerings = [
   ['🎬', 'FILMS & SERIES', 'African cinema, drama, documentaries and original stories.', '/watch'],
   ['🎞️', 'MUSIC VIDEOS', 'Official videos, performances and visual releases.', '/music-videos'],
@@ -109,13 +100,6 @@ export default function Home() {
               <b>EXPLORE <span aria-hidden="true">↗</span></b>
             </Link>
           ))}
-        </div>
-      </section>
-
-      <section className={styles.network} id="network">
-        <div className={styles.sectionHead}><div><p className={styles.kicker}>THE FRONT DOOR</p><h2>Choose your world.</h2></div><p>Everything important is visible from the landing page. No hunting. No Netflix imitation. KORA tells visitors what the network is from the first screen.</p></div>
-        <div className={styles.networkGrid}>
-          {networkCards.map(([number, label, text, href]) => <Link href={href} className={styles.networkCard} key={label}><span>{number}</span><div><h3>{label}</h3><p>{text}</p></div><b>OPEN →</b></Link>)}
         </div>
       </section>
 
