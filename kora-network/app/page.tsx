@@ -108,6 +108,17 @@ export default function Home() {
         <div className={styles.countryGrid}>{countries.map((country, i) => <Link href="/global" key={country}><span>{String(i + 1).padStart(2, '0')}</span>{country}<b>→</b></Link>)}</div>
       </section>
 
+      <section className={styles.creatorSection} aria-labelledby="creator-economy-title">
+        <div>
+          <p className={styles.kicker}>THE AFRICAN CREATOR ECONOMY</p>
+          <h2 id="creator-economy-title">Creators are part of the business of entertainment.</h2>
+          <p>KORA connects creators, artists, audiences, advertisers and partners through channels, music, video, live experiences and commercial opportunities.</p>
+          <p>Where creator rewards apply, they are funded only from eligible, cleared revenue after the relevant transaction has settled. Rewards are not guaranteed earnings and are never funded from pending payments.</p>
+          <Link href="/creators" className={styles.primary}>EXPLORE THE CREATOR ECONOMY →</Link>
+          <Link href="/advertise" className={styles.secondary}>ADVERTISE WITH KORA →</Link>
+        </div>
+      </section>
+
       <section className={styles.partnerSection}>
         <div className={styles.partnerCard}><p className={styles.kicker}>PARTNER WITH KORA</p><h2>Build the African entertainment economy with us.</h2><p>For broadcasters, brands, rights holders, institutions, distributors and strategic partners.</p><Link href="/partners">PARTNER WITH KORA →</Link></div>
         <div className={styles.partnerCard}><p className={styles.kicker}>SUBMIT YOUR FILM</p><h2>Your story deserves a route to an audience.</h2><p>Bring African film and original storytelling into the KORA ecosystem for consideration.</p><Link href="/partners">SUBMIT YOUR FILM →</Link></div>
