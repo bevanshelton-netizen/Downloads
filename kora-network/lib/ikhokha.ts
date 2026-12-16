@@ -70,6 +70,7 @@ export async function createIkhokhaPaymentLink(input: {
   successPath: string;
   failurePath: string;
   cancelPath: string;
+  kind?: 'purchase' | 'ticket';
 }) {
   if (!Number.isFinite(input.amount) || input.amount <= 0) {
     throw new Error('Invalid payment amount');
@@ -79,6 +80,7 @@ export async function createIkhokhaPaymentLink(input: {
   const endpoint = new URL(IKHOKHA_PAYMENT_ENDPOINT);
   const callback = new URL('/api/ikhokha/webhook', appUrl);
   callback.searchParams.set('order', input.orderId);
+  callback.searchParams.set('kind', input.kind ?? 'purchase');
 
   const success = new URL(input.successPath, appUrl);
   const failure = new URL(input.failurePath, appUrl);

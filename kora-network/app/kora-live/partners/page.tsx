@@ -1,0 +1,9 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase/server';
+export const metadata:Metadata={title:'KORA LIVE Artists & Promoters',description:'Discover verified artists, promoters, festivals and venues on KORA LIVE.'};
+export default async function PartnerDirectory(){
+ const supabase=await createClient();
+ const {data:partners}=await supabase.schema('public').from('live_partner_pages').select('id,slug,partner_type,display_name,country_code,bio').eq('status','published').order('display_name').limit(200);
+ return <main><section className="subHero"><div className="eyebrow">KORA LIVE • PARTNER DIRECTORY</div><h1>Meet the people bringing the world to the stage.</h1><p>Explore participating artists, promoters, festivals and venues. Every profile shown here has been approved for publication.</p><div className="actions"><Link className="primary" href="/kora-live/join">Create a partner page</Link><Link className="secondary" href="/kora-live">Discover KORA LIVE</Link></div></section><section className="dashMain"><div className="grid two">{(partners??[]).length?(partners??[]).map(p=><article className="panel" key={p.id}><div className="eyebrow">{p.partner_type} {p.country_code?'• '+p.country_code:''}</div><h2>{p.display_name}</h2><p>{p.bio??'More about this partner will be announced soon.'}</p><Link className="primary" href={'/kora-live/partners/'+p.slug}>View profile</Link></article>):<article className="panel"><h2>Founding partner profiles are opening.</h2><p>KORA is inviting artists, promoters, festivals and venues to join the founding partner programme. Create a page, list approved events and reach audiences through KORA's international marketing network.</p><Link className="primary" href="/kora-live/join">Apply to join KORA LIVE</Link></article>}</div></section></main>;
+}

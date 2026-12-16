@@ -88,8 +88,55 @@ if [[ "$version" == "23" ]]; then
   psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/024_partner_pilot.sql
   version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
 fi
-if [[ "$version" != "24" ]]; then
-  echo "KORA production database is not at schema version 24: ${version:-missing}." >&2
+
+if [[ "$version" == "24" ]]; then
+  echo "Applying incremental schema 25 KORA LIVE social growth migration."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/025_kora_live_social_growth.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+if [[ "$version" == "25" ]]; then
+  echo "Applying incremental schema 26 KORA LIVE marketplace commission migration."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/026_kora_live_marketplace_commission.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+if [[ "$version" == "26" ]]; then
+  echo "Applying incremental schema 27 KORA LIVE partner applications migration."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/027_kora_live_partner_applications.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" == "27" ]]; then
+  echo "Applying incremental schema 28 evidence-backed partner publication gate."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/028_kora_live_verified_partner_publication.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" == "28" ]]; then
+  echo "Applying incremental schema 29 immutable partner verification audit trail."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/029_kora_live_partner_verification_audit.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" == "29" ]]; then
+  echo "Applying incremental schema 30 iKhokha ticket checkout and settlement migration."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/030_ikhokha_ticket_checkout_and_settlement.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" == "30" ]]; then
+  echo "Applying incremental schema 31 evidence-backed net ticket settlement reconciliation."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/031_ticket_net_settlement_reconciliation.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" == "31" ]]; then
+  echo "Applying incremental schema 32 KORA ticket social attribution."
+  psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/032_kora_ticket_social_attribution.sql
+  version="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select schema_version from public.platform_release_state where singleton=true;")"
+fi
+
+if [[ "$version" != "32" ]]; then
+  echo "KORA production database is not at schema version 32: ${version:-missing}." >&2
   exit 1
 fi
 
@@ -106,4 +153,4 @@ if ! [[ "$channel_count" =~ ^[0-9]+$ ]] || (( channel_count < 1 )); then
 fi
 
 release_name="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "select release_name from public.platform_release_state where singleton=true;")"
-echo "KORA database verified: schema=24, release=${release_name:-unknown}, active_channels=$channel_count, public_launch=false."
+echo "KORA database verified: schema=32, release=${release_name:-unknown}, active_channels=$channel_count, public_launch=false."
