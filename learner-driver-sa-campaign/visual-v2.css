@@ -1,0 +1,29 @@
+/* Learner Driver SA campaign — conversion-focused visual polish using the existing approved campaign artwork. */
+:root{color-scheme:dark;--ld-ink:#061525;--ld-blue:#0b3562;--ld-green:#20d68a;--ld-gold:#ffd43b}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--ld-ink)}
+body{
+  position:relative;isolation:isolate;overflow-x:hidden;min-height:100vh;margin:0;padding:clamp(14px,3vw,30px);
+  background:
+    radial-gradient(ellipse at 16% 8%,rgba(24,139,95,.25),transparent 34%),
+    radial-gradient(ellipse at 88% 76%,rgba(16,106,171,.22),transparent 38%),
+    linear-gradient(145deg,#04101d,#082344 56%,#061525);
+  color:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif
+}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border:1px solid rgba(255,212,59,.16);border-radius:50%;width:min(72vw,860px);aspect-ratio:1;right:-24vw;top:-38vw;box-shadow:0 0 0 34px rgba(255,212,59,.025),0 0 0 78px rgba(255,255,255,.018)}
+body:after{width:min(50vw,600px);right:auto;left:-25vw;top:auto;bottom:-34vw;border-color:rgba(32,214,138,.18)}
+.wrap{position:relative;max-width:1060px;margin:0 auto;padding:clamp(6px,2vw,22px) 0 32px;text-align:center}
+.wrap:before{content:"LEARN TODAY  /  DRIVE TOMORROW";display:block;margin:4px 0 18px;color:#b6d5e4;font-size:.67rem;font-weight:950;letter-spacing:.22em}
+.poster{position:relative;display:block;overflow:hidden;border-radius:clamp(18px,3vw,30px);border:1px solid rgba(255,255,255,.18);background:#071b2e;box-shadow:0 30px 90px rgba(0,0,0,.42),0 0 0 7px rgba(255,255,255,.025);transform:translateZ(0)}
+.poster:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.12),transparent 28% 72%,rgba(32,214,138,.08));mix-blend-mode:screen}
+.poster img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.poster:hover img{transform:scale(1.012)}
+.actions{display:flex;gap:13px;justify-content:center;flex-wrap:wrap;margin:24px 0 16px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:54px;border:1px solid transparent;border-radius:999px;padding:15px 25px;font:950 15px/1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.015em;cursor:pointer;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.04)}
+.btn:focus-visible{outline:3px solid white;outline-offset:4px}
+.go{background:linear-gradient(115deg,#42f0a5,#12bd76);color:#042116;box-shadow:0 14px 34px rgba(32,214,138,.23)}
+.share{background:linear-gradient(115deg,#ffe58b,#ffd43b);color:#25200b;box-shadow:0 14px 34px rgba(255,212,59,.19)}
+.small{max-width:680px;margin:14px auto 0;color:#b6c9d7;font-size:13px;line-height:1.7}
+@media(max-width:560px){body{padding:12px}.wrap:before{font-size:.58rem;letter-spacing:.16em;margin:7px 0 14px}.poster{border-radius:18px}.actions{display:grid;grid-template-columns:1fr;margin-top:18px}.btn{width:100%;min-height:52px}.small{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
