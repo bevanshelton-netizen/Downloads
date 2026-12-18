@@ -60,7 +60,7 @@ Required continuity behaviour:
 - Recover after worker or encoder interruption.
 - Keep a separate as-run log of what actually aired.
 - Generate EPG from the published schedule and reconcile it against as-run records.
-- Keep playout running without a browser session or owner laptop.
+- Keep playout running without human operator intervention or an interactive admin session.
 
 No channel is labelled 24/7 until the acceptance tests in BROADCAST-ACCEPTANCE.md pass.
 
@@ -134,7 +134,7 @@ Primary authority: IZAKHONO-owned infrastructure fabric.
 
 External services are allowed as reversible delivery, CDN, encoding or hosting adapters where needed for availability, capacity or time-to-market. Preserve verified external routes until the owned route passes DNS, TLS, EDGE, health, backup/restore, rollback and independent public checks.
 
-The owner laptop is an admin client only. NODE01 is a logical software-runtime identity, not a physical laptop.
+NODE01 is a logical software-runtime identity. Its operational state is established by independent service-health and acceptance evidence.
 
 ## 9. Build sequence
 
