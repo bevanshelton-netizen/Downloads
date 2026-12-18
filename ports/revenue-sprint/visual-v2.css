@@ -1,0 +1,30 @@
+/* IZAKHONO REVENUE SPRINT — premium commercial presentation. Offer content, payment URLs and booking actions are intentionally untouched. */
+:root{--bg:#06111c;--bg2:#0a1725;--panel:rgba(13,28,43,.78);--line:rgba(255,255,255,.12);--teal:#13c5c9;--gold:#e3bd55;--green:#28d17c;--violet:#8d6bff}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:radial-gradient(ellipse at 10% -8%,rgba(19,197,201,.2),transparent 34%),radial-gradient(ellipse at 95% 12%,rgba(141,107,255,.14),transparent 30%),linear-gradient(180deg,#06111c,#071421 58%,#030910)}
+.noise{opacity:.025}
+.nav{background:rgba(4,12,20,.84);backdrop-filter:blur(22px);border-bottom-color:rgba(255,255,255,.1);box-shadow:0 12px 40px rgba(0,0,0,.14)}
+.logo{letter-spacing:-.065em}
+.live{box-shadow:inset 0 0 18px rgba(40,209,124,.06)}
+.hero{padding-top:clamp(64px,9vw,112px)}
+.heroGrid{gap:clamp(24px,5vw,66px)}
+h1{text-wrap:balance;text-shadow:0 16px 55px rgba(0,0,0,.22)}
+.visual{min-height:clamp(330px,42vw,480px)}
+.orb{background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.42),transparent 10%),radial-gradient(circle at center,rgba(19,197,201,.42),rgba(141,107,255,.2) 42%,rgba(227,189,85,.09) 63%,transparent 69%);filter:drop-shadow(0 0 86px rgba(19,197,201,.24))}
+.floatCard{border-color:rgba(255,255,255,.15);background:rgba(6,18,30,.76);box-shadow:0 22px 65px rgba(0,0,0,.24)}
+.trustInner{background:linear-gradient(130deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border-color:rgba(255,255,255,.13);backdrop-filter:blur(16px)}
+.trustItem{border-color:rgba(255,255,255,.1)}
+.section{padding-top:clamp(54px,7vw,88px)}
+.offer{border-color:rgba(255,255,255,.12);background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.02));box-shadow:0 24px 64px rgba(0,0,0,.18)}
+.offer:hover{transform:translateY(-6px);border-color:rgba(19,197,201,.42);box-shadow:0 32px 78px rgba(0,0,0,.28)}
+.offer.pay{background:radial-gradient(ellipse at 100% 0,rgba(40,209,124,.16),transparent 48%),linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.offer.pre{background:radial-gradient(ellipse at 100% 0,rgba(227,189,85,.15),transparent 48%),linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.offerGlow{opacity:.8}
+.offerCta,.btn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.offerCta:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.04);box-shadow:0 16px 36px rgba(19,197,201,.18)}
+.truthBox{border-color:rgba(227,189,85,.25);background:linear-gradient(120deg,rgba(227,189,85,.09),rgba(255,255,255,.025))}
+.fab{box-shadow:0 16px 42px rgba(19,197,201,.2)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+@media(max-width:800px){.hero{padding-top:50px}.heroGrid{grid-template-columns:1fr}.visual{min-height:320px}.trustInner{grid-template-columns:repeat(2,1fr)}.trustItem:nth-child(2){border-right:0}.trustItem:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:560px){.nav{height:auto;min-height:68px;gap:10px}.navRight{gap:6px}.live{font-size:.65rem;padding:6px 8px}.shareBtn{font-size:.72rem;padding:8px 10px}.hero{padding-inline:18px}.visual{min-height:280px}.floatCard{min-width:130px;padding:11px 12px}.floatCard b{font-size:1.1rem}.section{padding-inline:18px}.sectionHead{display:block}.offer{min-height:0}.trust{padding-inline:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
