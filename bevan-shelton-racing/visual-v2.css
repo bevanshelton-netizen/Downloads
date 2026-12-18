@@ -1,0 +1,43 @@
+/* BEVAN SHELTON RACING — cinematic Africa Unleashed interface. Game canvas, controls and progression logic are unchanged. */
+:root{--race-red:#e3272e;--race-gold:#e6bd67;--race-green:#1b9b60;--race-ink:#06090d;--race-line:rgba(255,255,255,.14)}
+html{scroll-behavior:smooth;background:var(--race-ink)}
+body{background:radial-gradient(ellipse at 15% 5%,rgba(27,155,96,.2),transparent 33%),radial-gradient(ellipse at 88% 18%,rgba(227,39,46,.18),transparent 32%),linear-gradient(145deg,#05080d,#141920 58%,#090b10);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.screen{isolation:isolate}
+.hero{min-height:100svh;display:flex;align-items:center;background:radial-gradient(ellipse at 15% 14%,rgba(20,116,69,.36),transparent 34%),radial-gradient(ellipse at 84% 22%,rgba(155,32,40,.32),transparent 32%),linear-gradient(118deg,#040a0e 0%,#101820 48%,#261316 100%)}
+.hero:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.52),transparent 78%),repeating-linear-gradient(115deg,transparent 0 70px,rgba(255,255,255,.018) 71px 72px)}
+.hero:after{content:"CAPE TOWN  /  CAIRO";right:4vw;bottom:8vh;color:rgba(230,189,103,.13);font-size:clamp(26px,7vw,104px);font-weight:1000;letter-spacing:-.07em;transform:rotate(-7deg);white-space:nowrap}
+.hero-content{width:min(100%,900px);padding:clamp(64px,10vh,120px) clamp(22px,7vw,100px);z-index:2}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;color:#e7c77f;letter-spacing:.28em;font-size:clamp(10px,1vw,13px)}
+.eyebrow:before{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--race-gold),transparent)}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(64px,12vw,158px);line-height:.76;letter-spacing:-.085em;margin:28px 0 30px;text-shadow:0 18px 65px rgba(0,0,0,.45)}
+.hero h1 span{color:transparent;background:linear-gradient(100deg,#ff5a5e 0%,#e3272e 42%,#a81621 100%);-webkit-background-clip:text;background-clip:text}
+.hero p{max-width:680px;font-size:clamp(17px,2vw,25px);line-height:1.55;color:#d7dce0}
+.row{gap:12px}
+.primary,.secondary{min-height:54px;padding:0 26px;border-radius:7px;letter-spacing:.09em;font-size:12px;font-weight:950;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.primary{background:linear-gradient(110deg,#f03a40,#b91926);box-shadow:0 12px 34px rgba(227,39,46,.25)}
+.primary:hover{transform:translateY(-2px);box-shadow:0 18px 42px rgba(227,39,46,.34);filter:brightness(1.08)}
+.secondary{border:1px solid rgba(230,189,103,.42);background:rgba(255,255,255,.055);backdrop-filter:blur(12px);color:#f5e8ca}
+.secondary:hover{transform:translateY(-2px);border-color:var(--race-gold);background:rgba(230,189,103,.1)}
+.micro{font-size:11px;letter-spacing:.06em;color:#aab6bd}
+.garage{background:radial-gradient(ellipse at 50% 0,rgba(27,155,96,.13),transparent 45%),linear-gradient(180deg,#111821,#06090d);padding:clamp(18px,4vw,42px)}
+.garage h2{font-family:Georgia,serif;letter-spacing:.06em;color:#f1d69b}
+.cars{gap:16px}
+.card{border-color:var(--race-line);border-radius:12px;background:linear-gradient(155deg,#171f29,#0b1017);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-4px);border-color:rgba(230,189,103,.48);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.card.selected{outline:2px solid var(--race-gold);outline-offset:2px;box-shadow:0 0 0 6px rgba(230,189,103,.08)}
+.swatch{height:108px;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 18px 34px rgba(255,255,255,.08)}
+.card strong{letter-spacing:.02em}
+.card small{color:#aebbc5}
+.game{background:#020407}
+.hud>div,.route{border-color:rgba(230,189,103,.22);background:rgba(3,8,13,.82);backdrop-filter:blur(14px);box-shadow:0 8px 25px rgba(0,0,0,.2)}
+.hud small{letter-spacing:.1em;color:#d4b978}
+.progress i{background:linear-gradient(90deg,#168e55,#e6bd67,#e3272e)}
+.controls button{border-radius:8px;border-color:rgba(255,255,255,.24);backdrop-filter:blur(12px);transition:transform .15s ease,filter .15s ease}
+.controls button:active{transform:scale(.96)}
+.controls .nitro{background:linear-gradient(110deg,#ef4148,#a91621);box-shadow:0 8px 24px rgba(227,39,46,.22)}
+.overlay{backdrop-filter:blur(8px)}
+.overlay>div{border-color:rgba(230,189,103,.32);background:radial-gradient(ellipse at 100% 0,rgba(227,39,46,.14),transparent 48%),linear-gradient(150deg,#1a222d,#0a1017);box-shadow:0 28px 80px rgba(0,0,0,.48)}
+.overlay h2{font-family:Georgia,serif;color:#f1d69b;letter-spacing:.06em}
+button:focus-visible{outline:3px solid var(--race-gold);outline-offset:4px}
+@media(max-width:760px){.hero{min-height:92svh}.hero-content{padding:8vh 22px}.hero h1{font-size:clamp(58px,15vw,88px)}.hero:after{right:4vw;bottom:4vh;font-size:8vw}.garage .row h2{font-size:15px}.cars{gap:10px}.card{padding:10px}.swatch{height:80px}.controls{bottom:calc(14px + env(safe-area-inset-bottom))}.controls button{min-width:66px;min-height:48px}.route{bottom:76px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
