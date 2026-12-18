@@ -22,7 +22,7 @@
   },
   "infrastructurePolicy": {
     "primaryAuthority": "IZAKHONO_INFRASTRUCTURE",
-    "laptopRuntimeDependency": false,
+    "interactiveAdminSessionRequired": false,
     "node01IdentityType": "software-runtime",
     "externalFallbacksReplaceable": true,
     "publicLaunchRequiresIndependentVerification": true,
