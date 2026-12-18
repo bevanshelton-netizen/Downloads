@@ -6,7 +6,7 @@ A configured schedule, a READY web deployment, an active stream URL or an EPG li
 
 ## Required tests
 
-1. **Unattended operation:** Run for at least 72 continuous hours without an admin browser session or owner laptop.
+1. **Unattended operation:** Run for at least 72 continuous hours without human operator intervention or an interactive admin session.
 2. **VOD continuity:** Complete at least 20 consecutive VOD transitions with no unplanned dead air.
 3. **Live insertion:** Switch from scheduled VOD to an authorised live source and return to schedule.
 4. **Source loss:** Interrupt the live source deliberately; confirm approved fallback output and recovery.
@@ -50,7 +50,7 @@ Never convert a schedule or deployment status into a broadcast availability clai
 ## Release gates and evidence standard
 
 ### Gate A — owned runtime and service readiness
-Identify the actual IZAKHONO-owned production host by stable asset ID, owner, region, OS and service manager. Verify NODE01's runtime binding, CPU/RAM/disk/network capacity, clock sync, restart policy and service isolation. Independently verify OBJECT NODE, QUEUE NODE, DATA NODE and EDGE NODE health, authentication, backup and restore. The owner laptop is administration only. A NODE01 architecture invariant is not proof that a runtime is online. If owned capacity is inadequate, document a reversible external option for explicit approval; do not deploy or incur hosting cost silently.
+Identify the actual IZAKHONO-owned production host by stable asset ID, owner, region, OS and service manager. Verify NODE01's runtime binding, CPU/RAM/disk/network capacity, clock sync, restart policy and service isolation. Independently verify OBJECT NODE, QUEUE NODE, DATA NODE and EDGE NODE health, authentication, backup and restore. A NODE01 architecture invariant is not proof that a runtime is online. If owned capacity is inadequate, document a reversible external option for explicit approval; do not deploy or incur hosting cost silently.
 
 ### Gate B — dedicated database and tenant isolation
 Provision a dedicated IZA-TV PostgreSQL database and a non-owner role without BYPASSRLS. Apply the migration and record its checksum. Derive tenant identity only from authenticated server-side context and set transaction-local scope. Execute live positive and negative RLS tests for every tenant-owned table, including pooled-connection reuse, cross-tenant read/write/delete and foreign-key reference attempts. Verify backup, point-in-time recovery and restore. Mock tests do not satisfy this gate.
