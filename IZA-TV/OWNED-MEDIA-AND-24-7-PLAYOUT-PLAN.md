@@ -48,7 +48,7 @@ EPG + health + as-run event pipeline
 IZAKHONO QUEUE NODE — durable work, retries, recovery, recurring jobs
 ```
 
-The player is a consumer only. No browser tab, admin session or owner laptop may be required to keep a channel broadcasting.
+The player is a consumer only. No browser tab or interactive admin session may be required to keep a channel broadcasting.
 
 ## 4. IZA-TV tenant and data boundary
 
