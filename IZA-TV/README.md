@@ -35,7 +35,7 @@ These platforms may provide separately governed services, distribution relations
 
 Use the existing IZAKHONO infrastructure and reusable platform services first. Do not duplicate scheduling, media ingestion, OTT playback, identity, entitlements, payments, analytics or security when an existing component is suitable.
 
-The owner laptop is administration only. It is not a production runtime. NODE01 is a software-defined infrastructure role, not a laptop or a physical host.
+NODE01 is IZAKHONO's software-defined infrastructure role. Its operational capability is established through service health, isolation, resilience and production acceptance evidence.
 
 External hosting and media delivery may remain as reversible adapters or resilience paths. Do not promote any route as live until it passes the portfolio's independent verification gates.
 
