@@ -1,0 +1,32 @@
+/* MATRIC REWRITE PREP ACADEMY — student-first editorial visual layer. Existing lesson, quiz, route and pricing logic remains untouched. */
+:root{--n:#101337;--b:#2756ff;--p:#ff2b86;--u:#7c3aed;--y:#ffd52a;--g:#19b866;--l:#e5e8f3}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:radial-gradient(ellipse at 6% 8%,rgba(255,43,134,.09),transparent 30%),radial-gradient(ellipse at 94% 12%,rgba(39,86,255,.11),transparent 32%),linear-gradient(180deg,#fff 0%,#f8f8ff 54%,#fffafc 100%)}
+.top{background:rgba(255,255,255,.88);backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(16,19,55,.055)}
+.brand{letter-spacing:-.055em}
+.navlinks button{transition:background .18s ease,transform .18s ease}
+.navlinks button:hover{transform:translateY(-1px)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 80% 15%,rgba(255,43,134,.12),transparent 27%),radial-gradient(ellipse at 15% 85%,rgba(39,86,255,.1),transparent 34%),linear-gradient(125deg,#fff9fc,#f5f6ff 54%,#f2fbff)}
+.hero:after{content:"";position:absolute;z-index:-1;right:-13vw;top:-30vw;width:min(70vw,900px);aspect-ratio:1;border:1px solid rgba(39,86,255,.12);border-radius:50%;box-shadow:0 0 0 36px rgba(255,43,134,.025),0 0 0 82px rgba(39,86,255,.025);pointer-events:none}
+.k{box-shadow:0 8px 22px rgba(39,86,255,.1);border:1px solid rgba(39,86,255,.1)}
+.mega{text-wrap:balance;text-shadow:0 8px 28px rgba(16,19,55,.06)}
+.strap{box-shadow:0 14px 34px rgba(16,19,55,.14);background:linear-gradient(110deg,#101337,#24275c)}
+.offer{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:radial-gradient(ellipse at 90% 0,rgba(255,43,134,.28),transparent 42%),linear-gradient(145deg,#171a46,#101337 65%,#25204d);box-shadow:0 28px 72px rgba(16,19,55,.2)}
+.offer:after{content:"";position:absolute;right:-70px;bottom:-110px;width:230px;height:230px;border:1px solid rgba(255,213,42,.25);border-radius:50%;box-shadow:0 0 0 24px rgba(255,213,42,.035),0 0 0 52px rgba(255,255,255,.025);pointer-events:none}
+.btn{box-shadow:0 9px 24px rgba(39,86,255,.16);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 15px 30px rgba(39,86,255,.2);filter:brightness(1.03)}
+.btn.ghost{box-shadow:none}
+.sec{scroll-margin-top:86px}
+.card,.subject,.plan,.panel,.stat{border-color:rgba(39,54,120,.1);box-shadow:0 10px 30px rgba(16,19,55,.055);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.card:hover,.subject:hover,.plan:hover,.panel:hover{box-shadow:0 18px 42px rgba(16,19,55,.1);border-color:rgba(124,58,237,.26)}
+.subject.sel{box-shadow:0 12px 28px rgba(255,43,134,.1)}
+.plan.hot{box-shadow:0 18px 40px rgba(255,43,134,.11)}
+.demoShell{box-shadow:0 24px 65px rgba(16,19,55,.1);border-color:rgba(39,54,120,.12)}
+.side{background:radial-gradient(ellipse at 20% 0,rgba(124,58,237,.26),transparent 45%),linear-gradient(180deg,#171a46,#101337)}
+.main{background:linear-gradient(145deg,#fbfcff,#f5f6ff)}
+.chat{border:1px solid rgba(124,58,237,.1)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #7c3aed;outline-offset:3px}
+.foot{background:radial-gradient(ellipse at 80% 0,rgba(255,43,134,.16),transparent 40%),#101337}
+@media(max-width:920px){.hero{padding-top:44px;padding-bottom:44px}.offer{max-width:620px}.demoShell{border-radius:20px}}
+@media(max-width:580px){.w{width:min(100% - 24px,1180px)}.mega{font-size:clamp(56px,17vw,82px);line-height:.8}.hero{padding:40px 0}.strap{font-size:18px;padding:12px 14px}.lead{font-size:16px}.offer{padding:22px;border-radius:22px}.sec{padding:44px 0}.main{padding:14px}.side{padding:10px}.foot{padding:32px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
