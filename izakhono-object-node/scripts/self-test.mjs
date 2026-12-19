@@ -5,7 +5,8 @@ import { resolve } from "node:path";
 
 const root=resolve("./.self-test");
 const port=19400;
-const key=randomBytes(24).toString("hex");\nconst bucketKey=randomBytes(24).toString("hex");
+const key=randomBytes(24).toString("hex");
+const bucketKey=randomBytes(24).toString("hex");
 rmSync(root,{recursive:true,force:true});
 mkdirSync(root,{recursive:true});
 
@@ -14,7 +15,8 @@ const child=spawn(process.execPath,["server.mjs"],{
     ...process.env,
     HOST:"127.0.0.1",
     PORT:String(port),
-    IZAKHONO_OBJECT_KEY:key,\n    IZAKHONO_OBJECT_BUCKET_KEYS:JSON.stringify({creative:bucketKey}),
+    IZAKHONO_OBJECT_KEY:key,
+    IZAKHONO_OBJECT_BUCKET_KEYS:JSON.stringify({creative:bucketKey}),
     IZAKHONO_OBJECT_ROOT:resolve(root,"objects"),
     IZAKHONO_OBJECT_DB:resolve(root,"object.sqlite"),
     IZAKHONO_OBJECT_TMP:resolve(root,"tmp"),
@@ -24,7 +26,8 @@ const child=spawn(process.execPath,["server.mjs"],{
 });
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const adminHeaders={"x-izakhono-key":key};\nconst scopedHeaders={"x-izakhono-key":bucketKey};
+const adminHeaders={"x-izakhono-key":key};
+const scopedHeaders={"x-izakhono-key":bucketKey};
 
 async function waitHealth(){
   for(let i=0;i<30;i++){
@@ -64,7 +67,9 @@ try{
   const second=await r.json();
   if(first.sha256!==second.sha256) throw new Error("Content addressing failed");
 
-  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers:adminHeaders});\n  if(r.status!==401) throw new Error("Global service key must not bypass a configured bucket-scoped key");\n  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers:scopedHeaders});
+  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers:adminHeaders});
+  if(r.status!==401) throw new Error("Global service key must not bypass a configured bucket-scoped key");
+  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers:scopedHeaders});
   if(!r.ok || await r.text()!==data) throw new Error("Object get failed");
 
   r=await fetch(`http://127.0.0.1:${port}/v1/buckets/creative/objects?prefix=demo`,{headers:scopedHeaders});
