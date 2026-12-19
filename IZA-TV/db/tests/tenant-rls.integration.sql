@@ -94,6 +94,21 @@ BEGIN
   END IF;
 END $rls$;
 
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM iza_tv.media_assets
+     WHERE tenant_id = '11111111-1111-4111-8111-111111111111'::uuid
+       AND id = 'a1000000-0000-4000-8000-000000000001'::uuid
+       AND security_scan_status = 'pending'
+       AND security_scan_evidence = '{}'::jsonb
+       AND qc_evidence = '{}'::jsonb
+       AND editorial_evidence = '{}'::jsonb
+  ) THEN
+    RAISE EXCEPTION 'new media release evidence must default to pending/empty';
+  END IF;
+END $;
+
 SET ROLE iza_tv_app;
 
 -- No tenant context must expose no tenant-owned records.
