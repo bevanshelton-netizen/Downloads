@@ -49,6 +49,13 @@ try{
     body:JSON.stringify({name:"creative",quotaBytes:1024})
   });
   if(!r.ok) throw new Error("Bucket create failed");
+  r=await fetch(`http://127.0.0.1:${port}/v1/buckets`,{headers:scopedHeaders});
+  if(r.status!==401) throw new Error("Bucket-scoped key must not access global bucket administration");
+  r=await fetch(`http://127.0.0.1:${port}/v1/buckets`,{
+    method:"POST",headers:{...adminHeaders,"content-type":"application/json"},
+    body:JSON.stringify({name:"other",quotaBytes:1024})
+  });
+  if(!r.ok) throw new Error("Second bucket create failed");
 
   const data="hello-owned-storage";
   r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{
@@ -69,6 +76,8 @@ try{
 
   r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers:adminHeaders});
   if(r.status!==401) throw new Error("Global service key must not bypass a configured bucket-scoped key");
+  r=await fetch(`http://127.0.0.1:${port}/v1/object/other/demo.txt`,{headers:scopedHeaders});
+  if(r.status!==401) throw new Error("Bucket-scoped key must not access another bucket");
   r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers:scopedHeaders});
   if(!r.ok || await r.text()!==data) throw new Error("Object get failed");
 
