@@ -26,8 +26,8 @@ async function waitHealth(){
   }
   throw new Error("Queue node did not become healthy");
 }
-async function post(path,body){
-  const r=await fetch(`http://127.0.0.1:${port}${path}`,{method:"POST",headers,body:JSON.stringify(body)});
+async function post(path,body,authHeaders=scopedHeaders){
+  const r=await fetch(`http://127.0.0.1:${port}${path}`,{method:"POST",headers:authHeaders,body:JSON.stringify(body)});
   if(!r.ok) throw new Error(path+" failed: "+await r.text());
   return r.json();
 }
