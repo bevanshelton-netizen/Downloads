@@ -53,7 +53,8 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
   -f IZA-TV/db/migrations/002_iza_tv_commercial_ledger.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \\
-  -f IZA-TV/db/migrations/003_iza_tv_catalogue_index.sql\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 \\
+  -f IZA-TV/db/migrations/003_iza_tv_catalogue_index.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \\
   -f IZA-TV/db/migrations/004_iza_tv_media_release_evidence.sql
 ```
 
