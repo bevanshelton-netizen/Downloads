@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { assertMediaReleaseEvidence } from "./media-release.mjs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TOKEN = /^[A-Za-z][A-Za-z0-9_-]{1,31}$/;
@@ -25,7 +26,9 @@ export function createIzaTvCataloguePublisher({ store, tenantId } = {}) {
 
       return store.withTenant(tenantId, async client => {
         const found = await client.query(
-          `SELECT ci.id, ci.media_asset_id, ci.publication_status, a.processing_state, a.qc_status, a.editorial_status
+          `SELECT ci.id, ci.media_asset_id, ci.publication_status, a.source_sha256,
+                  a.processing_state, a.security_scan_status, a.security_scan_evidence,
+                  a.qc_status, a.qc_evidence, a.editorial_status, a.editorial_evidence
              FROM iza_tv.catalogue_items ci
              JOIN iza_tv.media_assets a
                ON a.tenant_id = ci.tenant_id AND a.id = ci.media_asset_id
@@ -35,10 +38,19 @@ export function createIzaTvCataloguePublisher({ store, tenantId } = {}) {
         );
         const item = found.rows?.[0];
         if (!item) throw new Error("CATALOGUE_ITEM_NOT_FOUND");
-        if (item.processing_state !== "processed-private" || item.qc_status !== "passed" ||
-            item.editorial_status !== "approved") {
+        if (item.processing_state !== "processed-private") {
           throw new Error("CATALOGUE_ASSET_NOT_APPROVED_FOR_PUBLICATION");
         }
+        assertMediaReleaseEvidence({
+          sourceSha256: item.source_sha256,
+          securityScanStatus: item.security_scan_status,
+          securityScanEvidence: item.security_scan_evidence,
+          qcStatus: item.qc_status,
+          qcEvidence: item.qc_evidence,
+          editorialStatus: item.editorial_status,
+          editorialEvidence: item.editorial_evidence,
+          now: instant
+        });
 
         const rights = await client.query(
           `SELECT id FROM iza_tv.rights_grants
