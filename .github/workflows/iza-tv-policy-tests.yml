@@ -48,6 +48,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d iza_tv_test -v ON_ERROR_STOP=1 -f IZA-TV/db/migrations/003_iza_tv_catalogue_index.sql
+      - name: Apply IZA-TV media release evidence migration to disposable CI database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d iza_tv_test -v ON_ERROR_STOP=1 -f IZA-TV/db/migrations/004_iza_tv_media_release_evidence.sql
       - name: Verify RLS with restricted non-owner role
         env:
           PGPASSWORD: postgres
