@@ -94,7 +94,7 @@ BEGIN
   END IF;
 END $rls$;
 
-DO $
+DO $release$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM iza_tv.media_assets
@@ -107,7 +107,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'new media release evidence must default to pending/empty';
   END IF;
-END $;
+END $release$;
 
 SET ROLE iza_tv_app;
 
