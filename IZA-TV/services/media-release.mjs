@@ -1,5 +1,5 @@
 const SHA256 = /^[a-f0-9]{64}$/;
-const ISO_UTC = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 function validEvidenceTime(value, now) {
   if (typeof value !== "string" || !ISO_UTC.test(value)) return false;
