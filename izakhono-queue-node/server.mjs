@@ -7,6 +7,19 @@ import { DatabaseSync } from "node:sqlite";
 const HOST=process.env.HOST || "127.0.0.1";
 const PORT=Number(process.env.PORT || 8810);
 const SERVICE_KEY=process.env.IZAKHONO_QUEUE_KEY || "";
+let QUEUE_KEYS={};
+try {
+  const parsed=JSON.parse(process.env.IZAKHONO_QUEUE_KEYS || "{}");
+  if(!parsed || typeof parsed!=="object" || Array.isArray(parsed)) throw new Error("expected object");
+  for(const [queue,key] of Object.entries(parsed)){
+    if(!/^[a-z0-9][a-z0-9-]{1,62}$/.test(queue) || typeof key!=="string" || key.length<32){
+      throw new Error("invalid queue-scoped key entry");
+    }
+  }
+  QUEUE_KEYS=Object.freeze(parsed);
+}catch{
+  throw new Error("IZAKHONO_QUEUE_KEYS must be a JSON object of queue names to keys (minimum 32 characters)");
+}
 const DB_PATH=resolve(process.env.IZAKHONO_QUEUE_DB || "./data/queue.sqlite");
 const MAX_PAYLOAD=Number(process.env.IZAKHONO_QUEUE_MAX_PAYLOAD_BYTES || 256*1024);
 const DEFAULT_LEASE=Number(process.env.IZAKHONO_QUEUE_DEFAULT_LEASE_SECONDS || 60);
@@ -73,8 +86,15 @@ function secureEqual(a,b){
   if(aa.length!==bb.length) return false;
   return timingSafeEqual(aa,bb);
 }
-function authenticated(req){ return Boolean(SERVICE_KEY)&&secureEqual(req.headers["x-izakhono-key"],SERVICE_KEY); }
+function authenticated(req,queue=null){
+  const scopedKey=queue?QUEUE_KEYS[queue]:null;
+  const expected=scopedKey || SERVICE_KEY;
+  return Boolean(expected) && secureEqual(req.headers["x-izakhono-key"],expected);
+}
 function validQueue(v){ return typeof v==="string" && /^[a-z0-9][a-z0-9-]{1,62}$/.test(v); }
+function queueForJob(id){
+  return db.prepare("SELECT queue FROM jobs WHERE id=?").get(id)?.queue || null;
+}
 
 async function readJson(req){
   let total=0; const chunks=[];
@@ -243,40 +263,53 @@ const server=createServer(async(req,res)=>{
       });
     }
 
-    if(!authenticated(req)) return json(res,401,{error:"Unauthorized"});
-
     const enqueueMatch=url.pathname.match(/^\/v1\/queues\/([^/]+)\/jobs$/);
     if(req.method==="POST" && enqueueMatch){
+      const queue=decodeURIComponent(enqueueMatch[1]);
+      if(!validQueue(queue)) return json(res,400,{error:"Invalid queue"});
+      if(!authenticated(req,queue)) return json(res,401,{error:"Unauthorized"});
       const body=await readJson(req);
-      const result=enqueue(decodeURIComponent(enqueueMatch[1]),body||{});
+      const result=enqueue(queue,body||{});
       return json(res,result.created?201:200,result);
     }
 
     const leaseMatch=url.pathname.match(/^\/v1\/queues\/([^/]+)\/lease$/);
     if(req.method==="POST" && leaseMatch){
+      const queue=decodeURIComponent(leaseMatch[1]);
+      if(!validQueue(queue)) return json(res,400,{error:"Invalid queue"});
+      if(!authenticated(req,queue)) return json(res,401,{error:"Unauthorized"});
       const body=await readJson(req);
-      const job=lease(decodeURIComponent(leaseMatch[1]),body?.worker,body?.leaseSeconds);
+      const job=lease(queue,body?.worker,body?.leaseSeconds);
       return json(res,200,{job});
     }
 
     const ackMatch=url.pathname.match(/^\/v1\/jobs\/([^/]+)\/ack$/);
     if(req.method==="POST" && ackMatch){
+      const id=ackMatch[1];
+      const queue=queueForJob(id);
+      if(queue ? !authenticated(req,queue) : !authenticated(req)) return json(res,401,{error:"Unauthorized"});
       const body=await readJson(req);
-      return json(res,200,{job:ack(ackMatch[1],body?.worker)});
+      return json(res,200,{job:ack(id,body?.worker)});
     }
 
     const failMatch=url.pathname.match(/^\/v1\/jobs\/([^/]+)\/fail$/);
     if(req.method==="POST" && failMatch){
+      const id=failMatch[1];
+      const queue=queueForJob(id);
+      if(queue ? !authenticated(req,queue) : !authenticated(req)) return json(res,401,{error:"Unauthorized"});
       const body=await readJson(req);
-      return json(res,200,{job:fail(failMatch[1],body?.worker,body?.error,body?.retryDelaySeconds)});
+      return json(res,200,{job:fail(id,body?.worker,body?.error,body?.retryDelaySeconds)});
     }
 
     const cancelMatch=url.pathname.match(/^\/v1\/jobs\/([^/]+)\/cancel$/);
     if(req.method==="POST" && cancelMatch){
+      const id=cancelMatch[1];
+      const queue=queueForJob(id);
+      if(queue ? !authenticated(req,queue) : !authenticated(req)) return json(res,401,{error:"Unauthorized"});
       const result=db.prepare(`
         UPDATE jobs SET state='cancelled',lease_until=NULL,updated_at=datetime('now')
         WHERE id=? AND state IN ('queued','leased')
-      `).run(cancelMatch[1]);
+      `).run(id);
       return json(res,Number(result.changes||0)?200:409,{cancelled:Number(result.changes||0)>0});
     }
 
@@ -284,6 +317,7 @@ const server=createServer(async(req,res)=>{
     if(req.method==="GET" && statsMatch){
       const queue=decodeURIComponent(statsMatch[1]);
       if(!validQueue(queue)) return json(res,400,{error:"Invalid queue"});
+      if(!authenticated(req,queue)) return json(res,401,{error:"Unauthorized"});
       const states=db.prepare("SELECT state,count(*) AS count FROM jobs WHERE queue=? GROUP BY state").all(queue);
       return json(res,200,{queue,states});
     }
@@ -292,10 +326,12 @@ const server=createServer(async(req,res)=>{
     if(req.method==="GET" && deadMatch){
       const queue=decodeURIComponent(deadMatch[1]);
       if(!validQueue(queue)) return json(res,400,{error:"Invalid queue"});
+      if(!authenticated(req,queue)) return json(res,401,{error:"Unauthorized"});
       return json(res,200,{queue,jobs:db.prepare("SELECT * FROM jobs WHERE queue=? AND state='dead' ORDER BY updated_at DESC LIMIT 200").all(queue)});
     }
 
     if(req.method==="GET" && url.pathname==="/v1/ledger"){
+      if(!authenticated(req)) return json(res,401,{error:"Unauthorized"});
       return json(res,200,{entries:db.prepare("SELECT * FROM activity_ledger ORDER BY id DESC LIMIT 500").all()});
     }
 

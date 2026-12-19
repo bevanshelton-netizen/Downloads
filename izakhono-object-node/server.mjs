@@ -9,6 +9,19 @@ import { DatabaseSync } from "node:sqlite";
 const HOST=process.env.HOST || "127.0.0.1";
 const PORT=Number(process.env.PORT || 8800);
 const SERVICE_KEY=process.env.IZAKHONO_OBJECT_KEY || "";
+let BUCKET_KEYS={};
+try {
+  const parsed=JSON.parse(process.env.IZAKHONO_OBJECT_BUCKET_KEYS || "{}");
+  if(!parsed || typeof parsed!=="object" || Array.isArray(parsed)) throw new Error("expected object");
+  for(const [bucket,key] of Object.entries(parsed)){
+    if(!/^[a-z0-9][a-z0-9-]{1,62}$/.test(bucket) || typeof key!=="string" || key.length<32){
+      throw new Error("invalid bucket-scoped key entry");
+    }
+  }
+  BUCKET_KEYS=Object.freeze(parsed);
+}catch{
+  throw new Error("IZAKHONO_OBJECT_BUCKET_KEYS must be a JSON object of bucket names to keys (minimum 32 characters)");
+}
 const ROOT=resolve(process.env.IZAKHONO_OBJECT_ROOT || "./objects");
 const DB_PATH=resolve(process.env.IZAKHONO_OBJECT_DB || "./data/object-node.sqlite");
 const TMP_ROOT=resolve(process.env.IZAKHONO_OBJECT_TMP || "./tmp");
@@ -87,8 +100,10 @@ function secureEqual(a,b){
   return timingSafeEqual(aa,bb);
 }
 
-function authenticated(req){
-  return Boolean(SERVICE_KEY) && secureEqual(req.headers["x-izakhono-key"],SERVICE_KEY);
+function authenticated(req,bucket=null){
+  const scopedKey=bucket?BUCKET_KEYS[bucket]:null;
+  const expected=scopedKey || SERVICE_KEY;
+  return Boolean(expected) && secureEqual(req.headers["x-izakhono-key"],expected);
 }
 
 function validBucket(name){
@@ -265,9 +280,8 @@ const server=createServer(async(req,res)=>{
       });
     }
 
-    if(!authenticated(req)) return json(res,401,{error:"Unauthorized"});
-
     if(req.method==="POST" && url.pathname==="/v1/buckets"){
+      if(!authenticated(req)) return json(res,401,{error:"Unauthorized"});
       const body=await readJson(req);
       if(!validBucket(body?.name)) return json(res,400,{error:"Invalid bucket name"});
       const quota=Math.max(1,Math.min(Number(body?.quotaBytes||DEFAULT_BUCKET_QUOTA),10*1024*1024*1024*1024));
@@ -277,6 +291,7 @@ const server=createServer(async(req,res)=>{
     }
 
     if(req.method==="GET" && url.pathname==="/v1/buckets"){
+      if(!authenticated(req)) return json(res,401,{error:"Unauthorized"});
       const buckets=db.prepare(`
         SELECT b.name,b.quota_bytes,
           coalesce((SELECT sum(o.size_bytes) FROM objects o WHERE o.bucket=b.name),0) AS used_bytes,
@@ -290,6 +305,7 @@ const server=createServer(async(req,res)=>{
     if(req.method==="GET" && list){
       const bucket=decodeURIComponent(list[1]);
       if(!validBucket(bucket)) return json(res,400,{error:"Invalid bucket"});
+      if(!authenticated(req,bucket)) return json(res,401,{error:"Unauthorized"});
       const prefix=url.searchParams.get("prefix")||"";
       const limit=Math.min(500,Math.max(1,Number(url.searchParams.get("limit")||100)));
       const rows=db.prepare(`
@@ -304,6 +320,7 @@ const server=createServer(async(req,res)=>{
       const bucket=decodeURIComponent(match[1]);
       const key=decodeURIComponent(match[2]);
       if(!validBucket(bucket) || !validKey(key)) return json(res,400,{error:"Invalid bucket or object key"});
+      if(!authenticated(req,bucket)) return json(res,401,{error:"Unauthorized"});
       if(req.method==="PUT") return putObject(req,res,bucket,key);
       if(req.method==="GET") return getObject(req,res,bucket,key,false);
       if(req.method==="HEAD") return getObject(req,res,bucket,key,true);
@@ -311,6 +328,7 @@ const server=createServer(async(req,res)=>{
     }
 
     if(req.method==="GET" && url.pathname==="/v1/ledger"){
+      if(!authenticated(req)) return json(res,401,{error:"Unauthorized"});
       return json(res,200,{entries:db.prepare("SELECT * FROM activity_ledger ORDER BY id DESC LIMIT 500").all()});
     }
 

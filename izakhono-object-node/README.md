@@ -13,6 +13,7 @@ Owned object/file storage for IZAKHONO platforms.
 - ETag support;
 - per-object content types;
 - service-key authentication;
+- optional per-bucket service keys, isolated from the global bucket-administration key;
 - local garbage collection;
 - systemd deployment;
 - zero runtime npm dependencies.
@@ -32,6 +33,18 @@ Owned object/file storage for IZAKHONO platforms.
 Applications → private OBJECT NODE API → metadata SQLite + owned disk/NAS
 
 The service binds to loopback by default. Public downloads should later be mediated by an authenticated application endpoint or a dedicated signed-download layer at EDGE NODE.
+
+## Bucket-scoped service credentials
+
+Set `IZAKHONO_OBJECT_BUCKET_KEYS` to a JSON object mapping bucket names to dedicated service keys (each at least 32 characters), for example:
+
+```json
+{"iza-tv-media":"a-dedicated-random-secret-of-at-least-32-characters"}
+```
+
+When a bucket has a scoped key configured, PUT/GET/HEAD/DELETE and prefix-list operations for that bucket accept only that bucket's key; the global `IZAKHONO_OBJECT_KEY` no longer bypasses the bucket boundary. The global key remains required for bucket creation/listing and the administrative activity ledger. Buckets without a scoped key retain the legacy global-key behavior.
+
+Keep each bucket key in the owning service's secret manager. Do not put secrets in Git, deployment manifests, logs or browser applications. This is a service credential boundary; tenant-specific object paths and application authorization are still required.
 
 ## Storage cost
 

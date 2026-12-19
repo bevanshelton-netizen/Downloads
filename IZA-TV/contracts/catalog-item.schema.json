@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://izakhono.example/schemas/iza-tv/catalog-item.v1.json",
+  "title": "IZA-TV Rights-Cleared Catalogue Item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "tenant_id", "brand_id", "content_type", "title", "publication_status", "rights", "assets"],
+  "properties": {
+    "id": {"type":"string","minLength":1},
+    "tenant_id": {"type":"string","minLength":1},
+    "brand_id": {"const":"iza-tv"},
+    "content_type": {"enum":["film","series","episode","documentary","music_video","performance","live_event","channel"]},
+    "title": {"type":"string","minLength":1,"maxLength":240},
+    "slug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "synopsis": {"type":"string","maxLength":5000},
+    "release_year": {"type":"integer","minimum":1888,"maximum":2100},
+    "duration_seconds": {"type":"integer","minimum":1},
+    "genres": {"type":"array","items":{"type":"string"},"uniqueItems":true},
+    "countries_of_origin": {"type":"array","items":{"type":"string","minLength":2,"maxLength":3},"uniqueItems":true},
+    "languages": {"type":"array","items":{"type":"string"},"uniqueItems":true},
+    "subtitle_languages": {"type":"array","items":{"type":"string"},"uniqueItems":true},
+    "age_classification": {"type":"string"},
+    "publication_status": {"enum":["draft","review","approved","published","suspended","expired","withdrawn"]},
+    "rights": {
+      "type":"object","additionalProperties":false,
+      "required":["status","territories","delivery_modes","valid_from","valid_until","evidence_ref"],
+      "properties":{
+        "status":{"enum":["pending","cleared","restricted","expired","disputed"]},
+        "territories":{"type":"array","minItems":1,"items":{"type":"string"}},
+        "delivery_modes":{"type":"array","minItems":1,"items":{"enum":["vod","linear","catch_up","download","ppv","promo"]}},
+        "valid_from":{"type":"string","format":"date-time"},
+        "valid_until":{"type":"string","format":"date-time"},
+        "evidence_ref":{"type":"string","minLength":1},
+        "music_clearance_ref":{"type":"string"},
+        "performer_clearance_ref":{"type":"string"}
+      }
+    },
+    "assets": {
+      "type":"array","minItems":1,
+      "items":{
+        "type":"object","additionalProperties":false,
+        "required":["asset_id","role","uri","mime_type","rights_evidence_ref","alt_text"],
+        "properties":{
+          "asset_id":{"type":"string","minLength":1},
+          "role":{"enum":["poster","hero","still","trailer","video_master","subtitle","audio_track"]},
+          "uri":{"type":"string","format":"uri"},
+          "mime_type":{"type":"string"},
+          "rights_evidence_ref":{"type":"string","minLength":1},
+          "alt_text":{"type":"string","maxLength":500},
+          "expires_at":{"type":"string","format":"date-time"}
+        }
+      }
+    },
+    "playback": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "provider_asset_id":{"type":"string"},
+        "manifest_ref":{"type":"string"},
+        "protocols":{"type":"array","items":{"enum":["hls","dash"]}},
+        "drm_systems":{"type":"array","items":{"enum":["widevine","fairplay","playready"]}}
+      }
+    },
+    "commercial": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "access_model":{"enum":["free","ad_supported","subscription","rental","purchase","event_access"]},
+        "price_minor":{"type":"integer","minimum":0},
+        "currency":{"type":"string","pattern":"^[A-Z]{3}$"}
+      }
+    },
+    "created_at":{"type":"string","format":"date-time"},
+    "updated_at":{"type":"string","format":"date-time"}
+  }
+}
