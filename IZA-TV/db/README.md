@@ -8,7 +8,8 @@ This migration and policy module are an IZA-TV-only implementation package. They
 
 - `db/migrations/001_iza_tv_tenant_data_plane.sql` — core PostgreSQL tables, composite tenant keys, tenant registry and row-level security.
 - `db/migrations/002_iza_tv_commercial_ledger.sql` — tenant-isolated iKhokha payment orders, verified provider events and term-based entitlements.
-- `db/migrations/003_iza_tv_catalogue_index.sql` — indexes for rights-cleared public catalogue filtering and keyset pagination.\n- `db/migrations/004_iza_tv_media_release_evidence.sql` — explicit malware-scan, technical-QC and editorial evidence fields; defaults keep existing assets pending and non-publishable.
+- `db/migrations/003_iza_tv_catalogue_index.sql` — indexes for rights-cleared public catalogue filtering and keyset pagination.
+- `db/migrations/004_iza_tv_media_release_evidence.sql` — explicit malware-scan, technical-QC and editorial evidence fields; defaults keep existing assets pending and non-publishable.
 - `db/tests/tenant-rls.integration.sql` — disposable PostgreSQL integration test using a restricted runtime role.
 - `services/policy.mjs` — authenticated tenant context, rights-window checks, schedule validation and deterministic playout transition identity.
 - `services/playback-gate.mjs` — fail-closed VOD playback authorization; signed URL creation occurs only after tenant, publication, processing/QC/editorial, manifest scope, fresh output probe and rights checks.
@@ -21,7 +22,8 @@ This migration and policy module are an IZA-TV-only implementation package. They
 - `services/catalogue-store.mjs` — tenant-bound public catalogue reader that filters publication, media readiness and current territory/delivery rights.
 - `services/payment-store.mjs` — idempotent tenant-scoped payment ledger and entitlement activation.
 - `services/catalogue-store.mjs` — tenant-bound public catalogue queries, keyset pagination and current rights filtering.
-- `services/catalogue-publisher.mjs` — audited publication transaction requiring processed media, source-hash-matched clean malware scan, technical-QC evidence, editorial reviewer evidence and current territory/delivery rights.\n- `services/media-release.mjs` — fail-closed validation of security scan, technical QC and editorial approval evidence.
+- `services/catalogue-publisher.mjs` — audited publication transaction requiring processed media, source-hash-matched clean malware scan, technical-QC evidence, editorial reviewer evidence and current territory/delivery rights.
+- `services/media-release.mjs` — fail-closed validation of security scan, technical QC and editorial approval evidence.
 - `services/*payment*.test.mjs` — mocked signing, callback, checkout and ledger transition tests.
 - `services/*.test.mjs` — Node built-in policy, media worker, pipeline, EPG and packaging tests.
 
