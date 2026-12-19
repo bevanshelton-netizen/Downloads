@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 
 const root=resolve("./.self-test");
 const port=19400;
-const key=randomBytes(24).toString("hex");
+const key=randomBytes(24).toString("hex");\nconst bucketKey=randomBytes(24).toString("hex");
 rmSync(root,{recursive:true,force:true});
 mkdirSync(root,{recursive:true});
 
@@ -14,7 +14,7 @@ const child=spawn(process.execPath,["server.mjs"],{
     ...process.env,
     HOST:"127.0.0.1",
     PORT:String(port),
-    IZAKHONO_OBJECT_KEY:key,
+    IZAKHONO_OBJECT_KEY:key,\n    IZAKHONO_OBJECT_BUCKET_KEYS:JSON.stringify({creative:bucketKey}),
     IZAKHONO_OBJECT_ROOT:resolve(root,"objects"),
     IZAKHONO_OBJECT_DB:resolve(root,"object.sqlite"),
     IZAKHONO_OBJECT_TMP:resolve(root,"tmp"),
@@ -24,7 +24,7 @@ const child=spawn(process.execPath,["server.mjs"],{
 });
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const headers={"x-izakhono-key":key};
+const adminHeaders={"x-izakhono-key":key};\nconst scopedHeaders={"x-izakhono-key":bucketKey};
 
 async function waitHealth(){
   for(let i=0;i<30;i++){
@@ -42,7 +42,7 @@ try{
 
   let r=await fetch(`http://127.0.0.1:${port}/v1/buckets`,{
     method:"POST",
-    headers:{...headers,"content-type":"application/json"},
+    headers:{...adminHeaders,"content-type":"application/json"},
     body:JSON.stringify({name:"creative",quotaBytes:1024})
   });
   if(!r.ok) throw new Error("Bucket create failed");
@@ -50,7 +50,7 @@ try{
   const data="hello-owned-storage";
   r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{
     method:"PUT",
-    headers:{...headers,"content-type":"text/plain"},
+    headers:{...scopedHeaders,"content-type":"text/plain"},
     body:data
   });
   if(!r.ok) throw new Error("Object put failed: "+await r.text());
@@ -58,20 +58,20 @@ try{
 
   r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/copy.txt`,{
     method:"PUT",
-    headers:{...headers,"content-type":"text/plain"},
+    headers:{...scopedHeaders,"content-type":"text/plain"},
     body:data
   });
   const second=await r.json();
   if(first.sha256!==second.sha256) throw new Error("Content addressing failed");
 
-  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers});
+  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers:adminHeaders});\n  if(r.status!==401) throw new Error("Global service key must not bypass a configured bucket-scoped key");\n  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{headers:scopedHeaders});
   if(!r.ok || await r.text()!==data) throw new Error("Object get failed");
 
-  r=await fetch(`http://127.0.0.1:${port}/v1/buckets/creative/objects?prefix=demo`,{headers});
+  r=await fetch(`http://127.0.0.1:${port}/v1/buckets/creative/objects?prefix=demo`,{headers:scopedHeaders});
   const listing=await r.json();
   if(listing.objects.length!==1) throw new Error("Object list failed");
 
-  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{method:"DELETE",headers});
+  r=await fetch(`http://127.0.0.1:${port}/v1/object/creative/demo.txt`,{method:"DELETE",headers:scopedHeaders});
   if(!r.ok) throw new Error("Delete failed");
 
   console.log("IZAKHONO OBJECT NODE SELF TEST: PASS");
