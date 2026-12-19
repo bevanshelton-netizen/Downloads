@@ -7,7 +7,7 @@ const itemId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const assetId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const actorId = "editor-123";
 
-function setup({ ready = true, rights = true, exists = true } = {}) {
+function setup({ ready = true, rights = true, exists = true, scanEvidence = true } = {}) {
   const calls = [];
   const store = {
     async withTenant(id, operation) {
@@ -18,9 +18,23 @@ function setup({ ready = true, rights = true, exists = true } = {}) {
           if (sql.includes("SELECT ci.id, ci.media_asset_id")) {
             return { rowCount: exists ? 1 : 0, rows: exists ? [{
               id: itemId, media_asset_id: assetId, publication_status: "draft",
+              source_sha256: "a".repeat(64),
               processing_state: ready ? "processed-private" : "queued",
+              security_scan_status: ready && scanEvidence ? "clean" : "pending",
+              security_scan_evidence: ready && scanEvidence ? {
+                verdict: "clean", sourceSha256: "a".repeat(64), scanner: "IZAKHONO Scanner",
+                scannerVersion: "1.0", scannedAt: "2026-12-09T09:55:00.000Z"
+              } : {},
               qc_status: ready ? "passed" : "pending",
-              editorial_status: ready ? "approved" : "review"
+              qc_evidence: ready ? {
+                verdict: "passed", sourceSha256: "a".repeat(64), tool: "FFprobe",
+                toolVersion: "7.1", checkedAt: "2026-12-09T09:56:00.000Z"
+              } : {},
+              editorial_status: ready ? "approved" : "review",
+              editorial_evidence: ready ? {
+                decision: "approved", reviewerId: "editor-123",
+                reviewedAt: "2026-12-09T09:57:00.000Z", evidenceReference: "review-case-123"
+              } : {}
             }] : [] };
           }
           if (sql.includes("SELECT id FROM iza_tv.rights_grants")) {
