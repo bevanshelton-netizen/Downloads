@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - "IZA-TV/**"
+      - "izakhono-object-node/**"
       - ".github/workflows/iza-tv-policy-tests.yml"
   push:
     branches:
       - "feature/iza-tv-entertainment-network"
     paths:
       - "IZA-TV/**"
+      - "izakhono-object-node/**"
       - ".github/workflows/iza-tv-policy-tests.yml"
 
 permissions:
