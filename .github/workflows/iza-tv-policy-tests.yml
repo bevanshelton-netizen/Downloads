@@ -5,6 +5,7 @@ on:
     paths:
       - "IZA-TV/**"
       - "izakhono-object-node/**"
+      - "izakhono-queue-node/**"
       - ".github/workflows/iza-tv-policy-tests.yml"
   push:
     branches:
@@ -12,6 +13,7 @@ on:
     paths:
       - "IZA-TV/**"
       - "izakhono-object-node/**"
+      - "izakhono-queue-node/**"
       - ".github/workflows/iza-tv-policy-tests.yml"
 
 permissions:
@@ -71,6 +73,8 @@ jobs:
           node-version: "22"
       - name: Verify IZAKHONO OBJECT NODE bucket-scoped credential isolation
         run: cd izakhono-object-node && node scripts/self-test.mjs
+      - name: Verify IZAKHONO QUEUE NODE queue-scoped credential isolation
+        run: cd izakhono-queue-node && node scripts/self-test.mjs
       - name: Install FFmpeg and FFprobe for real media integration coverage
         run: |
           sudo apt-get update
