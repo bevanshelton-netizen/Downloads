@@ -37,6 +37,8 @@ No NODE01 runtime, OBJECT NODE capacity, QUEUE NODE health, storage backup, work
 
 ## Security boundary
 
+The IZAKHONO OBJECT NODE now supports per-bucket service credentials through `IZAKHONO_OBJECT_BUCKET_KEYS`. IZA-TV must use a dedicated key for the `iza-tv-media` bucket, supplied only to the IZA-TV media worker as its `OBJECT_NODE_SERVICE_KEY`. When a bucket-scoped key is configured, the global bucket-administration key cannot read, write, delete or list that bucket's objects. The global key is reserved for bucket administration and must not be injected into the IZA-TV worker. Create the bucket through the admin path only after storage quota and backup capacity are approved; no production bucket or secret is claimed provisioned.
+
 The object and queue credentials are server-only secrets. Never send service keys to browser clients or put them in job payloads. Queue payloads carry tenant, asset and object references, not media bytes or signed public URLs. Every worker query and write must include the IZA-TV tenant identity. Shared KORA/YHVH/Allegro/Ubuntu datasets and customer identities are out of scope.
 
 
