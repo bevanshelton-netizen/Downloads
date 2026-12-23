@@ -11,7 +11,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
 
-  const admin = createAdminClient().schema('public');
+  const admin = createAdminClient();
   const { data: job, error } = await admin
     .from('kora_ai_video_jobs')
     .select('id,owner_id,title,status,duration_seconds,estimated_cost_usd,provider_task_id,kora_playback_id,error_message')
