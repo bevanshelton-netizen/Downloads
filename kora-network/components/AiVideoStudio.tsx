@@ -16,7 +16,7 @@ type Job = {
 
 const DEFAULT_PROMPT = 'A cinematic, photorealistic South African drama. An elderly man sits quietly on a brick verandah in warm late-afternoon light. A gentle breeze moves the potted ferns. He looks towards his neighbour’s home with a thoughtful, regretful expression. The camera slowly pushes towards his face. Natural human movement, authentic South African neighbourhood, premium television cinematography. No text, no subtitles, no logos.';
 
-export default function AiVideoStudio({ initialJobs }: { initialJobs: Job[] }) {
+export default function AiVideoStudio({ initialJobs, providerEnabled }: { initialJobs: Job[]; providerEnabled: boolean }) {
   const [title, setTitle] = useState('The Empty Chair — Opening Shot');
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
   const [duration, setDuration] = useState(5);
@@ -104,15 +104,15 @@ export default function AiVideoStudio({ initialJobs }: { initialJobs: Job[] }) {
               I have reviewed this estimate and authorise this generation if the service is enabled.
             </label>
           </div>
-          <button className="primary" type="submit" disabled={busy || !confirmed || prompt.trim().length < 20}>
-            {busy ? 'Checking availability…' : 'Create video'}
+          <button className="primary" type="submit" disabled={busy || !providerEnabled || !confirmed || prompt.trim().length < 20}>
+            {busy ? 'Checking availability…' : providerEnabled ? 'Create video' : 'Generation locked'}
           </button>
         </form>
         {notice ? <p role="status" className="panel">{notice}</p> : null}
         <div className="panel" style={{ marginTop: 16 }}>
           <div className="eyebrow">CURRENT SERVICE STATUS</div>
-          <strong>Generation is locked pending provider credentials and activation.</strong>
-          <p>No paid request will be sent and no credits will be purchased automatically. The studio interface and provider adapter are being prepared first.</p>
+          <strong>{providerEnabled ? 'Provider adapter is configured.' : 'Generation is locked pending provider credentials and activation.'}</strong>
+          <p>{providerEnabled ? 'The generation provider is configured. Every generation still requires an explicit cost confirmation.' : 'No paid request will be sent and no credits will be purchased automatically. The studio interface and provider adapter are being prepared first.'}</p>
         </div>
       </section>
 
