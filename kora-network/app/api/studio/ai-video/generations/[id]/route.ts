@@ -44,6 +44,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     let playbackId: string | null = null;
     let importMessage: string | null = null;
 
+    if (nextStatus === 'succeeded' && !outputUrl) {
+      // A provider success without a retrievable output is not a usable KORA asset.
+      finalStatus = 'import_pending';
+      importMessage = 'The provider reported success but did not return a video URL. This scene is not ready for KORA production.';
+    }
+
     if (nextStatus === 'succeeded' && outputUrl) {
       if (process.env.VIDEO_PROVIDER === 'cloudflare') {
         try {
