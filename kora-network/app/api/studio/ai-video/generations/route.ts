@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   if (!apiKey) return NextResponse.json({ error: 'The Runway Dev provider key is not configured.' }, { status: 503 });
 
   const estimatedCost = Number((duration * COST_PER_SECOND_USD).toFixed(2));
-  const admin = createAdminClient().schema('public');
+  const admin = createAdminClient();
   const { data: job, error: insertError } = await admin
     .from('kora_ai_video_jobs')
     .insert({
