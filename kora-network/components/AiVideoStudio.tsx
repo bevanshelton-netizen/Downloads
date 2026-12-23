@@ -126,7 +126,7 @@ export default function AiVideoStudio({ initialJobs, providerEnabled }: { initia
             <span>{job.status} • {job.duration_seconds}s • ${Number(job.estimated_cost_usd).toFixed(2)} estimate</span>
             {job.kora_playback_id ? <span>KORA playback ID: {job.kora_playback_id}</span> : null}
             {job.error_message ? <span>{job.error_message}</span> : null}
-            {['queued','submitted','processing'].includes(job.status) ? <button className="secondary" type="button" onClick={() => refreshJob(job.id)}>Refresh status</button> : null}
+            {['queued','submitted','processing','import_pending'].includes(job.status) ? <button className="secondary" type="button" onClick={() => refreshJob(job.id)}>{job.status === 'import_pending' ? 'Retry KORA media import' : 'Refresh status'}</button> : null}
           </article>)}
         </div> : <div className="panel"><h3>No scenes yet</h3><p>Your first approved generation will be listed here.</p></div>}
         <div className="panel" style={{ marginTop: 18 }}>
