@@ -22,7 +22,6 @@ export default async function AiVideoStudioPage() {
   if (!creator) redirect('/creators/apply?error=KORA%20creator%20approval%20is%20required%20to%20use%20AI%20Video%20Studio');
 
   const { data: jobs } = await supabase
-    .schema('public')
     .from('kora_ai_video_jobs')
     .select('id,title,status,duration_seconds,estimated_cost_usd,created_at,kora_playback_id,error_message')
     .eq('owner_id', user.id)
