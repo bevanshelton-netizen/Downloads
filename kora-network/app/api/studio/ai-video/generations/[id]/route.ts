@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { createDirectVideoUpload } from '@/lib/video';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .maybeSingle();
 
   if (error || !job || job.owner_id !== user.id) return NextResponse.json({ error: 'Generation not found.' }, { status: 404 });
-  if (!job.provider_task_id || ['succeeded','failed','cancelled'].includes(job.status)) {
+  if (!job.provider_task_id || ['succeeded','import_pending','failed','cancelled'].includes(job.status)) {
     const { owner_id: _owner, provider_task_id: _task, ...safeJob } = job;
     return NextResponse.json({ job: safeJob });
   }
@@ -39,23 +40,65 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const statusMap: Record<string,string> = { PENDING: 'queued', THROTTLED: 'queued', RUNNING: 'processing', SUCCEEDED: 'succeeded', FAILED: 'failed', CANCELLED: 'cancelled' };
     const nextStatus = statusMap[String(task.status ?? '').toUpperCase()] ?? job.status;
     const outputUrl = Array.isArray(task.output) && typeof task.output[0] === 'string' ? task.output[0] : null;
+    let finalStatus = nextStatus;
+    let playbackId: string | null = null;
+    let importMessage: string | null = null;
+
+    if (nextStatus === 'succeeded' && outputUrl) {
+      if (process.env.VIDEO_PROVIDER === 'cloudflare') {
+        try {
+          const upload = await createDirectVideoUpload(Math.max(60, job.duration_seconds + 10));
+          const generatedVideo = await fetch(outputUrl, { cache: 'no-store', signal: AbortSignal.timeout(60000) });
+          if (!generatedVideo.ok) throw new Error('Generated video could not be retrieved.');
+          const form = new FormData();
+          form.append('file', await generatedVideo.blob(), 'kora-ai-scene.mp4');
+          const uploaded = await fetch(upload.uploadUrl, {
+            method: 'POST',
+            body: form,
+            signal: AbortSignal.timeout(120000),
+          });
+          if (!uploaded.ok) throw new Error('KORA media storage did not accept the generated video.');
+          const { data: ownerJob } = await admin.from('kora_ai_video_jobs')
+            .select('owner_id,creator_id').eq('id', job.id).single();
+          if (!ownerJob) throw new Error('KORA generation ownership record is missing.');
+          const { error: assetError } = await admin.from('kora_ai_video_assets').insert({
+            generation_job_id: job.id,
+            owner_id: ownerJob.owner_id,
+            creator_id: ownerJob.creator_id,
+            provider: 'cloudflare_stream',
+            playback_id: upload.assetId,
+            status: 'ready',
+          });
+          if (assetError) throw new Error('KORA could not register the generated media asset.');
+          playbackId = upload.assetId;
+        } catch {
+          finalStatus = 'import_pending';
+          importMessage = 'Video generation finished, but import into KORA media storage needs attention.';
+        }
+      } else {
+        finalStatus = 'import_pending';
+        importMessage = 'Video generation finished. Configure KORA managed media storage before this clip can be used in a production.';
+      }
+    }
+
     await admin.from('kora_ai_video_jobs').update({
-      status: nextStatus,
+      status: finalStatus,
       provider_output_url: outputUrl,
+      kora_playback_id: playbackId,
       error_code: task.failureCode ? String(task.failureCode).slice(0,100) : null,
-      error_message: task.failure ? 'The provider reported that generation failed.' : null,
-      completed_at: nextStatus === 'succeeded' || nextStatus === 'failed' ? new Date().toISOString() : null,
+      error_message: task.failure ? 'The provider reported that generation failed.' : importMessage,
+      completed_at: ['succeeded','import_pending','failed'].includes(finalStatus) ? new Date().toISOString() : null,
     }).eq('id', job.id);
 
     return NextResponse.json({
       job: {
         id: job.id,
         title: job.title,
-        status: nextStatus,
+        status: finalStatus,
         duration_seconds: job.duration_seconds,
         estimated_cost_usd: job.estimated_cost_usd,
+        kora_playback_id: playbackId,
         providerOutputReady: Boolean(outputUrl),
-        storage: outputUrl ? 'temporary_provider_output_pending_kora_import' : 'processing',
       },
     });
   } catch {
