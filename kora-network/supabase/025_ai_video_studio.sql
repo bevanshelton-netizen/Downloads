@@ -44,4 +44,8 @@ revoke all on public.kora_ai_video_jobs from anon, authenticated;
 grant select on public.kora_ai_video_jobs to authenticated;
 grant all on public.kora_ai_video_jobs to service_role;
 
+update public.platform_release_state
+set schema_version=greatest(schema_version,25),updated_at=now()
+where singleton=true;
+
 commit;
