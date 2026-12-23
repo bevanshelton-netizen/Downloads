@@ -15,31 +15,40 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const admin = createAdminClient();
   const { data: job, error } = await admin
     .from('kora_ai_video_jobs')
-    .select('id,owner_id,title,status,duration_seconds,estimated_cost_usd,provider_task_id,kora_playback_id,error_message')
+    .select('id,owner_id,title,status,duration_seconds,estimated_cost_usd,provider_task_id,provider_output_url,kora_playback_id,error_message')
     .eq('id', id)
     .maybeSingle();
 
   if (error || !job || job.owner_id !== user.id) return NextResponse.json({ error: 'Generation not found.' }, { status: 404 });
-  if (!job.provider_task_id || ['succeeded','import_pending','failed','cancelled'].includes(job.status)) {
+  if (!job.provider_task_id || ['succeeded','failed','cancelled'].includes(job.status)) {
     const { owner_id: _owner, provider_task_id: _task, ...safeJob } = job;
     return NextResponse.json({ job: safeJob });
   }
 
+  const retryingImport = job.status === 'import_pending' && Boolean(job.provider_output_url);
   const apiKey = process.env.RUNWAY_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: 'Provider is not configured.' }, { status: 503 });
+  if (!retryingImport && !apiKey) return NextResponse.json({ error: 'Provider is not configured.' }, { status: 503 });
 
   try {
-    const response = await fetch(`https://api.dev.runwayml.com/v1/tasks/${encodeURIComponent(job.provider_task_id)}`, {
-      headers: { 'Authorization': `Bearer ${apiKey}`, 'X-Runway-Version': '2024-11-06' },
-      cache: 'no-store',
-      signal: AbortSignal.timeout(15000),
-    });
-    const task = await response.json().catch(() => ({}));
-    if (!response.ok) return NextResponse.json({ error: 'Could not retrieve provider task status.' }, { status: 502 });
+    let task: Record<string, any> = {};
+    let nextStatus = job.status;
+    let outputUrl: string | null = job.provider_output_url ?? null;
+    if (retryingImport) {
+      // Reuse the already-generated provider URL; do not pay for another generation.
+      nextStatus = 'succeeded';
+    } else {
+      const response = await fetch(`https://api.dev.runwayml.com/v1/tasks/${encodeURIComponent(job.provider_task_id)}`, {
+        headers: { 'Authorization': `Bearer ${apiKey}`, 'X-Runway-Version': '2024-11-06' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(15000),
+      });
+      task = await response.json().catch(() => ({}));
+      if (!response.ok) return NextResponse.json({ error: 'Could not retrieve provider task status.' }, { status: 502 });
 
-    const statusMap: Record<string,string> = { PENDING: 'queued', THROTTLED: 'queued', RUNNING: 'processing', SUCCEEDED: 'succeeded', FAILED: 'failed', CANCELLED: 'cancelled' };
-    const nextStatus = statusMap[String(task.status ?? '').toUpperCase()] ?? job.status;
-    const outputUrl = Array.isArray(task.output) && typeof task.output[0] === 'string' ? task.output[0] : null;
+      const statusMap: Record<string,string> = { PENDING: 'queued', THROTTLED: 'queued', RUNNING: 'processing', SUCCEEDED: 'succeeded', FAILED: 'failed', CANCELLED: 'cancelled' };
+      nextStatus = statusMap[String(task.status ?? '').toUpperCase()] ?? job.status;
+      outputUrl = Array.isArray(task.output) && typeof task.output[0] === 'string' ? task.output[0] : null;
+    }
     let finalStatus = nextStatus;
     let playbackId: string | null = null;
     let importMessage: string | null = null;
@@ -53,6 +62,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (nextStatus === 'succeeded' && outputUrl) {
       if (process.env.VIDEO_PROVIDER === 'cloudflare') {
         try {
+          const { data: existingAsset } = await admin.from('kora_ai_video_assets')
+            .select('playback_id').eq('generation_job_id', job.id).maybeSingle();
+          if (existingAsset?.playback_id) {
+            playbackId = existingAsset.playback_id;
+          } else {
           const upload = await createDirectVideoUpload(Math.max(60, job.duration_seconds + 10));
           const generatedVideo = await fetch(outputUrl, { cache: 'no-store', signal: AbortSignal.timeout(60000) });
           if (!generatedVideo.ok) throw new Error('Generated video could not be retrieved.');
@@ -77,6 +91,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
           });
           if (assetError) throw new Error('KORA could not register the generated media asset.');
           playbackId = upload.assetId;
+          }
         } catch {
           finalStatus = 'import_pending';
           importMessage = 'Video generation finished, but import into KORA media storage needs attention.';
