@@ -29,6 +29,8 @@ export default async function AiVideoStudioPage() {
     .order('created_at', { ascending: false })
     .limit(20);
 
+  const providerEnabled = process.env.KORA_AI_VIDEO_ENABLED === 'true' && Boolean(process.env.RUNWAY_API_KEY);
+
   return (
     <main>
       <section className="subHero">
@@ -41,7 +43,7 @@ export default async function AiVideoStudioPage() {
         </div>
       </section>
       <section className="dashMain">
-        <AiVideoStudio initialJobs={jobs ?? []} />
+        <AiVideoStudio initialJobs={jobs ?? []} providerEnabled={providerEnabled} />
       </section>
     </main>
   );
