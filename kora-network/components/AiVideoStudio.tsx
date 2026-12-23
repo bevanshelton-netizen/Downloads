@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 
 type Job = {
   id: string;
@@ -27,7 +28,7 @@ export default function AiVideoStudio({ initialJobs }: { initialJobs: Job[] }) {
 
   const estimate = useMemo(() => duration * 0.08, [duration]);
 
-  async function createGeneration(event: React.FormEvent<HTMLFormElement>) {
+  async function createGeneration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice('');
     setBusy(true);
@@ -49,6 +50,18 @@ export default function AiVideoStudio({ initialJobs }: { initialJobs: Job[] }) {
       setNotice('KORA could not reach the generation service. Please try again later.');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function refreshJob(id: string) {
+    try {
+      const response = await fetch(`/api/studio/ai-video/generations/${id}`, { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not refresh this job.');
+      setJobs((current) => current.map((job) => job.id === id ? { ...job, ...result.job } : job));
+      setNotice('Generation status refreshed.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not refresh generation status.');
     }
   }
 
@@ -113,6 +126,7 @@ export default function AiVideoStudio({ initialJobs }: { initialJobs: Job[] }) {
             <span>{job.status} • {job.duration_seconds}s • ${Number(job.estimated_cost_usd).toFixed(2)} estimate</span>
             {job.kora_playback_id ? <span>KORA playback ID: {job.kora_playback_id}</span> : null}
             {job.error_message ? <span>{job.error_message}</span> : null}
+            {['queued','submitted','processing'].includes(job.status) ? <button className="secondary" type="button" onClick={() => refreshJob(job.id)}>Refresh status</button> : null}
           </article>)}
         </div> : <div className="panel"><h3>No scenes yet</h3><p>Your first approved generation will be listed here.</p></div>}
         <div className="panel" style={{ marginTop: 18 }}>
