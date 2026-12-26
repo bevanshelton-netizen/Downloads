@@ -30,6 +30,7 @@ jobs:
       - run: npm run validate:public-experience
       - run: npm run validate:activation
       - run: npm run validate:music-screen
+      - run: npm run test:playback-access
       - run: npm run build:bootstrap-sql
       - run: npm run build:shared-bootstrap-sql
       - name: Verify shared Supabase isolation

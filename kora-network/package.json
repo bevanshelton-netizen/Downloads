@@ -24,7 +24,8 @@
     "smoke:owned-runtime": "node scripts/owned-runtime-e2e.mjs",
     "validate:music-screen": "node scripts/validate-music-screen.mjs",
     "build:shared-bootstrap-sql": "node scripts/build-shared-supabase-bootstrap.mjs",
-    "validate:partner-gateway": "node scripts/validate-partner-gateway.mjs"
+    "validate:partner-gateway": "node scripts/validate-partner-gateway.mjs",
+    "test:playback-access": "node --test scripts/test-production-access-policy.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
