@@ -14,7 +14,7 @@ interface Subscription {
 interface PlaybackContext {
   catalog: typeof starterCatalog;
   subscription?: Subscription;
-  content?: { id: string; active: boolean };
+  content?: { id: string; active: boolean; accessAllowed?: boolean };
 }
 
 interface PlaybackRequest {
@@ -33,7 +33,9 @@ export function authorizePlayback(
 
   const publicEntitlements = new Set<KoraEntitlement>(['live', 'fast', 'kids', 'faith', 'music']);
   const subscriberEntitlements = new Set<KoraEntitlement>(['vod', 'sports', 'creator']);
-  const entitled = publicEntitlements.has(entitlement) || (subscriberEntitlements.has(entitlement) && context.subscription?.active);
+  const entitled = context.content?.accessAllowed === true
+    || publicEntitlements.has(entitlement)
+    || (subscriberEntitlements.has(entitlement) && context.subscription?.active === true);
 
   if (!entitled) return { allowed: false, reason: 'subscription_required' };
 
