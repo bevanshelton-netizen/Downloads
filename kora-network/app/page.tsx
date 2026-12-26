@@ -87,8 +87,9 @@ export default function Home() {
       </section>
 
       <section className={styles.partnerSection}>
-        <div className={styles.partnerCard}><p className={styles.kicker}>PARTNER WITH KORA</p><h2>Build the African entertainment economy with us.</h2><p>For broadcasters, brands, rights holders, institutions, distributors and strategic partners.</p><Link href="/partners">PARTNER WITH KORA →</Link></div>
+        <div className={styles.partnerCard}><p className={styles.kicker}>PARTNER WITH KORA</p><h2>Build the African entertainment economy with us.</h2><p>For broadcasters, rights holders, institutions, distributors and strategic partners.</p><Link href="/partners">PARTNER WITH KORA →</Link></div>
         <div className={styles.partnerCard}><p className={styles.kicker}>SUBMIT YOUR FILM</p><h2>Your story deserves a route to an audience.</h2><p>Bring African film and original storytelling into the KORA ecosystem for consideration.</p><Link href="/partners">SUBMIT YOUR FILM →</Link></div>
+        <div className={styles.partnerCard}><p className={styles.kicker}>BRAND PARTNERSHIPS</p><h2>Reach culture with accountable campaigns.</h2><p>Explore sponsorship, contextual advertising, verified delivery and transparent campaign economics. Campaign creation remains subject to KORA's controlled-launch approval.</p><Link href="/advertise">ADVERTISE WITH KORA →</Link></div>
       </section>
 
       <section className={styles.liveSection}>
@@ -99,6 +100,11 @@ export default function Home() {
       <section className={styles.creatorSection}>
         <div><p className={styles.kicker}>CREATORS</p><h2>From creator to channel.</h2><p>KORA gives African creators a path beyond posting: identity, audience, video, music, live experiences, events, commerce and community.</p><Link href="/creators" className={styles.primary}>BUILD YOUR KORA WORLD →</Link></div>
         <div className={styles.creatorList}><div>PROFILE <span>YOUR IDENTITY →</span></div><div>CHANNEL <span>YOUR AUDIENCE →</span></div><div>LIVE <span>YOUR MOMENT →</span></div><div>COMMERCE <span>YOUR BUSINESS →</span></div></div>
+      </section>
+
+      <section className={styles.creatorSection}>
+        <div><p className={styles.kicker}>THE CREATOR ECONOMY</p><h2>Creative work. Clear commercial records.</h2><p>KORA is building a creator economy in which productions, rights, campaign funding, platform revenue and creator earnings can be accounted for under the applicable agreements. We do not promise earnings or publish a creator share that has not been agreed and verified.</p><p>Where a funded campaign supports viewer rewards, reward allocation is recorded separately and is released only from cleared campaign funds after a sponsored-view event has been verified. Pending, disputed or uncleared funds are not treated as available reward money.</p><Link href="/creators" className={styles.primary}>EXPLORE THE CREATOR NETWORK →</Link></div>
+        <div className={styles.creatorList}><div>RIGHTS <span>AGREED TERMS →</span></div><div>CAMPAIGNS <span>FUNDED SPEND →</span></div><div>REVENUE <span>ACCOUNTED CLEARLY →</span></div><div>REWARDS <span>CLEARED + VERIFIED →</span></div></div>
       </section>
 
       <section className={styles.finalCta}>
