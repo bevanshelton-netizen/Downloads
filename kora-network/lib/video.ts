@@ -38,15 +38,16 @@ export async function createDirectVideoUpload(maxDurationSeconds = 7200): Promis
   };
 }
 
-export async function createSignedPlaybackUrl(assetId: string) {
+export async function createSignedPlaybackUrl(assetId: string, expiresInSeconds = 2 * 60 * 60) {
   if ((process.env.VIDEO_PROVIDER || 'mock') !== 'cloudflare' || assetId.startsWith('mock-')) return null;
   const customerCode = process.env.CLOUDFLARE_STREAM_CUSTOMER_CODE;
   if (!customerCode) throw new Error('Missing Cloudflare Stream customer code');
   const { accountId, token } = cloudflareConfig();
+  const boundedExpiry = Math.max(60, Math.min(Math.floor(expiresInSeconds), 2 * 60 * 60));
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/stream/${encodeURIComponent(assetId)}/token`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 2 * 60 * 60 }),
+    body: JSON.stringify({ exp: Math.floor(Date.now() / 1000) + boundedExpiry }),
     cache: 'no-store',
   });
   const json = await response.json();
