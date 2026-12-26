@@ -4,6 +4,8 @@ import { starterCatalog } from '@/lib/ott/catalog';
 import { authorizePlayback } from '@/lib/ott/gateway';
 import { isSupportedDevice, preferredProtocol, supportedDevices, type KoraDevice } from '@/lib/ott/devices';
 import { entitlementForProduction, type KoraProductionAccessMode } from '@/lib/ott/production';
+import { authorizeProductionAccess } from '@/lib/ott/production-access-policy.mjs';
+import { createSignedPlaybackUrl } from '@/lib/video';
 import type { KoraEntitlement } from '@/lib/ott/entitlements';
 import type { KoraPlaybackProtocol } from '@/lib/ott/playback';
 
@@ -31,7 +33,7 @@ export async function POST(request: Request) {
   let subscription;
 
   if (user) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('subscriptions')
       .select('user_id,status,current_period_end,plan')
       .eq('user_id', user.id)
@@ -39,6 +41,7 @@ export async function POST(request: Request) {
       .gt('current_period_end', new Date().toISOString())
       .limit(1)
       .maybeSingle();
+    if (error) return NextResponse.json({ ok: false, reason: 'subscription_verification_unavailable' }, { status: 503 });
     if (data) {
       const plan = String(data.plan ?? 'premium');
       const allowedPlans = new Set(['free', 'premium', 'sports', 'family', 'enterprise']);
@@ -52,28 +55,55 @@ export async function POST(request: Request) {
     }
   }
 
-  let resolvedContent: { id: string; active: boolean } | undefined;
+  let resolvedContent: { id: string; active: boolean; accessAllowed?: boolean } | undefined;
+  let productionPlaybackId: string | null = null;
+  let adsRequired = false;
 
   if (productionId) {
-    const { data: production } = await supabase
+    const { data: production, error: productionError } = await supabase
       .from('productions')
       .select('id,access_mode,status')
       .eq('id', productionId)
       .maybeSingle();
+    if (productionError) return NextResponse.json({ ok: false, reason: 'content_verification_unavailable' }, { status: 503 });
     if (!production || production.status !== 'published') return NextResponse.json({ ok: false, reason: 'content_not_found' }, { status: 404 });
     if (!accessModes.has(production.access_mode as KoraProductionAccessMode)) return NextResponse.json({ ok: false, reason: 'content_not_found' }, { status: 404 });
-    contentType = entitlementForProduction(production.access_mode as KoraProductionAccessMode);
 
-    if (contentType === 'vod') {
-      const { data: episode } = await supabase
-        .from('episodes')
-        .select('id,production_id,status,playback_id')
-        .eq('id', contentId)
-        .eq('production_id', productionId)
+    const accessMode = production.access_mode as KoraProductionAccessMode;
+    let hasCompletedPurchase = false;
+    if (accessMode === 'pay_per_view' && user) {
+      const { data: purchase, error: purchaseError } = await supabase
+        .from('purchases')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('production_id', production.id)
+        .eq('status', 'complete')
+        .limit(1)
         .maybeSingle();
-      if (!episode || episode.status !== 'published' || !episode.playback_id) return NextResponse.json({ ok: false, reason: 'content_not_found' }, { status: 404 });
-      resolvedContent = { id: episode.id, active: true };
+      if (purchaseError) return NextResponse.json({ ok: false, reason: 'purchase_verification_unavailable' }, { status: 503 });
+      hasCompletedPurchase = Boolean(purchase);
     }
+
+    const access = authorizeProductionAccess({
+      accessMode,
+      hasActiveSubscription: Boolean(subscription?.active),
+      hasCompletedPurchase,
+    });
+    if (!access.allowed) return NextResponse.json({ ok: false, reason: access.reason }, { status: 403 });
+    adsRequired = access.adsRequired === true;
+    contentType = entitlementForProduction(accessMode);
+
+    const { data: episode, error: episodeError } = await supabase
+      .from('episodes')
+      .select('id,production_id,status,playback_id')
+      .eq('id', contentId)
+      .eq('production_id', production.id)
+      .maybeSingle();
+    if (episodeError) return NextResponse.json({ ok: false, reason: 'episode_verification_unavailable' }, { status: 503 });
+    if (!episode || episode.status !== 'published' || !episode.playback_id) return NextResponse.json({ ok: false, reason: 'content_not_found' }, { status: 404 });
+
+    productionPlaybackId = episode.playback_id;
+    resolvedContent = { id: episode.id, active: true, accessAllowed: true };
   }
 
   const decision = authorizePlayback(
@@ -82,12 +112,23 @@ export async function POST(request: Request) {
     contentType,
   );
 
-  if (!decision.allowed) return NextResponse.json({ ok: false, reason: decision.reason }, { status: 403 });
+  if (!decision.allowed || !decision.playbackSession) {
+    return NextResponse.json({ ok: false, reason: decision.reason || 'playback_not_authorized' }, { status: 403 });
+  }
+
+  let playback = decision.playbackSession;
+  if (productionPlaybackId) {
+    const signedUrl = await createSignedPlaybackUrl(productionPlaybackId, 300).catch(() => null);
+    if (!signedUrl) return NextResponse.json({ ok: false, reason: 'private_playback_unavailable' }, { status: 503 });
+    playback = { ...playback, url: signedUrl };
+  }
+
   return NextResponse.json({
     ok: true,
     contentId,
     productionId: productionId || null,
+    adsRequired,
     device: { id: device, ...supportedDevices[device] },
-    playback: decision.playbackSession,
-  });
+    playback,
+  }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
