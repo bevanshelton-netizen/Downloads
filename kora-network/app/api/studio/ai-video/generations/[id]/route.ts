@@ -66,18 +66,30 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             .select('playback_id').eq('generation_job_id', job.id).maybeSingle();
           if (existingAsset?.playback_id) {
             playbackId = existingAsset.playback_id;
+          } else if (job.kora_playback_id) {
+            // The upload completed previously but asset registration did not.
+            // Reuse the persisted Cloudflare UID instead of uploading a duplicate.
+            playbackId = job.kora_playback_id;
           } else {
-          const upload = await createDirectVideoUpload(Math.max(60, job.duration_seconds + 10));
-          const generatedVideo = await fetch(outputUrl, { cache: 'no-store', signal: AbortSignal.timeout(60000) });
-          if (!generatedVideo.ok) throw new Error('Generated video could not be retrieved.');
-          const form = new FormData();
-          form.append('file', await generatedVideo.blob(), 'kora-ai-scene.mp4');
-          const uploaded = await fetch(upload.uploadUrl, {
-            method: 'POST',
-            body: form,
-            signal: AbortSignal.timeout(120000),
-          });
-          if (!uploaded.ok) throw new Error('KORA media storage did not accept the generated video.');
+            const upload = await createDirectVideoUpload(Math.max(60, job.duration_seconds + 10));
+            const generatedVideo = await fetch(outputUrl, { cache: 'no-store', signal: AbortSignal.timeout(60000) });
+            if (!generatedVideo.ok) throw new Error('Generated video could not be retrieved.');
+            const form = new FormData();
+            form.append('file', await generatedVideo.blob(), 'kora-ai-scene.mp4');
+            const uploaded = await fetch(upload.uploadUrl, {
+              method: 'POST',
+              body: form,
+              signal: AbortSignal.timeout(120000),
+            });
+            if (!uploaded.ok) throw new Error('KORA media storage did not accept the generated video.');
+            playbackId = upload.assetId;
+            // Persist the storage UID before the separate asset-ledger insert.
+            // A retry can then register this same asset without another upload.
+            const { error: playbackSaveError } = await admin.from('kora_ai_video_jobs')
+              .update({ kora_playback_id: playbackId }).eq('id', job.id);
+            if (playbackSaveError) throw new Error('KORA could not save the imported media reference.');
+          }
+
           const { data: ownerJob } = await admin.from('kora_ai_video_jobs')
             .select('owner_id,creator_id').eq('id', job.id).single();
           if (!ownerJob) throw new Error('KORA generation ownership record is missing.');
@@ -86,11 +98,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             owner_id: ownerJob.owner_id,
             creator_id: ownerJob.creator_id,
             provider: 'cloudflare_stream',
-            playback_id: upload.assetId,
+            playback_id: playbackId,
             status: 'ready',
           });
-          if (assetError) throw new Error('KORA could not register the generated media asset.');
-          playbackId = upload.assetId;
+          if (assetError) {
+            // A concurrent request may have completed the unique ledger insert.
+            const { data: racedAsset } = await admin.from('kora_ai_video_assets')
+              .select('playback_id').eq('generation_job_id', job.id).maybeSingle();
+            if (!racedAsset?.playback_id) throw new Error('KORA could not register the generated media asset.');
+            playbackId = racedAsset.playback_id;
           }
         } catch {
           finalStatus = 'import_pending';
