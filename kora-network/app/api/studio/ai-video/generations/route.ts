@@ -16,13 +16,19 @@ export async function POST(request: Request) {
 
   const { data: creator } = await supabase
     .from('creators')
-    .select('id,verified')
+    .select('id')
     .eq('owner_id', user.id)
     .maybeSingle();
-  // Enforce approval on the server before parsing or submitting a paid job.
-  // Creator profiles can be self-created; only the staff-controlled verified
-  // flag is authoritative for access to AI production.
-  if (!creator?.verified) return NextResponse.json({ error: 'A verified KORA creator account is required.' }, { status: 403 });
+  // Approval is the staff-managed application state, protected by RLS.
+  // Do not trust creators.verified here because creator owners can update
+  // their own profile row under the existing creator-update policy.
+  const { data: approval } = await supabase
+    .from('creator_applications')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('status', 'accepted')
+    .maybeSingle();
+  if (!creator || !approval) return NextResponse.json({ error: 'An approved KORA creator account is required.' }, { status: 403 });
 
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
