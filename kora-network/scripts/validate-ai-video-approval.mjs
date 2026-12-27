@@ -20,7 +20,7 @@ const routeApproval = route.indexOf(".from('creator_applications')");
 const routeApprovalFilter = route.indexOf(".eq('status', 'accepted')", routeApproval);
 const routeReject = route.indexOf("if (!creator || !approval)");
 const routeAdmin = route.indexOf('createAdminClient()');
-const routeProvider = route.indexOf('fetch(`${RUNWAY_API}/text_to_video`)');
+const routeProvider = route.indexOf('fetch(`${RUNWAY_API}/text_to_video`');
 
 check('Generation endpoint requires an authenticated user before creator lookup', route.indexOf('supabase.auth.getUser()') >= 0 && route.indexOf('if (!user)') > route.indexOf('supabase.auth.getUser()') && routeCreator > route.indexOf('if (!user)'));
 check('Generation endpoint loads the creator application for the authenticated user', routeApproval > routeCreator && route.includes(".eq('user_id', user.id)"));
