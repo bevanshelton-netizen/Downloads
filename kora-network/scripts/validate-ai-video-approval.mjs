@@ -14,6 +14,7 @@ const route = read('app/api/studio/ai-video/generations/route.ts');
 const page = read('app/studio/ai-video/page.tsx');
 const applications = read('supabase/008_creator_economy_family.sql');
 const migration = read('supabase/025_ai_video_studio.sql');
+const importRoute = read('app/api/studio/ai-video/generations/[id]/route.ts');
 
 const routeCreator = route.indexOf(".from('creators')");
 const routeApproval = route.indexOf(".from('creator_applications')");
@@ -40,6 +41,9 @@ check('Studio page independently gates access on accepted application', page.ind
 check('Studio page does not authorize from creator-editable verified flag', !page.includes('if (!creator || !creator.verified)'));
 check('Generation jobs remain owner-scoped under RLS', migration.includes('using (owner_id = (select auth.uid()))'));
 check('AI video jobs and assets are not directly writable by authenticated users', migration.includes('revoke all on public.kora_ai_video_jobs from anon, authenticated') && migration.includes('revoke all on public.kora_ai_video_assets from anon, authenticated'));
+check('Import retry reuses a previously persisted Cloudflare playback UID', importRoute.includes('else if (job.kora_playback_id)') && importRoute.includes('Reuse the persisted Cloudflare UID'));
+check('Imported playback UID is persisted before asset-ledger registration', importRoute.indexOf("update({ kora_playback_id: playbackId })") > 0 && importRoute.indexOf("update({ kora_playback_id: playbackId })") < importRoute.indexOf(".from('kora_ai_video_assets').insert"));
+check('Concurrent asset-ledger insert is reconciled without a second upload', importRoute.includes('const { data: racedAsset }') && importRoute.includes('racedAsset.playback_id'));
 
 console.log(`\\nKORA AI Video approval guard: ${passed} passed, ${failures.length} failed.`);
 if (failures.length) {
