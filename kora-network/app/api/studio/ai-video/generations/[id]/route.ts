@@ -118,7 +118,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       }
     }
 
-    await admin.from('kora_ai_video_jobs').update({
+    const { error: jobSaveError } = await admin.from('kora_ai_video_jobs').update({
       status: finalStatus,
       provider_output_url: outputUrl,
       kora_playback_id: playbackId,
@@ -126,6 +126,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       error_message: task.failure ? 'The provider reported that generation failed.' : importMessage,
       completed_at: ['succeeded','import_pending','failed'].includes(finalStatus) ? new Date().toISOString() : null,
     }).eq('id', job.id);
+    if (jobSaveError) {
+      // Never tell the creator that a state transition succeeded when its durable
+      // job record could not be updated. A later refresh can safely reconcile the
+      // already-registered media asset or retry the pending import.
+      return NextResponse.json({ error: 'KORA could not save the latest generation status. Refresh to retry safely.' }, { status: 503 });
+    }
 
     return NextResponse.json({
       job: {
