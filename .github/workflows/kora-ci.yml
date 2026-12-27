@@ -29,6 +29,7 @@ jobs:
       - run: npm run validate:money-integrity
       - run: npm run validate:public-experience
       - run: npm run validate:activation
+      - run: npm run validate:ai-video-approval
       - run: npm run validate:music-screen
       - run: npm run build:bootstrap-sql
       - run: npm run build:shared-bootstrap-sql
