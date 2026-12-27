@@ -52,6 +52,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     let finalStatus = nextStatus;
     let playbackId: string | null = null;
     let importMessage: string | null = null;
+    let importLeaseAt: string | null = null;
 
     if (nextStatus === 'succeeded' && !outputUrl) {
       // A provider success without a retrievable output is not a usable KORA asset.
@@ -74,8 +75,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             // Atomic five-minute import lease: overlapping status refreshes must not
             // both create a Cloudflare upload for the same generated scene.
             const staleLease = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+            importLeaseAt = new Date().toISOString();
             const { data: lease, error: leaseError } = await admin.from('kora_ai_video_jobs')
-              .update({ import_started_at: new Date().toISOString() })
+              .update({ import_started_at: importLeaseAt })
               .eq('id', job.id)
               .is('kora_playback_id', null)
               .or(`import_started_at.is.null,import_started_at.lt.${staleLease}`)
@@ -120,7 +122,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             playbackId = racedAsset.playback_id;
           }
         } catch {
-          await admin.from('kora_ai_video_jobs').update({ import_started_at: null }).eq('id', job.id).is('kora_playback_id', null);
+          if (importLeaseAt) {
+            await admin.from('kora_ai_video_jobs').update({ import_started_at: null })
+              .eq('id', job.id).eq('import_started_at', importLeaseAt).is('kora_playback_id', null);
+          }
           finalStatus = 'import_pending';
           importMessage = 'Video generation finished, but import into KORA media storage needs attention. If another import is in progress, refresh shortly.';
         }
