@@ -19,9 +19,17 @@ export default async function AiVideoStudioPage() {
     .eq('owner_id', user.id)
     .maybeSingle();
 
-  // Only staff-verified creators may access AI production; a self-created
-  // creator profile or an unreviewed application is not an approval.
-  if (!creator?.verified) redirect('/creators/apply?error=KORA%20creator%20approval%20is%20required%20to%20use%20AI%20Video%20Studio');
+  // The application status is staff-managed under RLS. Do not use creators.verified
+  // as an authorization signal: the creator profile update policy permits owners
+  // to update their own profile fields.
+  const { data: approval } = await supabase
+    .from('creator_applications')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('status', 'accepted')
+    .maybeSingle();
+
+  if (!creator || !approval) redirect('/creators/apply?error=KORA%20creator%20approval%20is%20required%20to%20use%20AI%20Video%20Studio');
 
   const { data: jobs } = await supabase
     .from('kora_ai_video_jobs')
