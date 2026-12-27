@@ -21,12 +21,17 @@ const routeApprovalFilter = route.indexOf(".eq('status', 'accepted')", routeAppr
 const routeReject = route.indexOf("if (!creator || !approval)");
 const routeAdmin = route.indexOf('createAdminClient()');
 const routeProvider = route.indexOf('fetch(`${RUNWAY_API}/text_to_video`');
+const routeStorageGate = route.indexOf('const mediaStorageReady');
+const routeStorageReject = route.indexOf('if (!mediaStorageReady)');
 
 check('Generation endpoint requires an authenticated user before creator lookup', route.indexOf('supabase.auth.getUser()') >= 0 && route.indexOf('if (!user)') > route.indexOf('supabase.auth.getUser()') && routeCreator > route.indexOf('if (!user)'));
 check('Generation endpoint loads the creator application for the authenticated user', routeApproval > routeCreator && route.includes(".eq('user_id', user.id)"));
 check('Generation endpoint requires the staff-approved accepted state', routeApprovalFilter > routeApproval && routeReject > routeApprovalFilter);
 check('Approval rejection occurs before privileged database access', routeReject > 0 && routeAdmin > routeReject);
 check('Approval rejection occurs before any paid provider request', routeReject > 0 && routeProvider > routeReject);
+check('Managed Cloudflare storage is required before paid generation', routeStorageGate > 0 && routeStorageReject > routeStorageGate && routeStorageReject < routeProvider);
+check('Storage preflight requires the Cloudflare account, Stream token and customer code', ['CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_STREAM_TOKEN','CLOUDFLARE_STREAM_CUSTOMER_CODE'].every((key) => route.includes(`process.env.${key}`)));
+check('Storage preflight runs before privileged job creation', routeStorageReject > 0 && routeAdmin > routeStorageReject);
 check('Creator profile verified flag is not used as authorization', !/\.eq\(['"]verified['"]/.test(route) && !/creator\.verified/.test(route));
 check('Creator application status is constrained to known workflow states', /status text not null default 'submitted' check \(status in \('submitted','reviewing','accepted','declined','waitlisted'\)\)/.test(applications));
 check('Applicants can read only their own application (or staff can read)', applications.includes('create policy "creator applicant reads own" on public.creator_applications') && applications.includes('for select using (user_id = auth.uid() or public.is_staff())'));
