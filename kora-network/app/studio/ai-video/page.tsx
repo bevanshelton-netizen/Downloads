@@ -38,7 +38,12 @@ export default async function AiVideoStudioPage() {
     .order('created_at', { ascending: false })
     .limit(20);
 
-  const providerEnabled = process.env.KORA_AI_VIDEO_ENABLED === 'true' && Boolean(process.env.RUNWAY_API_KEY);
+  const providerEnabled = process.env.KORA_AI_VIDEO_ENABLED === 'true'
+    && Boolean(process.env.RUNWAY_API_KEY)
+    && process.env.VIDEO_PROVIDER === 'cloudflare'
+    && Boolean(process.env.CLOUDFLARE_ACCOUNT_ID)
+    && Boolean(process.env.CLOUDFLARE_STREAM_TOKEN)
+    && Boolean(process.env.CLOUDFLARE_STREAM_CUSTOMER_CODE);
 
   return (
     <main>
