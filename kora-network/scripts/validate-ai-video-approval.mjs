@@ -44,6 +44,8 @@ check('AI video jobs and assets are not directly writable by authenticated users
 check('Import retry reuses a previously persisted Cloudflare playback UID', importRoute.includes('else if (job.kora_playback_id)') && importRoute.includes('Reuse the persisted Cloudflare UID'));
 check('Imported playback UID is persisted before asset-ledger registration', importRoute.indexOf("update({ kora_playback_id: playbackId })") > 0 && importRoute.indexOf("update({ kora_playback_id: playbackId })") < importRoute.indexOf(".from('kora_ai_video_assets').insert"));
 check('Concurrent asset-ledger insert is reconciled to the registered asset', importRoute.includes('const { data: racedAsset }') && importRoute.includes('racedAsset.playback_id'));
+check('Media import uses an atomic expiring lease to prevent overlapping uploads', migration.includes('import_started_at timestamptz') && importRoute.includes(".or(`import_started_at.is.null,import_started_at.lt.${staleLease}`)") && importRoute.includes('const { data: lease, error: leaseError }'));
+check('Import lease is cleared after playback UID persistence and on failed import', importRoute.includes('kora_playback_id: playbackId, import_started_at: null') && importRoute.includes("update({ import_started_at: null })"));
 check('Generation status is not reported as saved when the durable job update fails', importRoute.includes('const { error: jobSaveError }') && importRoute.includes('if (jobSaveError)') && importRoute.includes('Refresh to retry safely.'));
 
 console.log(`\\nKORA AI Video approval guard: ${passed} passed, ${failures.length} failed.`);
