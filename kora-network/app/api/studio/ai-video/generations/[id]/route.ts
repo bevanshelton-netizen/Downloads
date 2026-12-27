@@ -15,7 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const admin = createAdminClient();
   const { data: job, error } = await admin
     .from('kora_ai_video_jobs')
-    .select('id,owner_id,title,status,duration_seconds,estimated_cost_usd,provider_task_id,provider_output_url,kora_playback_id,error_message')
+    .select('id,owner_id,title,status,duration_seconds,estimated_cost_usd,provider_task_id,provider_output_url,kora_playback_id,import_started_at,error_message')
     .eq('id', id)
     .maybeSingle();
 
@@ -71,6 +71,17 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             // Reuse the persisted Cloudflare UID instead of uploading a duplicate.
             playbackId = job.kora_playback_id;
           } else {
+            // Atomic five-minute import lease: overlapping status refreshes must not
+            // both create a Cloudflare upload for the same generated scene.
+            const staleLease = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+            const { data: lease, error: leaseError } = await admin.from('kora_ai_video_jobs')
+              .update({ import_started_at: new Date().toISOString() })
+              .eq('id', job.id)
+              .is('kora_playback_id', null)
+              .or(`import_started_at.is.null,import_started_at.lt.${staleLease}`)
+              .select('id').maybeSingle();
+            if (leaseError) throw new Error('KORA could not reserve the media import.');
+            if (!lease) throw new Error('A media import is already in progress. Refresh after it completes.');
             const upload = await createDirectVideoUpload(Math.max(60, job.duration_seconds + 10));
             const generatedVideo = await fetch(outputUrl, { cache: 'no-store', signal: AbortSignal.timeout(60000) });
             if (!generatedVideo.ok) throw new Error('Generated video could not be retrieved.');
@@ -86,7 +97,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             // Persist the storage UID before the separate asset-ledger insert.
             // A retry can then register this same asset without another upload.
             const { error: playbackSaveError } = await admin.from('kora_ai_video_jobs')
-              .update({ kora_playback_id: playbackId }).eq('id', job.id);
+              .update({ kora_playback_id: playbackId, import_started_at: null }).eq('id', job.id);
             if (playbackSaveError) throw new Error('KORA could not save the imported media reference.');
           }
 
@@ -109,8 +120,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             playbackId = racedAsset.playback_id;
           }
         } catch {
+          await admin.from('kora_ai_video_jobs').update({ import_started_at: null }).eq('id', job.id).is('kora_playback_id', null);
           finalStatus = 'import_pending';
-          importMessage = 'Video generation finished, but import into KORA media storage needs attention.';
+          importMessage = 'Video generation finished, but import into KORA media storage needs attention. If another import is in progress, refresh shortly.';
         }
       } else {
         finalStatus = 'import_pending';
