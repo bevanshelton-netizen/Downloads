@@ -43,7 +43,7 @@ check('Generation jobs remain owner-scoped under RLS', migration.includes('using
 check('AI video jobs and assets are not directly writable by authenticated users', migration.includes('revoke all on public.kora_ai_video_jobs from anon, authenticated') && migration.includes('revoke all on public.kora_ai_video_assets from anon, authenticated'));
 check('Import retry reuses a previously persisted Cloudflare playback UID', importRoute.includes('else if (job.kora_playback_id)') && importRoute.includes('Reuse the persisted Cloudflare UID'));
 check('Imported playback UID is persisted before asset-ledger registration', importRoute.indexOf("update({ kora_playback_id: playbackId })") > 0 && importRoute.indexOf("update({ kora_playback_id: playbackId })") < importRoute.indexOf(".from('kora_ai_video_assets').insert"));
-check('Concurrent asset-ledger insert is reconciled without a second upload', importRoute.includes('const { data: racedAsset }') && importRoute.includes('racedAsset.playback_id'));
+check('Concurrent asset-ledger insert is reconciled to the registered asset', importRoute.includes('const { data: racedAsset }') && importRoute.includes('racedAsset.playback_id'));
 
 console.log(`\\nKORA AI Video approval guard: ${passed} passed, ${failures.length} failed.`);
 if (failures.length) {
