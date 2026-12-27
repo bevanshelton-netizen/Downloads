@@ -19,7 +19,9 @@ export default async function AiVideoStudioPage() {
     .eq('owner_id', user.id)
     .maybeSingle();
 
-  if (!creator) redirect('/creators/apply?error=KORA%20creator%20approval%20is%20required%20to%20use%20AI%20Video%20Studio');
+  // Only staff-verified creators may access AI production; a self-created
+  // creator profile or an unreviewed application is not an approval.
+  if (!creator?.verified) redirect('/creators/apply?error=KORA%20creator%20approval%20is%20required%20to%20use%20AI%20Video%20Studio');
 
   const { data: jobs } = await supabase
     .from('kora_ai_video_jobs')
