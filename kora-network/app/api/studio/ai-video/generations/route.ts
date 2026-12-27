@@ -60,6 +60,15 @@ export async function POST(request: Request) {
   const apiKey = process.env.RUNWAY_API_KEY;
   if (!apiKey) return NextResponse.json({ error: 'The Runway Dev provider key is not configured.' }, { status: 503 });
 
+  // Never spend provider credits unless KORA's managed media destination is ready.
+  const mediaStorageReady = process.env.VIDEO_PROVIDER === 'cloudflare'
+    && Boolean(process.env.CLOUDFLARE_ACCOUNT_ID)
+    && Boolean(process.env.CLOUDFLARE_STREAM_TOKEN)
+    && Boolean(process.env.CLOUDFLARE_STREAM_CUSTOMER_CODE);
+  if (!mediaStorageReady) {
+    return NextResponse.json({ error: 'KORA managed video storage is not configured. No generation request was sent.' }, { status: 503 });
+  }
+
   const estimatedCost = Number((duration * COST_PER_SECOND_USD).toFixed(2));
   const admin = createAdminClient();
   const { data: job, error: insertError } = await admin
