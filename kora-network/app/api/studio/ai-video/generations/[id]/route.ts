@@ -83,7 +83,20 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
               .or(`import_started_at.is.null,import_started_at.lt.${staleLease}`)
               .select('id').maybeSingle();
             if (leaseError) throw new Error('KORA could not reserve the media import.');
-            if (!lease) throw new Error('A media import is already in progress. Refresh after it completes.');
+            if (!lease) {
+              // Another request owns the import. Return without writing stale job
+              // fields, which could otherwise overwrite its playback UID or status.
+              return NextResponse.json({ job: {
+                id: job.id,
+                title: job.title,
+                status: 'import_pending',
+                duration_seconds: job.duration_seconds,
+                estimated_cost_usd: job.estimated_cost_usd,
+                kora_playback_id: job.kora_playback_id,
+                providerOutputReady: Boolean(outputUrl),
+                importInProgress: true,
+              } });
+            }
             const upload = await createDirectVideoUpload(Math.max(60, job.duration_seconds + 10));
             const generatedVideo = await fetch(outputUrl, { cache: 'no-store', signal: AbortSignal.timeout(60000) });
             if (!generatedVideo.ok) throw new Error('Generated video could not be retrieved.');
@@ -138,7 +151,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const { error: jobSaveError } = await admin.from('kora_ai_video_jobs').update({
       status: finalStatus,
       provider_output_url: outputUrl,
-      kora_playback_id: playbackId,
+      ...(playbackId ? { kora_playback_id: playbackId } : {}),
       error_code: task.failureCode ? String(task.failureCode).slice(0,100) : null,
       error_message: task.failure ? 'The provider reported that generation failed.' : importMessage,
       completed_at: ['succeeded','import_pending','failed'].includes(finalStatus) ? new Date().toISOString() : null,
