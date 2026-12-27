@@ -20,6 +20,7 @@ create table if not exists public.kora_ai_video_jobs (
   actual_cost_usd numeric(10,2),
   provider_output_url text,
   kora_playback_id text,
+  import_started_at timestamptz,
   error_code text,
   error_message text,
   created_at timestamptz not null default now(),
