@@ -42,7 +42,9 @@ check('Studio page does not authorize from creator-editable verified flag', !pag
 check('Generation jobs remain owner-scoped under RLS', migration.includes('using (owner_id = (select auth.uid()))'));
 check('AI video jobs and assets are not directly writable by authenticated users', migration.includes('revoke all on public.kora_ai_video_jobs from anon, authenticated') && migration.includes('revoke all on public.kora_ai_video_assets from anon, authenticated'));
 check('Import retry reuses a previously persisted Cloudflare playback UID', importRoute.includes('else if (job.kora_playback_id)') && importRoute.includes('Reuse the persisted Cloudflare UID'));
-check('Imported playback UID is persisted before asset-ledger registration', importRoute.indexOf("update({ kora_playback_id: playbackId })") > 0 && importRoute.indexOf("update({ kora_playback_id: playbackId })") < importRoute.indexOf(".from('kora_ai_video_assets').insert"));
+const playbackUidSave = importRoute.indexOf('kora_playback_id: playbackId, import_started_at: null');
+const assetLedgerInsert = importRoute.indexOf(".from('kora_ai_video_assets').insert");
+check('Imported playback UID is persisted before asset-ledger registration', playbackUidSave > 0 && assetLedgerInsert > playbackUidSave && /\.update\(\{\s*kora_playback_id:\s*playbackId,\s*import_started_at:\s*null\s*\}\)/.test(importRoute.slice(Math.max(0, playbackUidSave - 100), playbackUidSave + 100)));
 check('Concurrent asset-ledger insert is reconciled to the registered asset', importRoute.includes('const { data: racedAsset }') && importRoute.includes('racedAsset.playback_id'));
 check('Media import uses an atomic expiring lease to prevent overlapping uploads', migration.includes('import_started_at timestamptz') && importRoute.includes(".or(`import_started_at.is.null,import_started_at.lt.${staleLease}`)") && importRoute.includes('const { data: lease, error: leaseError }'));
 check('A request that loses the import lease returns without writing stale job state', importRoute.includes('if (!lease) {') && importRoute.includes('importInProgress: true') && importRoute.includes('Return without writing stale job'));
