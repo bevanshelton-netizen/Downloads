@@ -97,8 +97,13 @@ export default function Home() {
       </section>
 
       <section className={styles.creatorSection}>
-        <div><p className={styles.kicker}>CREATORS</p><h2>From creator to channel.</h2><p>KORA gives African creators a path beyond posting: identity, audience, video, music, live experiences, events, commerce and community.</p><Link href="/creators" className={styles.primary}>BUILD YOUR KORA WORLD →</Link></div>
+        <div><p className={styles.kicker}>CREATORS</p><h2>From creator to channel.</h2><p>KORA gives African creators a path beyond posting: identity, audience, video, music, live experiences, events, commerce, community and eligible creator revenue.</p><Link href="/creators" className={styles.primary}>BUILD YOUR KORA WORLD →</Link></div>
         <div className={styles.creatorList}><div>PROFILE <span>YOUR IDENTITY →</span></div><div>CHANNEL <span>YOUR AUDIENCE →</span></div><div>LIVE <span>YOUR MOMENT →</span></div><div>COMMERCE <span>YOUR BUSINESS →</span></div></div>
+      </section>
+
+      <section className={styles.partnerSection}>
+        <div className={styles.partnerCard}><p className={styles.kicker}>ADVERTISE WITH KORA</p><h2>Reach audiences across the African entertainment network.</h2><p>Campaign opportunities for brands and institutions, with reporting tied to verified delivery and cleared payments.</p><Link href="/advertise">ADVERTISE WITH KORA →</Link></div>
+        <div className={styles.partnerCard}><p className={styles.kicker}>A FAIR CREATOR ECONOMY</p><h2>Value must be earned, verified and paid.</h2><p>Creator revenue is allocated under the applicable agreement from eligible cleared revenue. KORA rewards are funded only from verified, cleared campaign revenue — never from projected or unpaid amounts.</p><Link href="/creators">EXPLORE THE CREATOR ECONOMY →</Link></div>
       </section>
 
       <section className={styles.finalCta}>

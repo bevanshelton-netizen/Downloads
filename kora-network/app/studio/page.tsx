@@ -44,7 +44,7 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
         <div className="actions"><Link className="primary" href={creator ? '/studio/earnings' : '/creators/apply'}>{creator ? 'Deals & earnings' : 'Apply to KORA'}</Link>{creator ? <Link className="secondary" href="/studio/tickets">Ticket sales</Link> : null}<form action={signOut}><button className="secondary">Sign out</button></form></div>
       </section>
       <section className="dashboard">
-        <aside><b>Studio</b><span>Overview</span><span>Content</span><Link href="/tour2screen">Tour2Screen™</Link><Link href="/studio/analytics">Analytics</Link><Link href="/studio/tickets">Ticket sales</Link><Link href="/studio/earnings">Revenue & payouts</Link><span>Rights</span></aside>
+        <aside><b>Studio</b><span>Overview</span><span>Content</span><Link href="/studio/ai-video">AI Video Studio</Link><Link href="/tour2screen">Tour2Screen™</Link><Link href="/studio/analytics">Analytics</Link><Link href="/studio/tickets">Ticket sales</Link><Link href="/studio/earnings">Revenue & payouts</Link><span>Rights</span></aside>
         <div className="dashMain">
           {created ? <div className="panel"><strong>Production created.</strong> It is saved as a draft until you submit it for moderation.</div> : null}
           {offeredDeals ? <div className="panel"><strong>You have a creator deal waiting.</strong> Review the percentage and revenue basis before accepting it. <Link href="/studio/earnings">Review offer →</Link></div> : null}
@@ -54,6 +54,7 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
             <div><small>Ticket settlements</small><b>{creator ? ticketSettlementCount : 0}</b></div>
             <div><small>Wallet balance</small><b>R{balance.toFixed(2)}</b></div>
           </div>
+          <div className="panel" style={{ marginBottom: 18 }}><div className="eyebrow">KORA AI VIDEO STUDIO</div><h3>Turn ideas into cinematic scenes.</h3><p>Direct short video clips, build storyboards and prepare scenes for your KORA productions. Generation remains locked until the provider is configured and explicitly activated.</p><Link className="primary" href="/studio/ai-video">Open AI Video Studio</Link></div>
           <div className="grid two">
             <div className="panel">
               <div className="sectionHead"><div><h3>Your productions</h3><p>Draft, submit and publish African stories from one place.</p></div>{creator ? <Link className="primary" href="/studio/productions/new">New production</Link> : <Link className="primary" href="/creators/apply">Apply as creator</Link>}</div>
