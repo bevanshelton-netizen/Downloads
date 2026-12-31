@@ -12,3 +12,11 @@ Files:
 - control health: http://127.0.0.1:8900/health
 
 The installer starts on loopback port 5353. The owned-public-edge activation script moves it to authoritative port 53 only after writing a production zone.
+
+## High-availability route switching
+
+The HA route helper is a manual, fenced operation; automatic failover remains disabled. Before touching the zone file it validates the DNS control key and both service ports. It creates a non-overwriting pre-change backup, writes the candidate zone to a temporary file, and atomically replaces the configured zone file.
+
+The helper then requests a zone reload and verifies the requested A record against the configured authoritative resolver. The fencing state is committed only after that verification succeeds. If reload, DNS verification, or state persistence fails after the candidate zone was installed, the helper restores the pre-change backup and requests another reload. If that recovery reload also fails, the command reports both the original failure and the recovery failure; an operator must treat DNS state as uncertain and inspect the authoritative service before any further route operation.
+
+A successful helper result is evidence only for the configured local authoritative resolver. It does not prove parent-zone delegation, public recursive propagation, public HTTPS health, or customer reachability. Never use this helper as a substitute for those separate release gates.

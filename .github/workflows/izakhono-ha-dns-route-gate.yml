@@ -76,6 +76,32 @@ jobs:
           RESULT="$RESULT" node -e 'const x=JSON.parse(process.env.RESULT);if(x.ip!=="10.0.0.20"||x.fencingToken!==11||x.serial<=100||x.automaticFailover!==false)process.exit(2)'
           node -e 'const x=require("/tmp/iz-ha-dns/etc/dns-zone.json");const r=x.records.find(v=>v.name==="app"&&v.type==="A");if(r?.value!=="10.0.0.20")process.exit(2)'
           if node izakhono-owned-cloud/ha-dns-switch-local.mjs; then echo "stale token unexpectedly accepted"; exit 1; fi
+      - name: Prove failed authoritative verification restores zone and fencing state
+        run: |
+          cp /tmp/iz-ha-dns/etc/dns-node.env /tmp/iz-ha-dns/etc/dns-node-fail.env
+          sed -i 's/IZAKHONO_DNS_PORT=15353/IZAKHONO_DNS_PORT=15354/' /tmp/iz-ha-dns/etc/dns-node-fail.env
+          export IZAKHONO_DNS_ENV=/tmp/iz-ha-dns/etc/dns-node-fail.env
+          export IZAKHONO_HA_DNS_STATE=/tmp/iz-ha-dns/state/route.json
+          export IZAKHONO_HA_ROUTE_FQDN=app.domains.izakhonoafrica.co.za
+          export IZAKHONO_HA_ROUTE_IP=10.0.0.30
+          export IZAKHONO_FAILOVER_TARGET=primary
+          export IZAKHONO_FAILOVER_PREVIOUS_TOKEN=11
+          export IZAKHONO_FAILOVER_FENCING_TOKEN=12
+          if node izakhono-owned-cloud/ha-dns-switch-local.mjs; then
+            echo "authoritative verification unexpectedly succeeded"
+            exit 1
+          fi
+          node -e 'const z=require("/tmp/iz-ha-dns/etc/dns-zone.json");const r=z.records.find(v=>v.name==="app"&&v.type==="A");if(r?.value!=="10.0.0.20")process.exit(2)'
+          node -e 'const s=require("/tmp/iz-ha-dns/state/route.json");if(s.fencingToken!==11||s.ip!=="10.0.0.20")process.exit(2)'
+          node --input-type=module - <<'NODE'
+          import { Resolver } from "node:dns/promises";
+          const resolver = new Resolver();
+          resolver.setServers(["127.0.0.1:15353"]);
+          const answers = await resolver.resolve4("app.domains.izakhonoafrica.co.za");
+          if (!answers.includes("10.0.0.20") || answers.includes("10.0.0.30")) {
+            throw new Error("authoritative resolver did not return the restored route: " + JSON.stringify(answers));
+          }
+          NODE
       - name: Verify adapter stays explicit/manual
         run: |
           bash -n izakhono-owned-cloud/dns-route-switch.sh

@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, renameSync, copyFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, renameSync, copyFileSync, mkdirSync, unlinkSync, constants } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { Resolver } from "node:dns/promises";
 
@@ -57,6 +57,15 @@ if(!["primary","standby"].includes(target)) throw new Error("invalid failover ta
 if(!Number.isSafeInteger(token) || token<=0) throw new Error("invalid fencing token");
 if(!Number.isSafeInteger(previousToken) || previousToken<0 || token<=previousToken) throw new Error("fencing token must be newer than previous token");
 
+const controlHost=env.IZAKHONO_DNS_CONTROL_HOST || "127.0.0.1";
+const controlPort=Number(env.IZAKHONO_DNS_CONTROL_PORT || 8900);
+const controlKey=env.IZAKHONO_DNS_KEY;
+const dnsHost=env.IZAKHONO_DNS_HOST || "127.0.0.1";
+const dnsPort=Number(env.IZAKHONO_DNS_PORT || 5353);
+if(!controlKey) throw new Error("IZAKHONO_DNS_KEY missing");
+if(!Number.isInteger(controlPort) || controlPort<1 || controlPort>65535) throw new Error("invalid IZAKHONO_DNS_CONTROL_PORT");
+if(!Number.isInteger(dnsPort) || dnsPort<1 || dnsPort>65535) throw new Error("invalid IZAKHONO_DNS_PORT");
+
 let priorState=null;
 try{priorState=JSON.parse(readFileSync(statePath,"utf8"));}catch{}
 if(priorState && Number(priorState.fencingToken)>=token){
@@ -81,53 +90,75 @@ zone.soa.serial=Math.max(oldSerial+1,Math.floor(Date.now()/1000));
 
 mkdirSync(dirname(statePath),{recursive:true});
 const backup=zonePath+".pre-failover-"+token+".bak";
-copyFileSync(zonePath,backup);
 const tmp=zonePath+".tmp-"+process.pid;
-writeFileSync(tmp,JSON.stringify(zone,null,2)+"\n",{mode:0o640});
-renameSync(tmp,zonePath);
+const rollbackTmp=zonePath+".rollback-"+process.pid;
+const stateTmp=statePath+".tmp-"+process.pid;
+let zoneInstalled=false;
+let committedState;
 
-const controlHost=env.IZAKHONO_DNS_CONTROL_HOST || "127.0.0.1";
-const controlPort=Number(env.IZAKHONO_DNS_CONTROL_PORT || 8900);
-const controlKey=env.IZAKHONO_DNS_KEY;
-if(!controlKey) throw new Error("IZAKHONO_DNS_KEY missing");
+try{
+  copyFileSync(zonePath,backup,constants.COPYFILE_EXCL); // Never overwrite a prior recovery copy.
+  writeFileSync(tmp,JSON.stringify(zone,null,2)+"\n",{mode:0o640,flag:"wx"});
+  renameSync(tmp,zonePath);
+  zoneInstalled=true;
 
-const reload=await fetch(`http://${controlHost}:${controlPort}/v1/reload`,{
-  method:"POST",
-  headers:{"x-izakhono-key":controlKey},
-  signal:AbortSignal.timeout(5000)
-});
-if(!reload.ok) throw new Error("DNS reload failed: HTTP "+reload.status);
+  const reload=await fetch(`http://${controlHost}:${controlPort}/v1/reload`,{
+    method:"POST",
+    headers:{"x-izakhono-key":controlKey},
+    signal:AbortSignal.timeout(5000)
+  });
+  if(!reload.ok) throw new Error("DNS reload failed: HTTP "+reload.status);
 
-const dnsHost=env.IZAKHONO_DNS_HOST || "127.0.0.1";
-const dnsPort=Number(env.IZAKHONO_DNS_PORT || 5353);
-const resolver=new Resolver();
-resolver.setServers([dnsPort===53?dnsHost:`${dnsHost}:${dnsPort}`]);
-let answer=[];
-for(let i=0;i<10;i++){
+  const resolver=new Resolver();
+  resolver.setServers([dnsPort===53?dnsHost:`${dnsHost}:${dnsPort}`]);
+  let answer=[];
+  for(let i=0;i<10;i++){
+    try{
+      answer=await resolver.resolve4(fqdn.replace(/\.$/,""));
+      if(answer.includes(targetIp)) break;
+    }catch{}
+    await new Promise(r=>setTimeout(r,150));
+  }
+  if(!answer.includes(targetIp)){
+    throw new Error("authoritative DNS verification failed; answer="+JSON.stringify(answer));
+  }
+
+  committedState={
+    product:"IZAKHONO HA DNS ROUTE",
+    target,
+    fqdn,
+    ip:targetIp,
+    previousIps,
+    fencingToken:token,
+    previousFencingToken:previousToken,
+    serial:Number(zone.soa.serial),
+    zone:zoneName,
+    backup,
+    verifiedAnswer:answer,
+    automaticFailover:false,
+    switchedAt:new Date().toISOString()
+  };
+  writeFileSync(stateTmp,JSON.stringify(committedState,null,2)+"\n",{mode:0o600,flag:"wx"});
+  renameSync(stateTmp,statePath);
+}catch(error){
   try{
-    answer=await resolver.resolve4(fqdn.replace(/\.$/,""));
-    if(answer.includes(targetIp)) break;
-  }catch{}
-  await new Promise(r=>setTimeout(r,150));
-}
-if(!answer.includes(targetIp)){
-  throw new Error("authoritative DNS verification failed; answer="+JSON.stringify(answer));
+    // Remove only this process's uncommitted temporary files.
+    try{unlinkSync(tmp);}catch{}
+    try{unlinkSync(stateTmp);}catch{}
+    if(zoneInstalled){
+      copyFileSync(backup,rollbackTmp,constants.COPYFILE_EXCL);
+      renameSync(rollbackTmp,zonePath);
+      const rollback=await fetch(`http://${controlHost}:${controlPort}/v1/reload`,{
+        method:"POST",
+        headers:{"x-izakhono-key":controlKey},
+        signal:AbortSignal.timeout(5000)
+      });
+      if(!rollback.ok) throw new Error("rollback DNS reload failed: HTTP "+rollback.status);
+    }
+  }catch(rollbackError){
+    throw new Error(error.message+"; recovery also failed: "+rollbackError.message);
+  }
+  throw error;
 }
 
-const state={
-  product:"IZAKHONO HA DNS ROUTE",
-  target,
-  fqdn,
-  ip:targetIp,
-  previousIps,
-  fencingToken:token,
-  previousFencingToken:previousToken,
-  serial:Number(zone.soa.serial),
-  zone:zoneName,
-  backup,
-  verifiedAnswer:answer,
-  automaticFailover:false,
-  switchedAt:new Date().toISOString()
-};
-writeFileSync(statePath,JSON.stringify(state,null,2)+"\n",{mode:0o600});
-process.stdout.write(JSON.stringify(state));
+process.stdout.write(JSON.stringify(committedState));
