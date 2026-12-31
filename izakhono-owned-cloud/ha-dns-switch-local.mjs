@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, renameSync, copyFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, renameSync, copyFileSync, mkdirSync, unlinkSync, constants } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { Resolver } from "node:dns/promises";
 
@@ -94,9 +94,10 @@ const tmp=zonePath+".tmp-"+process.pid;
 const rollbackTmp=zonePath+".rollback-"+process.pid;
 const stateTmp=statePath+".tmp-"+process.pid;
 let zoneInstalled=false;
+let committedState;
 
 try{
-  copyFileSync(zonePath,backup,1); // COPYFILE_EXCL: never overwrite a prior recovery copy.
+  copyFileSync(zonePath,backup,constants.COPYFILE_EXCL); // Never overwrite a prior recovery copy.
   writeFileSync(tmp,JSON.stringify(zone,null,2)+"\n",{mode:0o640,flag:"wx"});
   renameSync(tmp,zonePath);
   zoneInstalled=true;
@@ -122,7 +123,7 @@ try{
     throw new Error("authoritative DNS verification failed; answer="+JSON.stringify(answer));
   }
 
-  const state={
+  committedState={
     product:"IZAKHONO HA DNS ROUTE",
     target,
     fqdn,
@@ -137,19 +138,15 @@ try{
     automaticFailover:false,
     switchedAt:new Date().toISOString()
   };
-  writeFileSync(stateTmp,JSON.stringify(state,null,2)+"\n",{mode:0o600,flag:"wx"});
+  writeFileSync(stateTmp,JSON.stringify(committedState,null,2)+"\n",{mode:0o600,flag:"wx"});
   renameSync(stateTmp,statePath);
-  process.stdout.write(JSON.stringify(state));
 }catch(error){
-  try{ if(readFileSync(tmp,"utf8")){} }catch{}
-  try{ if(readFileSync(stateTmp,"utf8")){} }catch{}
   try{
     // Remove only this process's uncommitted temporary files.
-    const { unlinkSync } = await import("node:fs");
     try{unlinkSync(tmp);}catch{}
     try{unlinkSync(stateTmp);}catch{}
     if(zoneInstalled){
-      copyFileSync(backup,rollbackTmp,1);
+      copyFileSync(backup,rollbackTmp,constants.COPYFILE_EXCL);
       renameSync(rollbackTmp,zonePath);
       const rollback=await fetch(`http://${controlHost}:${controlPort}/v1/reload`,{
         method:"POST",
@@ -163,3 +160,5 @@ try{
   }
   throw error;
 }
+
+process.stdout.write(JSON.stringify(committedState));
