@@ -93,6 +93,15 @@ jobs:
           fi
           node -e 'const z=require("/tmp/iz-ha-dns/etc/dns-zone.json");const r=z.records.find(v=>v.name==="app"&&v.type==="A");if(r?.value!=="10.0.0.20")process.exit(2)'
           node -e 'const s=require("/tmp/iz-ha-dns/state/route.json");if(s.fencingToken!==11||s.ip!=="10.0.0.20")process.exit(2)'
+          node --input-type=module - <<'NODE'
+          import { Resolver } from "node:dns/promises";
+          const resolver = new Resolver();
+          resolver.setServers(["127.0.0.1:15353"]);
+          const answers = await resolver.resolve4("app.domains.izakhonoafrica.co.za");
+          if (!answers.includes("10.0.0.20") || answers.includes("10.0.0.30")) {
+            throw new Error("authoritative resolver did not return the restored route: " + JSON.stringify(answers));
+          }
+          NODE
       - name: Verify adapter stays explicit/manual
         run: |
           bash -n izakhono-owned-cloud/dns-route-switch.sh
